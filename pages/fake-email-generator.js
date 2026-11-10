@@ -55,9 +55,12 @@ export default function FakeEmailGenerator() {
 
   // ─── Fetch available domains on mount ──────────────────────
   useEffect(() => {
+    let cancelled = false;
+
     const fetchDomains = async () => {
       try {
         const domains = await getTempEmailDomains();
+        if (cancelled) return;
 
         if (Array.isArray(domains) && domains.length > 0) {
           setAvailableDomains(domains);
@@ -67,13 +70,17 @@ export default function FakeEmailGenerator() {
           toast.error("Failed to load email domains. Please refresh the page.");
         }
       } catch (err) {
+        if (cancelled) return;
         console.error("Error fetching domains:", err);
         toast.error("Failed to connect to email service.");
       } finally {
-        setLoadingDomains(false);
+        if (!cancelled) setLoadingDomains(false);
       }
     };
     fetchDomains();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   // ─── Generate random string ────────────────────────────────
@@ -109,7 +116,7 @@ export default function FakeEmailGenerator() {
       const address = `${username}@${domain}`;
       const password = generateRandomString(20);
 
-      // Create account via Mail.tm (browser — Vercel server IPs are blocked)
+      // Create account via same-origin proxy (/api/temp-email-inbox → Mail.tm)
       const data = await createTempEmailAccount(address, password);
 
       if (!data.success || !data.token) {

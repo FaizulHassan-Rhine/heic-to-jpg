@@ -7,7 +7,8 @@ import {
   Menu, X, ChevronDown, LogOut, Image, FileText, Video,
   Music, QrCode, Link2, Archive, Lock, Shield, Globe, Mail, Phone,
   Database, Server, FileImage, ScanLine, Type, Minimize2, Merge, Calculator, MapPin,
-  Hash, Pipette, Braces, Binary, Sparkles,
+  Hash, Pipette, Braces, Binary, Sparkles, Crop, FileSignature, Receipt, ShieldCheck,
+  Gauge, Fingerprint,
 } from "lucide-react";
 import Link from "next/link";
 import { useAuth } from "../lib/authContext";
@@ -22,7 +23,8 @@ import {
 const ICON_MAP = {
   Image, FileText, Video, Music, QrCode, Link2, Archive, Lock, Shield, Globe,
   Mail, Phone, Database, Server, FileImage, ScanLine, Type, Minimize2, Merge, Calculator, MapPin,
-  Hash, Pipette, Braces, Binary, Sparkles,
+  Hash, Pipette, Braces, Binary, Sparkles, Crop, FileSignature, Receipt, ShieldCheck,
+  Gauge, Fingerprint,
 };
 
 function withIcons(categories) {
@@ -67,6 +69,52 @@ function TrendingBadge({ className }) {
     >
       Trending
     </span>
+  );
+}
+
+function getUserInitials(user) {
+  const name = user?.displayName?.trim();
+  if (name) {
+    const parts = name.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
+  }
+  return (user?.email?.[0] || "U").toUpperCase();
+}
+
+function UserAvatar({ user, className = "w-8 h-8", textClassName = "text-sm" }) {
+  const [imgFailed, setImgFailed] = useState(false);
+  const showImage = Boolean(user?.photoURL) && !imgFailed;
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [user?.photoURL]);
+
+  if (showImage) {
+    return (
+      <img
+        src={user.photoURL}
+        alt=""
+        className={cn(className, "rounded-full object-cover ring-2 ring-brand-mid/30")}
+        onError={() => setImgFailed(true)}
+        referrerPolicy="no-referrer"
+      />
+    );
+  }
+
+  return (
+    <div
+      className={cn(
+        className,
+        "rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold",
+        textClassName
+      )}
+      aria-hidden="true"
+    >
+      {getUserInitials(user)}
+    </div>
   );
 }
 
@@ -331,19 +379,7 @@ export default function Navbar() {
                           onClick={() => setUserMenuOpen(!userMenuOpen)}
                           aria-expanded={userMenuOpen}
                         >
-                          {user.photoURL ? (
-                            <img
-                              src={user.photoURL}
-                              alt={user.displayName || "User"}
-                              className="w-8 h-8 rounded-full ring-2 ring-brand-mid/30"
-                            />
-                          ) : (
-                            <div className="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-semibold">
-                              {user.displayName?.[0]?.toUpperCase() ||
-                                user.email?.[0]?.toUpperCase() ||
-                                "U"}
-                            </div>
-                          )}
+                          <UserAvatar user={user} />
                           <ChevronDown className="h-4 w-4 text-muted-foreground" />
                         </Button>
                         {userMenuOpen && (
@@ -454,19 +490,11 @@ export default function Navbar() {
                       <div className="border-t border-border mt-2 pt-2">
                         <div className="px-4 py-2">
                           <div className="flex items-center gap-3 mb-3">
-                            {user.photoURL ? (
-                              <img
-                                src={user.photoURL}
-                                alt={user.displayName || "User"}
-                                className="w-10 h-10 rounded-full ring-2 ring-brand-mid/30"
-                              />
-                            ) : (
-                              <div className="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-primary-foreground font-semibold">
-                                {user.displayName?.[0]?.toUpperCase() ||
-                                  user.email?.[0]?.toUpperCase() ||
-                                  "U"}
-                              </div>
-                            )}
+                            <UserAvatar
+                              user={user}
+                              className="w-10 h-10"
+                              textClassName="text-sm"
+                            />
                             <div className="min-w-0">
                               <div className="font-semibold text-sm text-foreground truncate">
                                 {user.displayName || "User"}

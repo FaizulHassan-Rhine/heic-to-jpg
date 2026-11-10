@@ -1,8 +1,8 @@
 /**
- * Temporary Email API proxy using Mail.tm / Mail.gw
+ * Temporary Email API proxy using Mail.tm / Mail.gw.
  *
- * Note: mail.tm often blocks cloud host IPs (e.g. Vercel). The fake-email
- * page calls lib/tempEmailApi.js directly from the browser in production.
+ * The browser cannot call Mail.tm directly (no CORS headers), so the
+ * fake-email page uses this route as a same-origin proxy.
  */
 
 import {
