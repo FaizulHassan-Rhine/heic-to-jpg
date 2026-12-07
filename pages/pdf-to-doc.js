@@ -3,6 +3,9 @@ import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import Dropzone from "../components/Dropzone";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import {
   Loader2, CheckCircle, AlertCircle, FileText, Trash2, Upload,
   Download, RotateCcw, Eye, EyeOff, FileType, Copy, ArrowRight,
@@ -11,7 +14,6 @@ import {
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
-import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 import { useSettings } from "../lib/useSettings";
@@ -402,9 +404,9 @@ export default function PdfToDoc() {
   const completedCount = Object.values(results).filter((r) => r.status === "done").length;
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
+    <ToolPageShell workbench containerClassName="max-w-6xl">
         {/* Header */}
-        <ToolPageHeader
+        <ToolPageHeader align="start"
           title="PDF to DOCX / TXT"
           description="Convert PDFs to Word with images preserved, or extract plain text."
         />
@@ -424,88 +426,24 @@ export default function PdfToDoc() {
 
           {/* Workspace: Sidebar + File List */}
           {files.length > 0 && (
-            <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
-
-              {/* Settings Sidebar */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <Settings2 className="w-6 h-6 text-primary" /> Output Settings
-                  </div>
-
-                  {/* Output Format */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Output Format</label>
-                    <div className="grid grid-cols-2 gap-2">
-                      <button
-                        onClick={() => setOutputFormat("docx")}
-                        disabled={processing}
-                        className={cn(
-                          "p-3 rounded-lg transition-all font-medium border text-center",
-                          outputFormat === "docx"
-                            ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy ring-1 ring-brand-mid/40"
-                            : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                        )}
-                      >
-                        <FileType className={cn("w-5 h-5 mx-auto mb-1", outputFormat === "docx" ? "text-primary" : "text-muted-foreground")} />
-                        <div className="font-semibold text-sm">DOCX</div>
-                        <div className="text-[10px] opacity-70 font-normal">With images</div>
-                      </button>
-                      <button
-                        onClick={() => setOutputFormat("txt")}
-                        disabled={processing}
-                        className={cn(
-                          "p-3 rounded-lg transition-all font-medium border text-center",
-                          outputFormat === "txt"
-                            ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy ring-1 ring-brand-mid/40"
-                            : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                        )}
-                      >
-                        <FileText className={cn("w-5 h-5 mx-auto mb-1", outputFormat === "txt" ? "text-primary" : "text-muted-foreground")} />
-                        <div className="font-semibold text-sm">TXT</div>
-                        <div className="text-[10px] opacity-70 font-normal">Text only</div>
-                      </button>
-                    </div>
-                  </div>
-
-                  <Separator />
-
-                  <Button
-                    onClick={convertAll}
-                    disabled={processing || files.length === 0}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                  >
-                    {processing ? (
-                      <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
-                    ) : (
-                      <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
-                    )}
-                  </Button>
-
-                  <Button
-                    onClick={resetAll}
-                    variant="outline"
-                    className="w-full text-muted-foreground"
-                  >
-                    <RotateCcw className="w-4 h-4 mr-2" /> Reset All
-                  </Button>
-                </CardContent>
-              </Card>
-
+            <ToolWorkspace variant="files-first" sidebarWidth="320px">
               {/* File List */}
-              <div className="space-y-5">
-                <div className="flex justify-between items-end border-b pb-4">
-                  <div>
-                    <h3 className="font-bold text-2xl text-foreground">Files</h3>
-                    <p className="text-muted-foreground text-sm mt-1">PDFs to convert to {outputFormat.toUpperCase()}</p>
-                  </div>
-                  {completedCount > 0 && (
+              <ToolFilesPanel
+                title="Files"
+                total={files.length}
+                completed={completedCount}
+                processing={Object.values(results).filter((r) => r.status === "processing").length}
+                headerExtra={
+                  <p className="text-muted-foreground text-xs">PDFs to convert to {outputFormat.toUpperCase()}</p>
+                }
+                actions={
+                  completedCount > 0 ? (
                     <Button variant="outline" size="sm" onClick={downloadAll} className="h-9">
                       <Download className="w-4 h-4 mr-2" /> Download All ({completedCount})
                     </Button>
-                  )}
-                </div>
-
+                  ) : null
+                }
+              >
                 {files.map((file, idx) => {
                   const key = getFileKey(file);
                   const res = results[key];
@@ -517,8 +455,8 @@ export default function PdfToDoc() {
                     <Card key={key} className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all group">
                       <div className="p-4 flex gap-5 items-center">
                         {/* Icon */}
-                        <div className="w-16 h-16 bg-brand-sky/50 rounded-xl flex items-center justify-center flex-shrink-0 border border-brand-sky">
-                          <FileText className="w-8 h-8 text-brand-mid" />
+                        <div className="w-16 h-16 bg-accent rounded-xl flex items-center justify-center flex-shrink-0 border border-primary/30">
+                          <FileText className="w-8 h-8 text-primary-text" />
                         </div>
 
                         {/* Content */}
@@ -538,7 +476,7 @@ export default function PdfToDoc() {
                                 </Button>
                               )}
                               {res?.status === "done" && (
-                                <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-brand-sky/50 hover:bg-brand-sky" onClick={() => downloadFile(key)}>
+                                <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-accent hover:bg-accent" onClick={() => downloadFile(key)}>
                                   <Download className="w-4 h-4" />
                                 </Button>
                               )}
@@ -561,7 +499,7 @@ export default function PdfToDoc() {
 
                             {parsed && !parsed.error && (
                               <>
-                                <Badge variant="outline" className="text-primary border-brand-mid/30">
+                                <Badge variant="outline" className="text-primary border-primary/30">
                                   {parsed.numPages} page{parsed.numPages !== 1 ? "s" : ""}
                                 </Badge>
                                 <div className="flex items-center gap-2 mt-2">
@@ -571,7 +509,7 @@ export default function PdfToDoc() {
                                     value={pageRanges[key] || ""}
                                     onChange={(e) => setPageRanges((prev) => ({ ...prev, [key]: e.target.value }))}
                                     disabled={processing}
-                                    className="flex-1 px-2 py-1 text-xs border rounded-md focus:ring-2 focus:ring-brand-mid focus:border-primary"
+                                    className="flex-1 px-2 py-1 text-xs border rounded-md focus:ring-2 focus:ring-primary focus:border-primary"
                                   />
                                 </div>
                               </>
@@ -580,7 +518,7 @@ export default function PdfToDoc() {
                             {res?.status === "done" && (
                               <>
                                 <ArrowRight className="w-3 h-3 text-muted-foreground/50" />
-                                <Badge className="bg-brand-sky text-brand-navy border-brand-mid/30 hover:bg-brand-sky font-bold uppercase">
+                                <Badge className="bg-accent text-foreground border-primary/30 hover:bg-accent font-bold uppercase">
                                   {res.name.split(".").pop()}
                                 </Badge>
                                 <span className="text-muted-foreground text-xs font-mono">{formatSize(res.size)}</span>
@@ -616,7 +554,7 @@ export default function PdfToDoc() {
                             <span className="text-primary font-medium">Processing...</span>
                             <span className="text-primary font-bold">{Math.round(res.progress || 0)}%</span>
                           </div>
-                          <div className="h-2 bg-brand-sky rounded-full overflow-hidden">
+                          <div className="h-2 bg-accent rounded-full overflow-hidden">
                             <div
                               className="h-full bg-primary transition-all duration-300 ease-out"
                               style={{ width: `${res.progress || 0}%` }}
@@ -627,8 +565,72 @@ export default function PdfToDoc() {
                     </Card>
                   );
                 })}
-              </div>
-            </div>
+              </ToolFilesPanel>
+
+              {/* Settings Sidebar */}
+              <ToolSettingsPanel
+                title="Output Settings"
+                icon={Settings2}
+                footer={
+                  <div className="space-y-2">
+                    <Button
+                      onClick={convertAll}
+                      disabled={processing || files.length === 0}
+                      className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                    >
+                      {processing ? (
+                        <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
+                      ) : (
+                        <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
+                      )}
+                    </Button>
+                    <Button
+                      onClick={resetAll}
+                      variant="outline"
+                      className="w-full text-muted-foreground"
+                    >
+                      <RotateCcw className="w-4 h-4 mr-2" /> Reset All
+                    </Button>
+                  </div>
+                }
+              >
+                  {/* Output Format */}
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Output Format</label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        onClick={() => setOutputFormat("docx")}
+                        disabled={processing}
+                        className={cn(
+                          "p-3 rounded-lg transition-all font-medium border text-center",
+                          outputFormat === "docx"
+                            ? "bg-accent border-primary/30 text-foreground ring-1 ring-primary/40"
+                            : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        <FileType className={cn("w-5 h-5 mx-auto mb-1", outputFormat === "docx" ? "text-primary" : "text-muted-foreground")} />
+                        <div className="font-semibold text-sm">DOCX</div>
+                        <div className="text-[10px] opacity-70 font-normal">With images</div>
+                      </button>
+                      <button
+                        onClick={() => setOutputFormat("txt")}
+                        disabled={processing}
+                        className={cn(
+                          "p-3 rounded-lg transition-all font-medium border text-center",
+                          outputFormat === "txt"
+                            ? "bg-accent border-primary/30 text-foreground ring-1 ring-primary/40"
+                            : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        <FileText className={cn("w-5 h-5 mx-auto mb-1", outputFormat === "txt" ? "text-primary" : "text-muted-foreground")} />
+                        <div className="font-semibold text-sm">TXT</div>
+                        <div className="text-[10px] opacity-70 font-normal">Text only</div>
+                      </button>
+                    </div>
+                  </div>
+
+              </ToolSettingsPanel>
+            </ToolWorkspace>
           )}
         </div>
     </ToolPageShell>

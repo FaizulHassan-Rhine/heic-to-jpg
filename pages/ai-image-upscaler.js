@@ -3,7 +3,7 @@ import Link from "next/link";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { useSettings } from "../lib/useSettings";
 import { formatMaxMb } from "../lib/formatMaxMb";
 import { Image as ImageIcon, Loader2, Download, Sparkles, AlertCircle } from "lucide-react";
@@ -223,12 +223,11 @@ export default function AiImageUpscalerPage() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
       <div className="space-y-8">
-        <ToolPageHeader
+        <ToolPageHeader align="start"
           title="AI Image Upscaler"
           description="Enlarge images 2× with ESRGAN AI in your browser. First run downloads a small model; large photos are capped for speed."
-          badge="Free • Private • Runs in your browser"
         />
 
         <CollapsibleDropzone
@@ -247,11 +246,8 @@ export default function AiImageUpscalerPage() {
 
         {(previewUrl || outputUrl) && (
           <div className="grid sm:grid-cols-2 gap-4">
-            <Card className="border-border overflow-hidden">
-              <CardContent className="p-0">
-                <div className="px-4 py-2 text-xs font-medium text-muted-foreground border-b border-border bg-muted/40">
-                  Original
-                </div>
+            <ToolFormCard title="Original" contentClassName="space-y-0 p-0 pt-0" headerClassName="py-3" className="overflow-hidden">
+              <div>
                 {previewUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={previewUrl} alt="Original" className="w-full max-h-80 object-contain bg-muted/20" />
@@ -260,13 +256,10 @@ export default function AiImageUpscalerPage() {
                     <ImageIcon className="h-8 w-8" />
                   </div>
                 )}
-              </CardContent>
-            </Card>
-            <Card className="border-border overflow-hidden">
-              <CardContent className="p-0">
-                <div className="px-4 py-2 text-xs font-medium text-muted-foreground border-b border-border bg-muted/40">
-                  2× result
-                </div>
+              </div>
+            </ToolFormCard>
+            <ToolFormCard title="2× result" contentClassName="space-y-0 p-0 pt-0" headerClassName="py-3" className="overflow-hidden">
+              <div>
                 {outputUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={outputUrl} alt="Upscaled" className="w-full max-h-80 object-contain bg-muted/20" />
@@ -275,8 +268,8 @@ export default function AiImageUpscalerPage() {
                     {processing ? status || "Working…" : "Result appears here"}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </ToolFormCard>
           </div>
         )}
 
@@ -288,8 +281,8 @@ export default function AiImageUpscalerPage() {
         )}
 
         {usedFallback && (
-          <p className="text-sm text-amber-800 dark:text-amber-200 flex items-start gap-2 rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2">
-            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0" />
+          <p className="text-sm text-foreground flex items-start gap-2 rounded-lg border border-warning/40 bg-warning/10 px-3 py-2">
+            <AlertCircle className="h-4 w-4 mt-0.5 shrink-0 text-warning" />
             AI model could not run in this browser — used high-quality 2× resize instead.
           </p>
         )}
@@ -307,15 +300,15 @@ export default function AiImageUpscalerPage() {
 
         <p className="text-sm text-muted-foreground">
           Related:{" "}
-          <Link href="/compress" className="text-primary hover:underline">
+          <Link href="/compress" className="text-primary-text hover:underline">
             Image Compressor
           </Link>
           ,{" "}
-          <Link href="/convert" className="text-primary hover:underline">
+          <Link href="/convert" className="text-primary-text hover:underline">
             Image Converter
           </Link>
           ,{" "}
-          <Link href="/background-remover" className="text-primary hover:underline">
+          <Link href="/background-remover" className="text-primary-text hover:underline">
             Background Remover
           </Link>
           .

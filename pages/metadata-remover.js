@@ -1,28 +1,29 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolFormCard from "../components/ToolFormCard";
 import { useAuth } from "@/lib/authContext";
 import {
-  Image, Upload, Download, Trash2, Shield, FileImage, Loader2
+  Download, Trash2, Shield, Loader2
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
-import { cn } from "@/lib/utils";
 
 export default function MetadataRemover() {
   const { user, trackUsage } = useAuth();
+  const [files, setFiles] = useState([]);
   const [file, setFile] = useState(null);
   const [processing, setProcessing] = useState(false);
   const [result, setResult] = useState(null);
   const [resultSize, setResultSize] = useState(0);
-  const fileInputRef = useRef(null);
 
-  const handleFileSelect = (e) => {
-    const selectedFile = e.target.files[0];
+  const handleFilesAdded = (newFiles) => {
+    const selectedFile = newFiles?.[0];
     if (!selectedFile) return;
 
     if (!selectedFile.type.startsWith("image/")) {
@@ -31,6 +32,7 @@ export default function MetadataRemover() {
     }
 
     setFile(selectedFile);
+    setFiles([selectedFile]);
     setResult(null);
   };
 
@@ -91,122 +93,83 @@ export default function MetadataRemover() {
 
   const clearFile = () => {
     setFile(null);
+    setFiles([]);
     setResult(null);
     setResultSize(0);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
-        <div className="space-y-8">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
+        <div className="mx-auto max-w-3xl space-y-6">
           {/* Header */}
-          <ToolPageHeader
+          <ToolPageHeader align="start"
             title="Image Metadata Remover"
             description="Remove EXIF metadata, GPS location, camera settings, and other sensitive data from your images to protect your privacy."
-            badge="Privacy Protection • Remove Sensitive Data"
           />
 
-          {/* Upload Section */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Upload className="w-5 h-5 text-primary" />
-                Upload Image
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              {!file ? (
-                <div 
-                  role="button"
-                  tabIndex={0}
-                  onClick={() => fileInputRef.current?.click()}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      fileInputRef.current?.click();
-                    }
-                  }}
-                  className="border-2 border-dashed border-border/80 rounded-xl p-12 text-center cursor-pointer hover:border-primary/60 hover:bg-brand-sky/20 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                >
-                  <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-brand-sky/70 text-primary flex items-center justify-center">
-                    <Upload className="w-7 h-7" />
-                  </div>
-                  <p className="font-semibold text-foreground mb-1">Upload Image to Clean</p>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Select an image file to remove metadata
-                  </p>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept="image/*"
-                    onChange={handleFileSelect}
-                    className="hidden"
-                  />
-                  <Button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      fileInputRef.current?.click();
-                    }}
-                    className="bg-primary hover:bg-primary-hover"
-                  >
-                    <Upload className="w-4 h-4 mr-2" />
-                    Choose Image
-                  </Button>
-                </div>
-              ) : (
-                <div className="space-y-4">
-                  <div className="flex items-center gap-4 p-4 bg-muted/40 dark:bg-muted rounded-lg">
-                    <Image className="w-10 h-10 text-primary" />
-                    <div className="flex-1">
-                      <p className="font-medium text-foreground dark:text-foreground">{file.name}</p>
-                      <p className="text-sm text-muted-foreground">
-                        {(file.size / 1024 / 1024).toFixed(2)} MB
-                      </p>
-                    </div>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      onClick={clearFile}
-                      className="text-red-500 hover:text-red-700"
-                    >
-                      <Trash2 className="w-5 h-5" />
-                    </Button>
-                  </div>
+          <CollapsibleDropzone
+            files={files}
+            setFiles={handleFilesAdded}
+            accept={{
+              "image/jpeg": [".jpg", ".jpeg"],
+              "image/png": [".png"],
+              "image/webp": [".webp"],
+              "image/gif": [".gif"],
+            }}
+            title="Upload Image"
+            description="JPG, PNG, WebP, GIF"
+            limitsText="Max 1 file • Images only"
+            maxFiles={1}
+            currentFileCount={files.length}
+          />
 
-                  <Button
-                    onClick={removeMetadata}
-                    disabled={processing}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-6 text-lg"
-                  >
-                    {processing ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        Removing Metadata...
-                      </>
-                    ) : (
-                      <>
-                        <Shield className="w-5 h-5 mr-2" />
-                        Remove Metadata
-                      </>
-                    )}
-                  </Button>
+          {file && (
+            <ToolFormCard title="Clean metadata" icon={Shield} contentClassName="space-y-4">
+              <div className="flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 p-3">
+                <div className="min-w-0">
+                  <p className="truncate font-medium text-foreground">{file.name}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {(file.size / 1024 / 1024).toFixed(2)} MB
+                  </p>
                 </div>
-              )}
-            </CardContent>
-          </Card>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  onClick={clearFile}
+                  className="shrink-0 text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <Trash2 className="w-5 h-5" />
+                </Button>
+              </div>
+
+              <Button
+                onClick={removeMetadata}
+                disabled={processing}
+                className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-semibold py-6 text-lg"
+              >
+                {processing ? (
+                  <>
+                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                    Removing Metadata...
+                  </>
+                ) : (
+                  <>
+                    <Shield className="w-5 h-5 mr-2" />
+                    Remove Metadata
+                  </>
+                )}
+              </Button>
+            </ToolFormCard>
+          )}
 
           {/* Result Section */}
           {result && (
-            <Card className="border-2 border-brand-mid/30 dark:border-primary/30">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Download className="w-5 h-5 text-primary" />
-                  Cleaned Image
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <ToolFormCard
+              title="Cleaned Image"
+              icon={Download}
+              className="border-2 border-primary/30"
+              contentClassName="space-y-4"
+            >
                 <div className="flex items-center justify-between p-4 bg-muted/40 dark:bg-muted rounded-lg">
                   <div>
                     <p className="font-medium text-foreground dark:text-foreground">
@@ -216,24 +179,23 @@ export default function MetadataRemover() {
                       {(resultSize / 1024 / 1024).toFixed(2)} MB
                     </p>
                   </div>
-                  <Badge className="bg-primary text-white">
+                  <Badge className="bg-primary text-primary-foreground">
                     Metadata Removed
                   </Badge>
                 </div>
 
                 <Button
                   onClick={downloadResult}
-                  className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-6 text-lg"
+                  className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-semibold py-6 text-lg"
                 >
                   <Download className="w-5 h-5 mr-2" />
                   Download Cleaned Image
                 </Button>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
+          <Card className="bg-accent dark:bg-primary/10 border-primary/30 dark:border-primary/30">
             <CardContent className="pt-6">
               <div className="space-y-4">
                 <div className="flex items-start gap-3">

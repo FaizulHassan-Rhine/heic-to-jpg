@@ -7,7 +7,7 @@ import {
   Shield, Search, Loader2, AlertTriangle, CheckCircle, Database, Mail, Globe
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -62,7 +62,7 @@ export default function DataBreachChecker() {
   };
 
   const getRiskBgColor = (riskLevel) => {
-    if (riskLevel === "Low") return "bg-brand-sky dark:bg-primary/10";
+    if (riskLevel === "Low") return "bg-accent dark:bg-primary/10";
     if (riskLevel === "Medium") return "bg-yellow-100 dark:bg-yellow-900/20";
     if (riskLevel === "High" || riskLevel === "Critical") return "bg-red-100 dark:bg-red-900/20";
     return "bg-muted dark:bg-card/20";
@@ -75,23 +75,16 @@ export default function DataBreachChecker() {
           <ToolPageHeader
             title="Data Breach Checker"
             description="Check if your email address or domain has been exposed in known data breaches."
-            badge="Security Check • Free Tool"
+            icon={Database}
           />
 
           {/* Input Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Database className="w-5 h-5 text-primary" />
-                Check for Breaches
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Check for Breaches" icon={Database}>
               <div className="flex gap-2">
                 <select
                   value={queryType}
                   onChange={(e) => setQueryType(e.target.value)}
-                  className="px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="email">Email</option>
                   <option value="domain">Domain</option>
@@ -101,13 +94,13 @@ export default function DataBreachChecker() {
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={queryType === "email" ? "example@domain.com" : "example.com"}
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   onKeyPress={(e) => e.key === "Enter" && !loading && checkBreach()}
                 />
                 <Button
                   onClick={checkBreach}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <>
@@ -122,15 +115,13 @@ export default function DataBreachChecker() {
                   )}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
             <>
               {/* Status Card */}
-              <Card className={cn("border-2", getRiskBgColor(result.riskLevel))}>
-                <CardContent className="pt-6">
+              <ToolFormCard className={cn("border-2", getRiskBgColor(result.riskLevel))}>
                   <div className="text-center space-y-4">
                     <div className="flex items-center justify-center gap-3">
                       {result.breachCount === 0 ? (
@@ -145,27 +136,26 @@ export default function DataBreachChecker() {
                         <Badge
                           className={cn(
                             "text-lg px-4 py-2 mt-2",
-                            result.riskLevel === "Low" ? "bg-primary" : result.riskLevel === "Medium" ? "bg-yellow-600" : "bg-red-600"
+                            result.riskLevel === "Low"
+                              ? "bg-primary text-primary-foreground"
+                              : result.riskLevel === "Medium"
+                                ? "bg-yellow-600 text-primary-foreground"
+                                : "bg-red-600 text-primary-foreground"
                           )}
                         >
                           {result.riskLevel} Risk
                         </Badge>
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       {result.type === "email" ? "Email" : "Domain"}: <span className="font-mono font-medium">{result.query}</span>
                     </p>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
 
               {/* Breach Details */}
               {result.breaches && result.breaches.length > 0 && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Breach Details</CardTitle>
-                  </CardHeader>
-                  <CardContent>
+                <ToolFormCard title="Breach Details" icon={Shield}>
                     <div className="space-y-4">
                       {result.breaches.map((breach, idx) => (
                         <div key={idx} className="p-4 border rounded-lg">
@@ -189,20 +179,12 @@ export default function DataBreachChecker() {
                         </div>
                       ))}
                     </div>
-                  </CardContent>
-                </Card>
+                </ToolFormCard>
               )}
 
               {/* Recommendations */}
               {result.recommendations && result.recommendations.length > 0 && (
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                      <AlertTriangle className="w-5 h-5 text-yellow-600" />
-                      Recommendations
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
+                <ToolFormCard title="Recommendations" icon={AlertTriangle}>
                     <ul className="space-y-2">
                       {result.recommendations.map((rec, idx) => (
                         <li key={idx} className="flex items-start gap-2 text-sm">
@@ -211,8 +193,7 @@ export default function DataBreachChecker() {
                         </li>
                       ))}
                     </ul>
-                  </CardContent>
-                </Card>
+                </ToolFormCard>
               )}
             </>
           )}

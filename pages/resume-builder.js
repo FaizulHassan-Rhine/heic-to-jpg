@@ -66,7 +66,7 @@ const DEFAULT = {
 
 function Field({ label, value, onChange, placeholder, type = "text", rows, className: cls }) {
   const id = useId();
-  const base = "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-mid/30 focus:border-brand-mid transition-all";
+  const base = "w-full rounded-lg border border-border bg-card px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all";
   return (
     <div className={cls}>
       {label && <label htmlFor={id} className="block text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-1">{label}</label>}
@@ -85,7 +85,7 @@ function Grid2({ children }) {
 
 function AddBtn({ onClick, label }) {
   return (
-    <button onClick={onClick} className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-primary hover:text-brand-navy transition">
+    <button onClick={onClick} className="mt-3 flex items-center gap-1.5 text-[12px] font-semibold text-primary hover:text-foreground transition">
       <Plus size={14} /> {label}
     </button>
   );
@@ -106,9 +106,9 @@ function SectionCard({ icon: Icon, title, children, defaultOpen = true, onRemove
     <div className="rounded-xl border border-border bg-card shadow-sm overflow-hidden transition-shadow hover:shadow-md">
       <button
         onClick={() => setOpen(v => !v)}
-        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/40/80 transition text-left"
+        className="w-full flex items-center gap-3 px-4 py-3.5 hover:bg-muted/60 transition text-left"
       >
-        <div className={`p-1.5 rounded-lg ${accent || "bg-brand-sky/50"}`}>
+        <div className={`p-1.5 rounded-lg ${accent || "bg-accent"}`}>
           <Icon size={15} className="text-primary" />
         </div>
         <span className="flex-1 text-[13px] font-semibold text-foreground">{title}</span>
@@ -124,7 +124,7 @@ function SectionCard({ icon: Icon, title, children, defaultOpen = true, onRemove
 
 function EntryCard({ children, onRemove, onMoveUp, onMoveDown }) {
   return (
-    <div className="relative rounded-lg border border-border bg-muted/40/80 p-3.5 space-y-2.5">
+    <div className="relative rounded-lg border border-border bg-muted/60 p-3.5 space-y-2.5">
       <div className="absolute top-2.5 right-2.5 flex items-center gap-0.5">
         {onMoveUp && <MoveButtons onUp={onMoveUp} onDown={onMoveDown} />}
         {onRemove && (
@@ -154,7 +154,7 @@ function BulletsEditor({ bullets, onChange }) {
               value={b}
               onChange={e => update(i, e.target.value)}
               placeholder={`Achievement ${i + 1}`}
-              className="flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-brand-mid/30 focus:border-brand-mid transition-all"
+              className="flex-1 rounded-lg border border-border bg-card px-2.5 py-1.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary transition-all"
             />
             {bullets.length > 1 && (
               <button onClick={() => remove(i)} className="text-muted-foreground hover:text-red-500 transition"><Trash2 size={12} /></button>
@@ -172,7 +172,7 @@ function BulletsEditor({ bullets, onChange }) {
 function PersonalInfoEditor({ resume, onChange }) {
   const set = (key) => (val) => onChange({ ...resume, [key]: val });
   return (
-    <SectionCard icon={User} title="Personal Information" defaultOpen accent="bg-brand-sky/50">
+    <SectionCard icon={User} title="Personal Information" defaultOpen accent="bg-accent">
       <Grid2>
         <Field label="Full Name" value={resume.fullName} onChange={set("fullName")} placeholder="e.g. Alex Johnson" />
         <Field label="Headline / Title" value={resume.headline} onChange={set("headline")} placeholder="e.g. Senior Frontend Developer" />
@@ -192,7 +192,7 @@ function PersonalInfoEditor({ resume, onChange }) {
 
 function SummaryEditor({ resume, onChange }) {
   return (
-    <SectionCard icon={FileText} title="Summary" accent="bg-indigo-50">
+    <SectionCard icon={FileText} title="Summary" accent="bg-accent">
       <Field value={resume.summary} onChange={v => onChange({ ...resume, summary: v })} placeholder="Write a compelling 2–4 sentence professional summary..." rows={4} />
     </SectionCard>
   );
@@ -212,7 +212,7 @@ function ExperienceEditor({ resume, onChange }) {
   };
 
   return (
-    <SectionCard icon={Briefcase} title="Experience" accent="bg-orange-50">
+    <SectionCard icon={Briefcase} title="Experience" accent="bg-accent">
       <div className="space-y-3">
         {resume.experience.map((exp, i) => (
           <EntryCard key={exp.id} onRemove={() => remove(i)} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)}>
@@ -237,7 +237,7 @@ function ExperienceEditor({ resume, onChange }) {
 
 function SkillsEditor({ resume, onChange }) {
   return (
-    <SectionCard icon={Layers} title="Skills" accent="bg-brand-sky/50">
+    <SectionCard icon={Layers} title="Skills" accent="bg-accent">
       <Field value={resume.skills} onChange={v => onChange({ ...resume, skills: v })} placeholder="React.js, Next.js, TypeScript, Node.js, Git..." rows={3} />
       <p className="text-[11px] text-muted-foreground -mt-1">Separate skills with commas — they appear as badges.</p>
     </SectionCard>
@@ -258,7 +258,7 @@ function ProjectsEditor({ resume, onChange }) {
   };
 
   return (
-    <SectionCard icon={Code2} title="Projects" accent="bg-violet-50">
+    <SectionCard icon={Code2} title="Projects" accent="bg-accent">
       <div className="space-y-3">
         {(resume.projects || []).map((proj, i) => (
           <EntryCard key={proj.id} onRemove={() => remove(i)} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)}>
@@ -294,7 +294,7 @@ function EducationEditor({ resume, onChange }) {
   };
 
   return (
-    <SectionCard icon={GraduationCap} title="Education" accent="bg-cyan-50">
+    <SectionCard icon={GraduationCap} title="Education" accent="bg-accent">
       <div className="space-y-3">
         {resume.education.map((edu, i) => (
           <EntryCard key={edu.id} onRemove={() => remove(i)} onMoveUp={() => move(i, -1)} onMoveDown={() => move(i, 1)}>
@@ -325,7 +325,7 @@ function CertificationsEditor({ resume, onChange }) {
   const remove = (i) => onChange({ ...resume, certifications: resume.certifications.filter((_, idx) => idx !== i) });
 
   return (
-    <SectionCard icon={Award} title="Certifications" accent="bg-yellow-50">
+    <SectionCard icon={Award} title="Certifications" accent="bg-accent">
       <div className="space-y-3">
         {resume.certifications.map((cert, i) => (
           <EntryCard key={cert.id} onRemove={() => remove(i)}>
@@ -354,7 +354,7 @@ function LanguagesEditor({ resume, onChange }) {
   const remove = (i) => onChange({ ...resume, languages: (resume.languages || []).filter((_, idx) => idx !== i) });
 
   return (
-    <SectionCard icon={LanguagesIcon} title="Languages" accent="bg-pink-50">
+    <SectionCard icon={LanguagesIcon} title="Languages" accent="bg-accent">
       <div className="space-y-3">
         {(resume.languages || []).map((lang, i) => (
           <EntryCard key={lang.id} onRemove={() => remove(i)}>
@@ -412,7 +412,7 @@ function CustomSectionsEditor({ resume, onChange }) {
       ))}
       <button
         onClick={addSection}
-        className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-3.5 text-sm text-muted-foreground font-medium hover:border-brand-mid hover:text-primary transition-all"
+        className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-border py-3.5 text-sm text-muted-foreground font-medium hover:border-primary hover:text-primary transition-all"
       >
         <Plus size={14} /> Add Custom Section
       </button>
@@ -449,7 +449,7 @@ function DesignPanel({ fontFamily, onFontChange, accentColor, onAccentChange }) 
               onClick={() => onFontChange(f)}
               className={`px-3 py-2 rounded-lg border text-[12px] text-left transition-all ${
                 fontFamily === f
-                  ? "border-primary bg-brand-sky/50 text-brand-navy font-semibold ring-1 ring-brand-mid/30"
+                  ? "border-primary bg-accent text-foreground font-semibold ring-1 ring-primary/30"
                   : "border-border bg-card text-muted-foreground hover:border-border hover:bg-muted/40"
               }`}
               style={{ fontFamily: f === "Helvetica" ? "'Helvetica Neue', Helvetica, Arial, sans-serif" : `'${f}', sans-serif` }}
@@ -489,7 +489,7 @@ function DesignPanel({ fontFamily, onFontChange, accentColor, onAccentChange }) 
             type="text"
             value={accentColor}
             onChange={e => onAccentChange(e.target.value)}
-            className="flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground font-mono focus:outline-none focus:ring-2 focus:ring-brand-mid/30"
+            className="flex-1 rounded-lg border border-border bg-card px-3 py-1.5 text-sm text-foreground font-mono focus:outline-none focus:ring-2 focus:ring-primary/30"
             placeholder="#2563eb"
           />
         </div>
@@ -602,9 +602,9 @@ export default function ResumeBuilderPage() {
       <div className="sticky top-16 z-40 bg-card border-b border-border shadow-sm">
         <div className="max-w-[1920px] mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-brand-sky/50">
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-accent">
               <FileText size={16} className="text-primary" />
-              <span className="text-sm font-bold text-brand-navy">Resume Builder</span>
+              <span className="text-sm font-bold text-foreground">Resume Builder</span>
             </div>
             <span className="text-sm font-bold text-foreground sm:hidden">Resume Builder</span>
           </div>
@@ -621,13 +621,13 @@ export default function ResumeBuilderPage() {
             <div className="flex sm:hidden border border-border rounded-lg overflow-hidden">
               <button
                 onClick={() => setActiveTab("edit")}
-                className={`px-3 py-1.5 text-xs font-medium transition ${activeTab === "edit" ? "bg-primary text-white" : "text-muted-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-medium transition ${activeTab === "edit" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               >
                 <PenLine size={14} />
               </button>
               <button
                 onClick={() => setActiveTab("preview")}
-                className={`px-3 py-1.5 text-xs font-medium transition ${activeTab === "preview" ? "bg-primary text-white" : "text-muted-foreground"}`}
+                className={`px-3 py-1.5 text-xs font-medium transition ${activeTab === "preview" ? "bg-primary text-primary-foreground" : "text-muted-foreground"}`}
               >
                 <Eye size={14} />
               </button>
@@ -636,7 +636,7 @@ export default function ResumeBuilderPage() {
             <Button
               onClick={downloadPDF}
               disabled={generating}
-              className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-white text-sm px-4 py-2 rounded-lg shadow-sm"
+              className="flex items-center gap-2 bg-primary hover:bg-primary-hover text-primary-foreground text-sm px-4 py-2 rounded-lg shadow-sm"
             >
               <Download size={14} />
               <span className="hidden sm:inline">{generating ? "Generating..." : "Download PDF"}</span>
@@ -653,14 +653,14 @@ export default function ResumeBuilderPage() {
         <div className={`w-full sm:w-[480px] lg:w-[520px] flex-shrink-0 bg-card border-r border-border flex flex-col ${activeTab !== "edit" && activeTab !== "design" ? "hidden sm:flex" : "flex"}`}>
 
           {/* Panel Tabs */}
-          <div className="flex border-b border-border bg-muted/40/80">
+          <div className="flex border-b border-border bg-muted/60">
             {LEFT_TABS.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}
                 onClick={() => setActiveTab(key)}
                 className={`flex-1 flex items-center justify-center gap-2 py-3 text-[12px] font-semibold transition-all border-b-2 ${
                   activeTab === key || (key === "edit" && activeTab === "edit")
-                    ? "border-primary text-brand-navy bg-card"
+                    ? "border-primary text-foreground bg-card"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -675,7 +675,7 @@ export default function ResumeBuilderPage() {
             {activeTab === "edit" && (
               <>
                 {/* Section Toggles */}
-                <div className="p-4 border-b border-border bg-muted/40/50">
+                <div className="p-4 border-b border-border bg-muted/40">
                   <p className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wide mb-2.5">Visible Sections</p>
                   <div className="flex flex-wrap gap-2">
                     {BUILT_IN_SECTIONS.map(({ key, label, icon: Icon }) => (
@@ -684,8 +684,8 @@ export default function ResumeBuilderPage() {
                         onClick={() => toggleSection(key)}
                         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-all border ${
                           visibleSections.has(key)
-                            ? "bg-primary text-white border-primary shadow-sm"
-                            : "bg-card text-muted-foreground border-border hover:border-brand-mid hover:text-primary"
+                            ? "bg-primary text-primary-foreground border-primary shadow-sm"
+                            : "bg-card text-muted-foreground border-border hover:border-primary hover:text-primary"
                         }`}
                       >
                         <Icon size={11} />
@@ -765,7 +765,7 @@ export default function ResumeBuilderPage() {
               <button
                 type="button"
                 onClick={confirmResetForm}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white hover:bg-red-700 transition"
+                className="rounded-lg bg-destructive px-4 py-2 text-sm font-medium text-destructive-foreground hover:bg-destructive/90 transition"
               >
                 Yes, Reset
               </button>

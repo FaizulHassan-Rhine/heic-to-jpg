@@ -6,7 +6,6 @@ import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
-import { Card, CardContent } from "../components/ui/card";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +51,7 @@ export default function SslCheckerPage() {
         <ToolPageHeader
           title="SSL Certificate Checker"
           description="Inspect SSL/TLS certificate details, issuer, expiry date, and trust status for any domain."
-          badge="Security • Certificate Lookup"
+          icon={ShieldCheck}
         />
 
         <ToolFormCard title="Domain or URL" icon={Lock}>
@@ -65,7 +64,7 @@ export default function SslCheckerPage() {
               placeholder="example.com or https://example.com"
               className="flex-1 px-4 py-3 rounded-lg border border-border bg-card focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            <Button onClick={check} disabled={loading} className="bg-primary hover:bg-primary-hover sm:min-w-[140px]">
+            <Button onClick={check} disabled={loading} className="bg-primary hover:bg-primary-hover text-primary-foreground sm:min-w-[140px]">
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <ShieldCheck className="w-4 h-4 mr-2" />}
               Check SSL
             </Button>
@@ -74,10 +73,9 @@ export default function SslCheckerPage() {
 
         {result && cert && (
           <div className="space-y-4">
-            <Card className="border border-border">
-              <CardContent className="pt-6 flex flex-wrap items-center gap-3">
+            <ToolFormCard contentClassName="flex flex-wrap items-center gap-3 space-y-0">
                 {result.authorized ? (
-                  <Badge className="bg-primary text-white">
+                  <Badge className="bg-primary text-primary-foreground">
                     <CheckCircle className="w-3 h-3 mr-1" /> Trusted
                   </Badge>
                 ) : (
@@ -91,7 +89,7 @@ export default function SslCheckerPage() {
                   </Badge>
                 )}
                 {cert.isExpiringSoon && !cert.isExpired && (
-                  <Badge className="bg-amber-500 text-white">Expires in {cert.daysRemaining} days</Badge>
+                  <Badge variant="warning">Expires in {cert.daysRemaining} days</Badge>
                 )}
                 {!cert.isExpired && !cert.isExpiringSoon && typeof cert.daysRemaining === "number" && (
                   <Badge variant="outline">{cert.daysRemaining} days remaining</Badge>
@@ -99,10 +97,9 @@ export default function SslCheckerPage() {
                 <span className="text-sm text-muted-foreground">
                   {result.host}:{result.port}
                 </span>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
 
-            <ToolFormCard title="Certificate details">
+            <ToolFormCard title="Certificate details" icon={Lock}>
               <dl className="grid sm:grid-cols-2 gap-4 text-sm">
                 {[
                   ["Common name (CN)", cert.subject?.CN || "—"],

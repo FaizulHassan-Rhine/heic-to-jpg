@@ -81,9 +81,9 @@ export default function HashGeneratorPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Hash}
           title="Hash Generator"
           description="Generate MD5, SHA-1, SHA-256, and SHA-512 hashes for text or files. Processing stays in your browser."
-          badge="Security • Client-side"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -95,7 +95,7 @@ export default function HashGeneratorPage() {
               className={cn(
                 "px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-colors",
                 algo === a.id
-                  ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
+                  ? "border-primary bg-accent text-foreground dark:bg-accent dark:text-foreground"
                   : "border-border text-muted-foreground"
               )}
             >
@@ -113,7 +113,7 @@ export default function HashGeneratorPage() {
             placeholder="Type or paste text…"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={hashText} disabled={busy} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={hashText} disabled={busy} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               Hash text
             </Button>
             <label className="inline-flex items-center">

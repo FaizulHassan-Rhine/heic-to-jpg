@@ -58,12 +58,12 @@ export default function SEO({
       <meta name="twitter:creator" content={SITE_TWITTER} />
 
       {/* Additional Meta Tags */}
-      <meta name="theme-color" content="#1C4D8D" />
+      <meta name="theme-color" content="#FF6B00" />
       <meta name="apple-mobile-web-app-capable" content="yes" />
       <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
       <meta name="apple-mobile-web-app-title" content={siteName} />
       <meta name="application-name" content={siteName} />
-      <meta name="msapplication-TileColor" content="#0F2854" />
+      <meta name="msapplication-TileColor" content="#FF6B00" />
 
       {/* Structured Data (JSON-LD) */}
       {structuredData && (Array.isArray(structuredData) ? structuredData : [structuredData]).map((schema, i) => (

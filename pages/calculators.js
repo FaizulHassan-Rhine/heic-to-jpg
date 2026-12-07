@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { Select } from "../components/ui/select";
 import { DatePicker } from "../components/ui/date-picker";
@@ -55,21 +55,23 @@ export default function CalculatorsPage() {
   const [active, setActive] = useState("age");
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
-        <div className="grid grid-cols-1 lg:grid-cols-[280px_1fr] gap-8 lg:gap-10">
+    <ToolPageShell containerClassName="max-w-5xl">
+        <ToolPageHeader
+          title="Calculators & Converters"
+          description="Age, date, health, unit, currency, time zone and percentage calculators in one place."
+          icon={Calculator}
+        />
+        <div className="grid grid-cols-1 lg:grid-cols-[250px_1fr] gap-6 lg:gap-8">
           {/* Left panel: tool selector */}
           <aside className="lg:sticky lg:top-24 lg:self-start">
-            <div className="rounded-xl border border-border dark:border-border bg-card dark:bg-card/50 p-5 shadow-sm">
-              <h1 className="text-xl font-bold text-foreground dark:text-foreground mb-1">
-                Calculators & Converters
-              </h1>
-              <p className="text-sm text-muted-foreground dark:text-muted-foreground mb-6">
+            <div className="rounded-xl border border-border-strong bg-card p-5 shadow-sm shadow-foreground/[0.02] dark:shadow-black/20">
+              <p className="text-sm text-muted-foreground mb-5">
                 Choose a tool below.
               </p>
               <nav className="space-y-5">
                 {CALCULATOR_SEGMENTS.map((segment) => (
                   <div key={segment.title}>
-                    <h2 className="text-xs font-semibold text-muted-foreground dark:text-muted-foreground uppercase tracking-wider mb-2">
+                    <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">
                       {segment.title}
                     </h2>
                     <div className="space-y-1">
@@ -146,12 +148,7 @@ function AgeCalculator() {
   }, [birthDate, asOfDate]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Age Calculator</CardTitle>
-        <CardDescription>Calculate age from birth date to any date.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Age Calculator" description="Calculate age from birth date to any date." icon={Calendar}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Birth date</label>
@@ -163,14 +160,13 @@ function AgeCalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             Age: {result.years} years, {result.months} months, {result.days} days
             <br />
-            <span className="text-sm text-muted-foreground dark:text-muted-foreground">Total: {result.totalDays} days</span>
+            <span className="text-sm text-muted-foreground">Total: {result.totalDays} days</span>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -203,22 +199,17 @@ function DateCalculator() {
   }, [mode, date1, date2, addDays]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Date Calculator</CardTitle>
-        <CardDescription>Difference between two dates or add/subtract days from a date.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Date Calculator" description="Difference between two dates or add/subtract days from a date." icon={Calendar}>
         <div className="flex gap-2">
           <button
             onClick={() => setMode("diff")}
-            className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "diff" ? "bg-primary text-primary-foreground" : "bg-muted dark:bg-muted")}
+            className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "diff" ? "bg-primary text-primary-foreground" : "bg-muted")}
           >
             Date difference
           </button>
           <button
             onClick={() => setMode("add")}
-            className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "add" ? "bg-primary text-primary-foreground" : "bg-muted dark:bg-muted")}
+            className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "add" ? "bg-primary text-primary-foreground" : "bg-muted")}
           >
             Add / Subtract days
           </button>
@@ -247,12 +238,11 @@ function DateCalculator() {
           </div>
         )}
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             {result.type === "diff" ? `${result.days} days between dates` : `Result date: ${result.date}`}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -272,12 +262,7 @@ function TimeCalculator() {
   }, [start, end]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Time Calculator</CardTitle>
-        <CardDescription>Duration between two times.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Time Calculator" description="Duration between two times." icon={Clock}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Start time</label>
@@ -289,12 +274,11 @@ function TimeCalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             Duration: {result.hours}h {result.minutes}m ({result.totalMinutes} minutes)
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -319,12 +303,7 @@ function BMICalculator() {
   }, [weight, heightCm]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>BMI Calculator</CardTitle>
-        <CardDescription>Body Mass Index from weight and height.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="BMI Calculator" description="Body Mass Index from weight and height." icon={Scale}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Weight (kg)</label>
@@ -336,12 +315,11 @@ function BMICalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             BMI: {result.bmi} — {result.category}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -376,12 +354,7 @@ function CalorieCalculator() {
   ];
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Calorie Calculator</CardTitle>
-        <CardDescription>Daily calorie needs (TDEE) based on BMR and activity.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Calorie Calculator" description="Daily calorie needs (TDEE) based on BMR and activity." icon={Flame}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Weight (kg)</label>
@@ -412,14 +385,13 @@ function CalorieCalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 space-y-1 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 space-y-1 text-primary-text font-medium">
             <div>Maintain: {result.maintain} cal/day</div>
             <div>Lose (~0.5 kg/week): {result.lose} cal/day</div>
             <div>Gain (~0.5 kg/week): {result.gain} cal/day</div>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -447,12 +419,7 @@ function BodyFatCalculator() {
   }, [gender, weight, heightCm, waistCm, neckCm, hipCm]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Body Fat Calculator</CardTitle>
-        <CardDescription>US Navy method (waist, neck, hip, height).</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Body Fat Calculator" description="US Navy method (waist, neck, hip, height)." icon={Scale}>
         <div>
           <label className="block text-sm font-medium mb-1">Gender</label>
           <Select value={gender} onChange={(e) => setGender(e.target.value)}>
@@ -485,12 +452,11 @@ function BodyFatCalculator() {
           )}
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             Estimated body fat: {result.bodyFat}%
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -510,12 +476,7 @@ function BMRCalculator() {
   }, [weight, heightCm, age, gender]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>BMR Calculator</CardTitle>
-        <CardDescription>Basal Metabolic Rate (Mifflin-St Jeor).</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="BMR Calculator" description="Basal Metabolic Rate (Mifflin-St Jeor)." icon={Flame}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Weight (kg)</label>
@@ -538,12 +499,11 @@ function BMRCalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             BMR: {result.bmr} calories/day
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -567,12 +527,7 @@ function IdealWeightCalculator() {
   }, [heightCm, gender]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Ideal Weight Calculator</CardTitle>
-        <CardDescription>Devine formula (height-based).</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Ideal Weight Calculator" description="Devine formula (height-based)." icon={Scale}>
         <div className="grid sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Height (cm)</label>
@@ -587,12 +542,11 @@ function IdealWeightCalculator() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             Ideal weight: {result.kg} kg ({result.lb} lb)
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -658,12 +612,7 @@ function UnitConversion() {
   }, [group, fromUnit, toUnit, fromVal, units, isTemp]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Unit Conversion</CardTitle>
-        <CardDescription>Length, weight, volume, temperature.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Unit Conversion" description="Length, weight, volume, temperature." icon={Calculator}>
         <div>
           <label className="block text-sm font-medium mb-1">Type</label>
           <Select
@@ -715,12 +664,11 @@ function UnitConversion() {
           <input type="number" step="any" value={fromVal} onChange={(e) => setFromVal(Number(e.target.value))} className="input-theme" />
         </div>
         {result != null && fromUnit && toUnit && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             Result: {result}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -777,12 +725,7 @@ function CurrencyConverter() {
   const result = rates ? (amount * rates.rate).toFixed(4) : null;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Currency Converter</CardTitle>
-        <CardDescription>Live FX rates (Frankfurter + fallback for BDT and more).</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Currency Converter" description="Live FX rates (Frankfurter + fallback for BDT and more)." icon={DollarSign}>
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-sm font-medium mb-1">Amount</label>
@@ -820,13 +763,12 @@ function CurrencyConverter() {
         {loading && <p className="text-sm text-muted-foreground">Loading rates…</p>}
         {error && <p className="text-sm text-red-600">{error}</p>}
         {result != null && !loading && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             {amount} {from} = {result} {to}
             {rates?.date && <span className="block text-xs text-muted-foreground mt-1">Rate date: {rates.date}</span>}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -864,12 +806,7 @@ function TimeZoneConverter() {
   const tzOptions = TZ_OPTIONS;
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Time Zone Converter</CardTitle>
-        <CardDescription>Convert date and time between time zones.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Time Zone Converter" description="Convert date and time between time zones." icon={Globe}>
         <div>
           <label className="block text-sm font-medium mb-1">Date & time (local)</label>
           <DateTimePicker value={dateTime} onChange={(e) => setDateTime(e.target.value)} placeholder="Select date & time" />
@@ -893,12 +830,11 @@ function TimeZoneConverter() {
           </div>
         </div>
         {result && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             {result}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }
 
@@ -931,16 +867,11 @@ function PercentageDiscountTip() {
   }, [mode, value, pct, originalPrice, discountPct, billAmount, tipPct, people]);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Percentage / Discount / Tip Calculator</CardTitle>
-        <CardDescription>Calculate percentage of a number, discount, or tip.</CardDescription>
-      </CardHeader>
-      <CardContent className="space-y-4">
+    <ToolFormCard title="Percentage / Discount / Tip Calculator" description="Calculate percentage of a number, discount, or tip." icon={Percent}>
         <div className="flex flex-wrap gap-2">
-          <button onClick={() => setMode("percent")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "percent" ? "bg-primary text-primary-foreground" : "bg-muted dark:bg-muted")}>Percentage</button>
-          <button onClick={() => setMode("discount")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "discount" ? "bg-primary text-primary-foreground" : "bg-muted dark:bg-muted")}>Discount</button>
-          <button onClick={() => setMode("tip")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "tip" ? "bg-primary text-primary-foreground" : "bg-muted dark:bg-muted")}>Tip</button>
+          <button onClick={() => setMode("percent")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "percent" ? "bg-primary text-primary-foreground" : "bg-muted")}>Percentage</button>
+          <button onClick={() => setMode("discount")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "discount" ? "bg-primary text-primary-foreground" : "bg-muted")}>Discount</button>
+          <button onClick={() => setMode("tip")} className={cn("px-3 py-1.5 rounded text-sm font-medium", mode === "tip" ? "bg-primary text-primary-foreground" : "bg-muted")}>Tip</button>
         </div>
         {mode === "percent" && (
           <div className="grid sm:grid-cols-2 gap-4">
@@ -983,7 +914,7 @@ function PercentageDiscountTip() {
           </div>
         )}
         {result != null && (
-          <div className="p-4 rounded-lg bg-primary/10 text-primary font-medium">
+          <div className="p-4 rounded-lg bg-primary/10 text-primary-text font-medium">
             {mode === "percent" && `${pct}% of ${value} = ${result}`}
             {mode === "discount" && typeof result === "object" && (
               <>Final price: {result.final} (saved {result.saved})</>
@@ -993,7 +924,6 @@ function PercentageDiscountTip() {
             )}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </ToolFormCard>
   );
 }

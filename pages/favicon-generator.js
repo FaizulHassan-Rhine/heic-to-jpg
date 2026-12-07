@@ -3,7 +3,7 @@ import JSZip from "jszip";
 import { Image as ImageIcon, Download, Loader2, Trash2 } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import ToolFormCard from "../components/ToolFormCard";
-import Dropzone from "../components/Dropzone";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
 import { Badge } from "../components/ui/badge";
 import toast from "react-hot-toast";
@@ -135,18 +135,19 @@ export default function FaviconGeneratorPage() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
       <div className="space-y-8">
-        <ToolPageHeader
+        <ToolPageHeader align="start"
           title="Favicon Generator"
           description="Create a complete favicon pack (ICO + PNG sizes) from any image. Generated locally in your browser."
-          badge="ICO • PNG • ZIP"
         />
 
-        <Dropzone
+        <CollapsibleDropzone
+          files={file ? [file] : []}
           setFiles={onFiles}
-          title="Upload logo or icon image"
-          description="PNG, JPG, WebP, GIF, SVG • Square images work best"
+          title="Upload Image"
+          description="PNG, JPG, WebP, GIF, SVG"
+          limitsText="Max 1 file • Square images work best"
           accept={{ "image/*": [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"] }}
           maxFiles={1}
           currentFileCount={file ? 1 : 0}
@@ -156,11 +157,11 @@ export default function FaviconGeneratorPage() {
           <ToolFormCard title="Source" icon={ImageIcon}>
             <div className="flex flex-wrap items-center gap-4">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={preview} alt="Source" className="h-24 w-24 rounded-lg border border-border object-contain bg-muted/40" />
+              <img src={preview} alt="Source" className="h-24 w-24 rounded-lg border border-border object-contain bg-muted/50" />
               <div className="space-y-2">
                 <Badge variant="outline">{file?.name}</Badge>
                 <div className="flex flex-wrap gap-2">
-                  <Button type="button" onClick={generate} disabled={busy} className="bg-primary hover:bg-primary-hover">
+                  <Button type="button" onClick={generate} disabled={busy}>
                     {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
                     Download favicon pack
                   </Button>

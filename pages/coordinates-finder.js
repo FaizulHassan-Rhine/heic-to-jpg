@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { loadGoogleMaps, geocodeAddress, getCurrentPosition, reverseGeocode } from "../lib/googleMaps";
 import PlaceAutocompleteInput from "../components/PlaceAutocompleteInput";
@@ -95,12 +95,12 @@ export default function CoordinatesFinderPage() {
           description="Search an address to get its coordinates, or click on the map to get the lat/lng of any point."
         />
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Search address</CardTitle>
-            <CardDescription>Get coordinates for an address or place name</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <ToolFormCard
+          title="Search address"
+          description="Get coordinates for an address or place name"
+          icon={MapPin}
+          className="mb-6"
+        >
             <div className="flex gap-2">
               <PlaceAutocompleteInput
                 value={search}
@@ -110,7 +110,7 @@ export default function CoordinatesFinderPage() {
                   setCoords({ lat, lng, formatted });
                 }}
                 placeholder="Address or place"
-                className="flex-1 px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="flex-1 input-theme"
                 onKeyDown={(e) => e.key === "Enter" && handleSearch()}
               />
               <Button onClick={handleSearch} disabled={loading} className="gap-2">
@@ -118,9 +118,9 @@ export default function CoordinatesFinderPage() {
                 Find
               </Button>
             </div>
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             {coords && (
-              <div className="space-y-2 p-3 bg-muted/40 dark:bg-muted/50 rounded-lg">
+              <div className="space-y-2 p-3 bg-muted/50 border border-border rounded-lg">
                 <p className="text-sm font-medium">Latitude: {coords.lat.toFixed(6)}</p>
                 <p className="text-sm font-medium">Longitude: {coords.lng.toFixed(6)}</p>
                 <p className="text-xs text-muted-foreground break-all">{coords.formatted}</p>
@@ -130,22 +130,21 @@ export default function CoordinatesFinderPage() {
                 </Button>
               </div>
             )}
-          </CardContent>
-        </Card>
+        </ToolFormCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Map</CardTitle>
-            <CardDescription>Click the map to get coordinates, or search an address above.</CardDescription>
-            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="mt-2 gap-1.5">
+        <ToolFormCard
+          title="Map"
+          description={"Click the map to get coordinates, or search an address above."}
+          contentClassName="space-y-0 p-0"
+        >
+          <div className="flex flex-wrap gap-2 px-5 pt-4 pb-3">
+            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="gap-1.5">
               <Locate className="h-4 w-4" />
               Use my location
             </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div ref={mapRef} className="w-full h-[400px] rounded-b-lg" />
-          </CardContent>
-        </Card>
+          </div>
+          <div ref={mapRef} className="w-full h-[400px] rounded-b-xl" />
+        </ToolFormCard>
     </ToolPageShell>
   );
 }

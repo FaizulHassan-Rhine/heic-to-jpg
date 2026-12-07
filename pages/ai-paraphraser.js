@@ -60,7 +60,7 @@ export default function AiParaphraserPage() {
         <ToolPageHeader
           title="AI Paraphraser / Rewriter"
           description="Rewrite text in a clearer tone while keeping the meaning. Free daily quota — no signup required."
-          badge="Free • Daily limit • No signup required"
+          icon={Sparkles}
         />
 
         <ToolFormCard title="Original text" icon={Type}>
@@ -69,7 +69,7 @@ export default function AiParaphraserPage() {
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste the text you want to paraphrase…"
             rows={10}
-            className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y min-h-[180px]"
+            className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y min-h-[180px]"
           />
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
             <span>
@@ -86,14 +86,14 @@ export default function AiParaphraserPage() {
                 className={`rounded-md border px-3 py-1.5 text-sm transition-colors ${
                   tone === t.value
                     ? "border-primary bg-primary/10 text-primary font-medium"
-                    : "border-border text-muted-foreground hover:border-brand-mid/50"
+                    : "border-border text-muted-foreground hover:border-primary/50"
                 }`}
               >
                 {t.label}
               </button>
             ))}
           </div>
-          <Button type="button" onClick={run} disabled={loading} className="bg-primary hover:bg-primary-hover">
+          <Button type="button" onClick={run} disabled={loading} className="bg-primary hover:bg-primary-hover text-primary-foreground">
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
             {loading ? "Rewriting…" : "Paraphrase"}
           </Button>

@@ -6,7 +6,7 @@ import {
   Languages, CheckCircle, AlertCircle, Square
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Separator } from "../components/ui/separator";
 import { Badge } from "../components/ui/badge";
 import toast from "react-hot-toast";
@@ -245,33 +245,36 @@ export default function SpeechToText() {
 
   if (!supported) {
     return (
-      <ToolPageShell containerClassName="max-w-6xl">
+      <ToolPageShell containerClassName="max-w-5xl">
         <div className="min-h-[50vh] flex items-center justify-center">
-          <Card className="p-8 text-center max-w-md">
+          <ToolFormCard className="max-w-md text-center" contentClassName="p-8">
             <MicOff className="h-16 w-16 mx-auto text-red-400 mb-4" />
             <h2 className="text-xl font-bold mb-2">Not Supported</h2>
             <p className="text-muted-foreground">
               Your browser does not support the Speech Recognition API.
               Please use <strong>Google Chrome</strong> or <strong>Microsoft Edge</strong> for the best experience.
             </p>
-          </Card>
+          </ToolFormCard>
         </div>
       </ToolPageShell>
     );
   }
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
+    <ToolPageShell containerClassName="max-w-5xl">
           {/* Header */}
           <ToolPageHeader
           title="Speech to Text"
           description="Real-time speech recognition in 50+ languages."
+          icon={Mic}
         />
 
           <div className="grid gap-8">
             {/* Mic Capture Area (styled like dropzone) */}
-            <Card className="border-2 border-dashed border-border hover:border-sky-500 bg-card shadow-sm transition-all">
-              <CardContent className="py-10 px-6">
+            <ToolFormCard
+              className="border-2 border-dashed border-border hover:border-primary transition-all"
+              contentClassName="py-10 px-6 space-y-0"
+            >
                 <div className="flex flex-col items-center">
                   <button
                     onClick={toggleListening}
@@ -279,10 +282,10 @@ export default function SpeechToText() {
                       "w-24 h-24 rounded-full flex items-center justify-center transition-all duration-300 shadow-lg",
                       isListening
                         ? "bg-red-500 hover:bg-red-600 animate-pulse shadow-red-200"
-                        : "bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy shadow-primary/20"
+                        : "bg-primary hover:bg-primary-hover text-primary-foreground shadow-primary/20"
                     )}
                   >
-                    {isListening ? <Square className="h-10 w-10 text-white" /> : <Mic className="h-10 w-10 text-white" />}
+                    {isListening ? <Square className="h-10 w-10 text-primary-foreground" /> : <Mic className="h-10 w-10 text-primary-foreground" />}
                   </button>
 
                   <p className="mt-4 text-sm font-medium text-muted-foreground">
@@ -306,17 +309,15 @@ export default function SpeechToText() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
 
             {/* Sidebar + Transcript */}
             <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
 
               {/* Settings Sidebar */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-6">
+              <ToolFormCard className="lg:sticky lg:top-24 h-fit" contentClassName="p-6 space-y-6">
                   <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <Mic className="w-6 h-6 text-sky-600" /> Settings
+                    <Mic className="w-6 h-6 text-primary" /> Settings
                   </div>
 
                   {/* Language */}
@@ -327,7 +328,7 @@ export default function SpeechToText() {
                     <select
                       value={selectedLang}
                       onChange={(e) => { if (isListening) stopListening(); setSelectedLang(e.target.value); }}
-                      className="w-full p-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 bg-card"
+                      className="w-full p-2.5 border rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary bg-card"
                     >
                       {Object.entries(LANGUAGE_GROUPS).map(([group, langs]) => (
                         <optgroup key={group} label={group}>
@@ -344,7 +345,7 @@ export default function SpeechToText() {
                     <label className="flex items-center gap-3 cursor-pointer">
                       <input type="checkbox" checked={continuous}
                         onChange={(e) => { if (isListening) stopListening(); setContinuous(e.target.checked); }}
-                        className="w-4 h-4 accent-sky-600" />
+                        className="w-4 h-4 accent-primary" />
                       <div>
                         <span className="text-sm font-semibold text-foreground">Continuous mode</span>
                         <p className="text-xs text-muted-foreground">Keep recording until you stop</p>
@@ -356,13 +357,12 @@ export default function SpeechToText() {
                   <div className="space-y-2">
                     <label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Tips</label>
                     <ul className="text-xs text-muted-foreground space-y-1.5">
-                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-sky-500 mt-0.5 flex-shrink-0" />Speak clearly and at a normal pace</li>
-                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-sky-500 mt-0.5 flex-shrink-0" />Use a quiet environment</li>
-                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-sky-500 mt-0.5 flex-shrink-0" />Works best in Chrome or Edge</li>
+                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />Speak clearly and at a normal pace</li>
+                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />Use a quiet environment</li>
+                      <li className="flex items-start gap-2"><CheckCircle className="h-3 w-3 text-primary mt-0.5 flex-shrink-0" />Works best in Chrome or Edge</li>
                     </ul>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
 
               {/* Transcript Panel */}
               <div className="space-y-5">
@@ -382,7 +382,7 @@ export default function SpeechToText() {
                 </div>
 
                 {/* Transcript Card */}
-                <Card className="overflow-hidden border border-border shadow-sm">
+                <ToolFormCard className="overflow-hidden" contentClassName="p-0 space-y-0">
                   <div className="p-5">
                     <div className="w-full min-h-[200px] p-4 border rounded-lg bg-muted/40 text-foreground text-base leading-relaxed">
                       {transcript || interimTranscript ? (
@@ -401,7 +401,7 @@ export default function SpeechToText() {
                       </Button>
                     </div>
                   </div>
-                </Card>
+                </ToolFormCard>
 
                 {/* History */}
                 {history.length > 0 && (
@@ -411,7 +411,8 @@ export default function SpeechToText() {
                       <Button onClick={clearHistory} variant="ghost" size="sm" className="text-muted-foreground text-xs">Clear</Button>
                     </div>
                     {history.map((item, i) => (
-                      <Card key={i} className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all cursor-pointer" onClick={() => loadFromHistory(item)}>
+                      <div key={i} className="cursor-pointer" onClick={() => loadFromHistory(item)}>
+                      <ToolFormCard className="overflow-hidden hover:shadow-md transition-all" contentClassName="p-0 space-y-0">
                         <div className="p-4">
                           <div className="flex items-center justify-between mb-1">
                             <Badge variant="outline" className="text-[10px]">{getLangName(item.lang)}</Badge>
@@ -419,7 +420,8 @@ export default function SpeechToText() {
                           </div>
                           <p className="text-muted-foreground text-sm line-clamp-2">{item.text}</p>
                         </div>
-                      </Card>
+                      </ToolFormCard>
+                      </div>
                     ))}
                   </>
                 )}

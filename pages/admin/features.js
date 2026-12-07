@@ -887,7 +887,7 @@ export default function FeatureManagement() {
       {/* Sidebar */}
       <aside
         className={cn(
-          "bg-white border-r border-border transition-all duration-300 flex flex-col",
+          "bg-sidebar border-r border-border transition-all duration-300 flex flex-col",
           sidebarOpen ? "w-64" : "w-20"
         )}
       >
@@ -922,7 +922,7 @@ export default function FeatureManagement() {
                 className={cn(
                   "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                   isActive
-                    ? "bg-brand-sky/50 text-brand-navy font-semibold"
+                    ? "bg-accent text-accent-foreground font-semibold"
                     : "text-foreground hover:bg-muted/40"
                 )}
               >
@@ -951,7 +951,7 @@ export default function FeatureManagement() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Header */}
-        <header className="bg-white border-b border-border sticky top-0 z-10">
+        <header className="bg-card border-b border-border sticky top-0 z-10">
           <div className="px-6 py-4">
             <div className="flex items-center justify-between">
               <div>
@@ -961,7 +961,7 @@ export default function FeatureManagement() {
               <Button
                 onClick={saveSettings}
                 disabled={saving}
-                className="flex items-center gap-2 bg-purple-600 hover:bg-purple-700"
+                className="flex items-center gap-2"
               >
                 <Save className="w-4 h-4" />
                 {saving ? "Saving..." : "Save All Changes"}
@@ -972,11 +972,11 @@ export default function FeatureManagement() {
 
         {/* Main Content */}
         <main className="flex-1 overflow-y-auto p-6">
-        <div className="mb-6 p-4 bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border border-purple-200">
+        <div className="mb-6 p-4 bg-accent/40 rounded-lg border border-border">
           <div className="flex items-center gap-3 mb-2">
             <SettingsIcon className="w-5 h-5 text-primary" />
             <h2 className="text-lg font-semibold text-foreground">Feature Access Control</h2>
-            <span className="text-xs bg-brand-sky/60 text-purple-700 px-2 py-1 rounded">Real-time</span>
+            <span className="text-xs bg-accent text-accent-foreground border border-border px-2 py-1 rounded">Real-time</span>
           </div>
           <p className="text-sm text-muted-foreground">
             Checked = Free (anyone can use), Unchecked = Requires Sign-in (locked for anonymous users)
@@ -996,7 +996,7 @@ export default function FeatureManagement() {
               <Card key={tool.id} className="hover:shadow-lg transition-shadow">
                 <CardHeader className="pb-4">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-100 to-blue-100 flex items-center justify-center">
+                    <div className="w-10 h-10 rounded-lg bg-accent border border-border flex items-center justify-center">
                       <Icon className="w-5 h-5 text-primary" />
                     </div>
                     <div className="flex-1">
@@ -1018,7 +1018,7 @@ export default function FeatureManagement() {
                           <div key={feature.id} className="space-y-2">
                             <button
                               onClick={() => toggleDropdown(tool.id, feature.id)}
-                              className="w-full flex items-center justify-between p-3 bg-white rounded-lg border border-border hover:border-primary/40 transition-all"
+                              className="w-full flex items-center justify-between p-3 bg-card rounded-lg border border-border hover:border-primary/40 transition-all"
                             >
                               <div className="flex items-center gap-3 flex-1">
                                 <span className="text-sm font-medium text-foreground">
@@ -1034,7 +1034,7 @@ export default function FeatureManagement() {
                             </button>
                             
                             {isOpen && (
-                              <div className="ml-4 space-y-2 border-l-2 border-purple-200 pl-4">
+                              <div className="ml-4 space-y-2 border-l-2 border-border pl-4">
                                 {feature.subFeatures.map((subFeature) => {
                                   const isFree = advancedOptions[subFeature.id] ?? false;
                                   return (
@@ -1046,7 +1046,7 @@ export default function FeatureManagement() {
                                         type="checkbox"
                                         checked={isFree}
                                         onChange={(e) => updateFeature(tool.id, subFeature.id, e.target.checked, true)}
-                                        className="w-4 h-4 text-primary rounded focus:ring-purple-500"
+                                        className="w-4 h-4 text-primary rounded focus:ring-ring"
                                       />
                                       <div className="flex-1">
                                         <span className="text-sm font-medium text-foreground block">
@@ -1057,8 +1057,8 @@ export default function FeatureManagement() {
                                       <span
                                         className={`text-xs px-2 py-1 rounded font-medium ${
                                           isFree
-                                            ? "bg-brand-sky text-brand-navy"
-                                            : "bg-red-100 text-red-700"
+                                            ? "bg-accent text-accent-foreground"
+                                            : "bg-destructive/10 text-destructive"
                                         }`}
                                       >
                                         {isFree ? "Free" : "Sign-in Required"}
@@ -1077,13 +1077,13 @@ export default function FeatureManagement() {
                       return (
                         <label
                           key={feature.id}
-                          className="flex items-center gap-3 p-3 bg-white rounded-lg border border-border hover:border-primary/40 cursor-pointer transition-all"
+                          className="flex items-center gap-3 p-3 bg-card rounded-lg border border-border hover:border-primary/40 cursor-pointer transition-all"
                         >
                           <input
                             type="checkbox"
                             checked={isFree}
                             onChange={(e) => updateFeature(tool.id, feature.id, e.target.checked)}
-                            className="w-5 h-5 text-primary rounded focus:ring-purple-500"
+                            className="w-5 h-5 text-primary rounded focus:ring-ring"
                           />
                           <div className="flex-1">
                             <span className="text-sm font-medium text-foreground block">
@@ -1094,8 +1094,8 @@ export default function FeatureManagement() {
                           <span
                             className={`text-xs px-2 py-1 rounded font-medium ${
                               isFree
-                                ? "bg-brand-sky text-brand-navy"
-                                : "bg-red-100 text-red-700"
+                                ? "bg-accent text-accent-foreground"
+                                : "bg-destructive/10 text-destructive"
                             }`}
                           >
                             {isFree ? "Free" : "Sign-in Required"}

@@ -1,16 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { FileSignature, Download, Loader2, Upload, Trash2, Eraser } from "lucide-react";
+import { FileSignature, Download, Loader2, Eraser } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import toast from "react-hot-toast";
 
 export default function PdfSignPage() {
-  const fileRef = useRef(null);
   const canvasRef = useRef(null);
   const drawing = useRef(false);
+  const [files, setFiles] = useState([]);
   const [pdfBytes, setPdfBytes] = useState(null);
   const [fileName, setFileName] = useState("");
   const [pageCount, setPageCount] = useState(0);
@@ -84,6 +85,7 @@ export default function PdfSignPage() {
       const { PDFDocument } = await import("pdf-lib");
       const doc = await PDFDocument.load(buffer);
       setPdfBytes(buffer);
+      setFiles([file]);
       setFileName(file.name.replace(/\.pdf$/i, ""));
       setPageCount(doc.getPageCount());
       setPageIndex(0);
@@ -91,9 +93,14 @@ export default function PdfSignPage() {
     } catch (err) {
       toast.error(err.message || "Could not read PDF");
       setPdfBytes(null);
+      setFiles([]);
     } finally {
       setBusy(false);
     }
+  };
+
+  const handleFilesAdded = (newFiles) => {
+    if (newFiles?.[0]) onPdf(newFiles[0]);
   };
 
   const signAndDownload = async () => {
@@ -140,42 +147,28 @@ export default function PdfSignPage() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          align="start"
           title="PDF Sign / eSign"
           description="Draw your signature and place it on a PDF page. Processing stays in your browser — documents are not uploaded."
-          badge="PDF • Signature"
         />
 
-        <ToolFormCard title="Upload PDF" icon={FileSignature}>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="application/pdf,.pdf"
-            className="hidden"
-            onChange={(e) => onPdf(e.target.files?.[0])}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => fileRef.current?.click()} className="bg-primary hover:bg-primary-hover">
-              <Upload className="w-4 h-4 mr-2" />
-              Choose PDF
-            </Button>
-            {pdfBytes && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setPdfBytes(null);
-                  setPageCount(0);
-                }}
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Clear PDF
-              </Button>
-            )}
-          </div>
-          {pageCount > 0 && (
+        <CollapsibleDropzone
+          files={files}
+          setFiles={handleFilesAdded}
+          accept={{ "application/pdf": [".pdf"] }}
+          title="Upload PDF"
+          description="PDF"
+          limitsText="Max 1 file"
+          maxFiles={1}
+          currentFileCount={files.length}
+          disabled={busy}
+        />
+
+        {pageCount > 0 && (
+          <ToolFormCard title="Signing options" icon={FileSignature}>
             <label className="block text-sm space-y-1 max-w-xs">
               <span className="font-medium">Page to sign (1–{pageCount})</span>
               <input
@@ -187,8 +180,8 @@ export default function PdfSignPage() {
                 className="w-full rounded-lg border border-border bg-card px-3 py-2"
               />
             </label>
-          )}
-        </ToolFormCard>
+          </ToolFormCard>
+        )}
 
         <ToolFormCard title="Draw signature" description="Use mouse or touch to sign below.">
           <canvas

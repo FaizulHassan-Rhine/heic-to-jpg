@@ -95,9 +95,9 @@ export default function CaseConverterPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Type}
           title="Case Converter"
           description="Convert text to uppercase, lowercase, title case, sentence case, camelCase, snake_case, and more — instantly in your browser."
-          badge="Text • Instant • Private"
         />
 
         <div className="flex flex-wrap gap-2">
@@ -109,7 +109,7 @@ export default function CaseConverterPage() {
               className={cn(
                 "px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-colors",
                 mode === m.id
-                  ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
+                  ? "border-primary bg-accent text-foreground dark:bg-accent dark:text-foreground"
                   : "border-border text-muted-foreground"
               )}
             >
@@ -127,7 +127,7 @@ export default function CaseConverterPage() {
             placeholder="Type or paste text to convert…"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={copy} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={copy} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               {copied ? <CheckCircle className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
               Copy result
             </Button>

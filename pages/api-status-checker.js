@@ -7,7 +7,7 @@ import {
   Server, Search, Loader2, Shield, AlertTriangle, CheckCircle, Globe, Lock
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -60,7 +60,7 @@ export default function ApiStatusChecker() {
   };
 
   const getScoreBgColor = (score) => {
-    if (score >= 70) return "bg-brand-sky dark:bg-primary/10";
+    if (score >= 70) return "bg-accent dark:bg-primary/10";
     if (score >= 40) return "bg-yellow-100 dark:bg-yellow-900/20";
     return "bg-red-100 dark:bg-red-900/20";
   };
@@ -72,23 +72,16 @@ export default function ApiStatusChecker() {
           <ToolPageHeader
             title="API Status Checker"
             description="Analyze API endpoint health, performance, and security configuration."
-            badge="API Analysis • Free Tool"
+            icon={Server}
           />
 
           {/* Input Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Server className="w-5 h-5 text-primary" />
-                Enter API URL
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter API URL" icon={Server}>
               <div className="flex gap-2">
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
-                  className="px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                 >
                   <option value="GET">GET</option>
                   <option value="POST">POST</option>
@@ -100,13 +93,13 @@ export default function ApiStatusChecker() {
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="https://api.example.com/endpoint"
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   onKeyPress={(e) => e.key === "Enter" && !loading && checkApi()}
                 />
                 <Button
                   onClick={checkApi}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <>
@@ -121,41 +114,38 @@ export default function ApiStatusChecker() {
                   )}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
             <>
               {/* Score Card */}
-              <Card className={cn("border-2", getScoreBgColor(result.healthScore))}>
-                <CardContent className="pt-6">
+              <ToolFormCard className={cn("border-2", getScoreBgColor(result.healthScore))}>
                   <div className="text-center space-y-4">
-                    <div className="text-6xl font-bold" style={{ color: getScoreColor(result.healthScore).replace("text-", "") }}>
+                    <div className={cn("text-6xl font-bold", getScoreColor(result.healthScore))}>
                       {result.healthScore}
                       <span className="text-3xl">/100</span>
                     </div>
                     <Badge
                       className={cn(
                         "text-lg px-4 py-2",
-                        result.healthScore >= 70 ? "bg-primary" : result.healthScore >= 40 ? "bg-yellow-600" : "bg-red-600"
+                        result.healthScore >= 70
+                          ? "bg-primary text-primary-foreground"
+                          : result.healthScore >= 40
+                            ? "bg-yellow-600 text-primary-foreground"
+                            : "bg-red-600 text-primary-foreground"
                       )}
                     >
                       {result.status}
                     </Badge>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       API: <span className="font-mono font-medium">{result.url}</span>
                     </p>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
 
               {/* Analysis Details */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Analysis Details</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
+              <ToolFormCard title="Analysis Details" icon={Shield} contentClassName="space-y-6">
                   {/* Connectivity */}
                   {result.checks.connectivity && (
                     <div>
@@ -256,8 +246,7 @@ export default function ApiStatusChecker() {
                       </div>
                     </>
                   )}
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             </>
           )}
         </div>

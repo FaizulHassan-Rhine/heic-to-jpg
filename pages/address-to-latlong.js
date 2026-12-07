@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { loadGoogleMaps, geocodeAddress, getCurrentPosition, reverseGeocode } from "../lib/googleMaps";
 import PlaceAutocompleteInput from "../components/PlaceAutocompleteInput";
@@ -105,12 +105,12 @@ export default function AddressToLatLongPage() {
           description="Enter an address or place name to get its latitude and longitude. Copy the coordinates in various formats."
         />
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Address</CardTitle>
-            <CardDescription>Street, city, country or place name</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <ToolFormCard
+          title="Address"
+          description="Street, city, country or place name"
+          icon={MapPin}
+          className="mb-6"
+        >
             <div className="flex gap-2">
               <PlaceAutocompleteInput
                 value={address}
@@ -120,7 +120,7 @@ export default function AddressToLatLongPage() {
                   setResult({ formatted, lat, lng });
                 }}
                 placeholder="e.g. 1600 Amphitheatre Parkway, Mountain View, CA"
-                className="flex-1 px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="flex-1 input-theme"
                 onKeyDown={(e) => e.key === "Enter" && handleConvert()}
               />
               <Button onClick={handleConvert} disabled={loading} className="gap-2">
@@ -128,19 +128,13 @@ export default function AddressToLatLongPage() {
                 Convert
               </Button>
             </div>
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          </CardContent>
-        </Card>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+        </ToolFormCard>
 
         {result && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Coordinates</CardTitle>
-              <CardDescription>{result.formatted}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Coordinates" description={result.formatted} className="mb-6">
               <div className="grid sm:grid-cols-2 gap-4">
-                <div className="p-3 bg-muted/40 dark:bg-muted/50 rounded-lg">
+                <div className="p-3 bg-muted/50 border border-border rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Latitude</p>
                   <p className="font-mono font-semibold">{result.lat}</p>
                   <Button variant="ghost" size="sm" className="mt-2 gap-1" onClick={() => copyText(String(result.lat))}>
@@ -148,7 +142,7 @@ export default function AddressToLatLongPage() {
                     Copy
                   </Button>
                 </div>
-                <div className="p-3 bg-muted/40 dark:bg-muted/50 rounded-lg">
+                <div className="p-3 bg-muted/50 border border-border rounded-lg">
                   <p className="text-xs text-muted-foreground mb-1">Longitude</p>
                   <p className="font-mono font-semibold">{result.lng}</p>
                   <Button variant="ghost" size="sm" className="mt-2 gap-1" onClick={() => copyText(String(result.lng))}>
@@ -157,7 +151,7 @@ export default function AddressToLatLongPage() {
                   </Button>
                 </div>
               </div>
-              <div className="p-3 bg-muted/40 dark:bg-muted/50 rounded-lg">
+              <div className="p-3 bg-muted/50 border border-border rounded-lg">
                 <p className="text-xs text-muted-foreground mb-1">lat, lng (comma-separated)</p>
                 <p className="font-mono text-sm break-all">{result.lat}, {result.lng}</p>
                 <Button variant="outline" size="sm" className="mt-2 gap-2" onClick={() => copyText(`${result.lat}, ${result.lng}`)}>
@@ -165,7 +159,7 @@ export default function AddressToLatLongPage() {
                   {copied ? "Copied" : "Copy"}
                 </Button>
               </div>
-              <div className="p-3 bg-muted/40 dark:bg-muted/50 rounded-lg">
+              <div className="p-3 bg-muted/50 border border-border rounded-lg">
                 <p className="text-xs text-muted-foreground mb-1">Google Maps link</p>
                 <p className="font-mono text-xs break-all text-primary">
                   https://www.google.com/maps?q={result.lat},{result.lng}
@@ -175,25 +169,22 @@ export default function AddressToLatLongPage() {
                   Copy link
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Map</CardTitle>
-            <CardDescription>
-              {result ? "Location is marked on the map. Enter an address above to convert to coordinates." : "Enter an address above to see the location on the map and get coordinates."}
-            </CardDescription>
-            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="mt-2 gap-1.5">
+        <ToolFormCard
+          title="Map"
+          description={result ? "Location is marked on the map. Enter an address above to convert to coordinates." : "Enter an address above to see the location on the map and get coordinates."}
+          contentClassName="space-y-0 p-0"
+        >
+          <div className="flex flex-wrap gap-2 px-5 pt-4 pb-3">
+            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="gap-1.5">
               <Locate className="h-4 w-4" />
               Use my location
             </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div ref={mapRef} className="w-full h-[400px] rounded-b-lg" />
-          </CardContent>
-        </Card>
+          </div>
+          <div ref={mapRef} className="w-full h-[400px] rounded-b-xl" />
+        </ToolFormCard>
     </ToolPageShell>
   );
 }

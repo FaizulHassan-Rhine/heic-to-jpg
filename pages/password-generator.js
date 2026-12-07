@@ -8,7 +8,6 @@ import {
   Key, Copy, RefreshCw, CheckCircle, Lock, Shield
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -91,7 +90,7 @@ export default function PasswordGenerator() {
     
     if (score <= 2) return { level: 1, label: "Weak", color: "bg-red-500" };
     if (score <= 4) return { level: 2, label: "Fair", color: "bg-yellow-500" };
-    if (score <= 6) return { level: 3, label: "Good", color: "bg-brand-mid" };
+    if (score <= 6) return { level: 3, label: "Good", color: "bg-primary/70" };
     return { level: 4, label: "Strong", color: "bg-primary" };
   };
 
@@ -104,7 +103,7 @@ export default function PasswordGenerator() {
           <ToolPageHeader
             title="Password Generator"
             description="Create strong, secure passwords with customizable options. All generation happens in your browser for maximum privacy."
-            badge="100% Secure • Client-side Generation"
+            icon={Key}
           />
 
           {/* Password Display */}
@@ -121,7 +120,7 @@ export default function PasswordGenerator() {
                   onClick={copyToClipboard}
                   aria-label={copied ? "Copied" : "Copy password"}
                   className={cn(
-                    "bg-primary hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-primary/40",
+                    "bg-primary hover:bg-primary-hover text-primary-foreground focus-visible:ring-2 focus-visible:ring-primary/40",
                     copied && "bg-primary"
                   )}
                 >
@@ -137,7 +136,7 @@ export default function PasswordGenerator() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between text-sm">
                     <span className="text-muted-foreground">Strength:</span>
-                    <Badge className={cn("text-white", strength.color)}>
+                    <Badge className={cn("text-primary-foreground", strength.color)}>
                       {strength.label}
                     </Badge>
                   </div>
@@ -152,11 +151,7 @@ export default function PasswordGenerator() {
           </ToolFormCard>
 
           {/* Options */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle>Password Options</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-6">
+          <ToolFormCard title="Password Options" icon={Shield} contentClassName="space-y-6">
               {/* Length */}
               <div className="space-y-2">
                 <label className="text-sm font-medium flex items-center justify-between" htmlFor="password-length">
@@ -252,26 +247,23 @@ export default function PasswordGenerator() {
 
               <Button
                 onClick={generatePassword}
-                className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-6 text-lg"
+                className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-semibold py-6 text-lg"
               >
                 <RefreshCw className="w-5 h-5 mr-2" />
                 Generate Password
               </Button>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
-            <CardContent className="pt-6">
+          <ToolFormCard className="bg-accent border-primary/30">
               <div className="flex items-start gap-3">
                 <Lock className="w-5 h-5 text-primary mt-0.5" />
-                <div className="space-y-1 text-sm text-foreground dark:text-muted-foreground">
+                <div className="space-y-1 text-sm text-foreground">
                   <p className="font-medium">Security & Privacy</p>
-                  <p>All password generation happens locally in your browser. No data is sent to any server, ensuring complete privacy and security.</p>
+                  <p className="text-muted-foreground">All password generation happens locally in your browser. No data is sent to any server, ensuring complete privacy and security.</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
         </div>
     </ToolPageShell>
   );

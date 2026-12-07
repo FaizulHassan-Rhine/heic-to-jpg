@@ -45,7 +45,7 @@ export default function DnsLookupPage() {
         <ToolPageHeader
           title="DNS Lookup"
           description="Look up A, AAAA, MX, TXT, NS, CNAME, and SOA records for any domain using DNS-over-HTTPS."
-          badge="Networking • DNS Records"
+          icon={Globe}
         />
 
         <ToolFormCard title="Domain" icon={Globe}>
@@ -58,7 +58,7 @@ export default function DnsLookupPage() {
                 className={cn(
                   "px-3 py-1.5 rounded-lg border-2 text-xs font-semibold transition-colors",
                   type === t
-                    ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
+                    ? "border-primary bg-accent text-foreground"
                     : "border-border text-muted-foreground"
                 )}
               >
@@ -75,7 +75,7 @@ export default function DnsLookupPage() {
               placeholder="example.com"
               className="flex-1 px-4 py-3 rounded-lg border border-border bg-card focus:outline-none focus:ring-2 focus:ring-primary/40"
             />
-            <Button onClick={lookup} disabled={loading} className="bg-primary hover:bg-primary-hover sm:min-w-[140px]">
+            <Button onClick={lookup} disabled={loading} className="bg-primary hover:bg-primary-hover text-primary-foreground sm:min-w-[140px]">
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
               Lookup
             </Button>
@@ -91,7 +91,7 @@ export default function DnsLookupPage() {
               {Object.entries(result.records || {}).map(([recordType, rows]) => (
                 <div key={recordType}>
                   <div className="flex items-center gap-2 mb-2">
-                    <Badge className="bg-primary text-white">{recordType}</Badge>
+                    <Badge className="bg-primary text-primary-foreground">{recordType}</Badge>
                     {Array.isArray(rows) && (
                       <span className="text-xs text-muted-foreground">{rows.length} record(s)</span>
                     )}

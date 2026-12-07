@@ -3,6 +3,9 @@ import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import Dropzone from "../components/Dropzone";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import {
   Loader2, CheckCircle, AlertCircle, FileText, Trash2,
   Download, RotateCcw, Eye, EyeOff, FileType, Settings2, ArrowRight, Image as ImageIcon
@@ -393,9 +396,9 @@ export default function DocToPdf() {
 
   return (
     <>
-<ToolPageShell containerClassName="max-w-6xl">
+<ToolPageShell workbench containerClassName="max-w-6xl">
           {/* Header */}
-          <ToolPageHeader
+          <ToolPageHeader align="start"
           title="Document to PDF"
           description="Convert your TXT and DOCX files to PDF format with preserved formatting."
         />
@@ -415,14 +418,193 @@ export default function DocToPdf() {
 
             {/* Workspace */}
             {files.length > 0 && (
-              <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
+              <ToolWorkspace variant="files-first" sidebarWidth="320px">
+                {/* File List */}
+                <ToolFilesPanel
+                  title="Files"
+                  total={files.length}
+                  completed={completedResults}
+                  processing={Object.values(results).filter(r => r.status === "processing").length}
+                >
+                  {files.map((file, index) => {
+                    const key = getFileKey(file);
+                    const result = results[key];
+                    const parsed = parsedDocs[key];
+                    const isPreviewOpen = previewOpen[key];
+
+                    return (
+                      <Card
+                        key={key}
+                        className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all group"
+                      >
+                        <div className="p-4 flex gap-5 items-center">
+                          {/* File Icon */}
+                          <div className="w-16 h-16 bg-accent rounded-xl flex items-center justify-center flex-shrink-0 border border-primary/30">
+                            <FileText className="w-8 h-8 text-primary-text" />
+                          </div>
+
+                          {/* File Info */}
+                          <div className="flex-1 min-w-0 space-y-2">
+                            <div className="flex justify-between items-start">
+                              <h4 className="font-semibold truncate pr-4 text-foreground text-lg">{file.name}</h4>
+
+                              <div className="flex gap-2">
+                                {/* Preview Button */}
+                                {parsed && !parsed.error && (
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-muted-foreground hover:text-primary"
+                                    onClick={() => togglePreview(key)}
+                                    title={isPreviewOpen ? "Hide preview" : "Show preview"}
+                                  >
+                                    {isPreviewOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                                  </Button>
+                                )}
+
+                                {/* Download */}
+                                {result?.status === "done" && (
+                                  <Button
+                                    size="icon"
+                                    variant="ghost"
+                                    className="h-8 w-8 text-primary bg-accent hover:bg-accent"
+                                    onClick={() => downloadPdf(key)}
+                                    title="Download PDF"
+                                  >
+                                    <Download className="w-4 h-4" />
+                                  </Button>
+                                )}
+
+                                {/* Remove */}
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-8 w-8 text-muted-foreground hover:text-red-500 hover:bg-red-50"
+                                  onClick={() => removeFile(index)}
+                                  title="Remove"
+                                  disabled={processing}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </Button>
+                              </div>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-3 text-sm">
+                              <Badge variant="secondary" className="bg-muted text-muted-foreground border-border font-mono">
+                                {formatSize(file.size)}
+                              </Badge>
+
+                              {parsed?.error && (
+                                <Badge variant="destructive" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200">
+                                  Parse error
+                                </Badge>
+                              )}
+
+                              {result?.status === "done" && (
+                                <>
+                                  <ArrowRight className="w-3 h-3 text-muted-foreground/50" />
+                                  <Badge className="bg-accent text-foreground border-primary/30 hover:bg-accent font-mono">
+                                    {formatSize(result.size)}
+                                  </Badge>
+                                  <Badge variant="outline" className="border-primary/30 text-foreground uppercase">
+                                    PDF
+                                  </Badge>
+                                </>
+                              )}
+
+                              {result?.status === "error" && (
+                                <Badge variant="destructive" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200">
+                                  {result.error || "Error"}
+                                </Badge>
+                              )}
+
+                              {!result && !parsed?.error && (
+                                <span className="text-muted-foreground italic text-xs">Ready to convert</span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Preview */}
+                        {isPreviewOpen && parsed && !parsed.error && (
+                          <div className="px-4 pb-4">
+                            <Separator className="mb-3" />
+                            <div className="max-h-64 overflow-y-auto border rounded-lg p-4 bg-card">
+                              <div
+                                dangerouslySetInnerHTML={{ __html: parsed.html }}
+                                className="prose prose-sm max-w-none"
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {/* Processing Progress */}
+                        {result?.status === "processing" && (
+                          <div className="px-4 pb-4 space-y-1">
+                            <div className="flex justify-between items-center text-xs">
+                              <span className="text-primary font-medium">Processing...</span>
+                              <span className="text-primary font-bold">{Math.round(result.progress || 0)}%</span>
+                            </div>
+                            <div className="h-2 bg-accent rounded-full overflow-hidden">
+                              <div
+                                className="h-full bg-primary transition-all duration-300 ease-out"
+                                style={{ width: `${result.progress || 0}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </Card>
+                    );
+                  })}
+                </ToolFilesPanel>
 
                 {/* Sidebar: Settings */}
-                <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                  <CardContent className="p-6 space-y-6">
-                    <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                      <Settings2 className="w-6 h-6 text-primary" /> Settings
+                <ToolSettingsPanel
+                  title="Settings"
+                  icon={Settings2}
+                  footer={
+                    <div className="space-y-2">
+                      <Button
+                        onClick={convertAll}
+                        disabled={processing || files.length === 0}
+                        className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                      >
+                        {processing ? (
+                          <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
+                        ) : (
+                          <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
+                        )}
+                      </Button>
+
+                      {completedResults > 0 && (
+                        <Button
+                          onClick={downloadAll}
+                          variant="outline"
+                          className="w-full border-primary text-foreground hover:bg-accent"
+                        >
+                          <Download className="h-4 w-4 mr-2" />
+                          Download All ({completedResults})
+                        </Button>
+                      )}
+
+                      <Button onClick={resetAll} variant="outline" className="w-full text-muted-foreground">
+                        <RotateCcw className="h-4 w-4 mr-2" />
+                        Reset All
+                      </Button>
+
+                      {/* Progress */}
+                      {processing && (
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm text-muted-foreground">
+                            <span>Progress</span>
+                            <span>{completedResults}/{files.length}</span>
+                          </div>
+                          <Progress value={progress} className="h-2" />
+                        </div>
+                      )}
                     </div>
+                  }
+                >
 
                     {/* Page Size */}
                     <div className="space-y-2">
@@ -440,7 +622,7 @@ export default function DocToPdf() {
                             className={cn(
                               "p-2 rounded-lg border text-sm font-medium transition-all",
                               pageSize === size.id
-                                ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy ring-1 ring-brand-mid/40"
+                                ? "bg-accent border-primary/30 text-foreground ring-1 ring-primary/40"
                                 : "bg-card border-border text-muted-foreground hover:bg-muted/40"
                             )}
                           >
@@ -465,7 +647,7 @@ export default function DocToPdf() {
                             className={cn(
                               "p-3 rounded-lg border text-sm font-medium transition-all",
                               orientation === orient.id
-                                ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy ring-1 ring-brand-mid/40"
+                                ? "bg-accent border-primary/30 text-foreground ring-1 ring-primary/40"
                                 : "bg-card border-border text-muted-foreground hover:bg-muted/40"
                             )}
                           >
@@ -506,218 +688,8 @@ export default function DocToPdf() {
                         ))}
                       </div>
                     </div>
-
-                    <Separator />
-
-                    <Button
-                      onClick={convertAll}
-                      disabled={processing || files.length === 0}
-                      className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                    >
-                      {processing ? (
-                        <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
-                      ) : (
-                        <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
-                      )}
-                    </Button>
-
-                    {completedResults > 0 && (
-                      <Button
-                        onClick={downloadAll}
-                        variant="outline"
-                        className="w-full border-primary text-brand-navy hover:bg-brand-sky/50"
-                      >
-                        <Download className="h-4 w-4 mr-2" />
-                        Download All ({completedResults})
-                      </Button>
-                    )}
-
-                    <Button onClick={resetAll} variant="outline" className="w-full text-muted-foreground">
-                      <RotateCcw className="h-4 w-4 mr-2" />
-                      Reset All
-                    </Button>
-
-                    {/* Progress */}
-                    {processing && (
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm text-muted-foreground">
-                          <span>Progress</span>
-                          <span>{completedResults}/{files.length}</span>
-                        </div>
-                        <Progress value={progress} className="h-2" />
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-
-                {/* File List */}
-                <div className="space-y-5">
-                  {/* Header with Stats */}
-                  <Card className="border border-border">
-                    <CardContent className="p-4">
-                      <div className="flex justify-between items-center mb-4">
-                        <h3 className="font-bold text-xl text-foreground flex items-center gap-2">
-                          <FileText className="w-5 h-5 text-muted-foreground" />
-                          Files
-                        </h3>
-                      </div>
-                      
-                      {/* Stats */}
-                      <div className="flex gap-4 text-sm">
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground font-medium">Total:</span>
-                          <Badge variant="secondary" className="font-semibold">
-                            {files.length}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground font-medium">Completed:</span>
-                          <Badge className="bg-brand-sky text-brand-navy hover:bg-brand-sky border-brand-mid/30 font-semibold">
-                            {completedResults}
-                          </Badge>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-muted-foreground font-medium">Processing:</span>
-                          <Badge className="bg-brand-sky text-brand-navy hover:bg-brand-sky border-brand-mid/30 font-semibold">
-                            {Object.values(results).filter(r => r.status === "processing").length}
-                          </Badge>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-
-                  {files.map((file, index) => {
-                    const key = getFileKey(file);
-                    const result = results[key];
-                    const parsed = parsedDocs[key];
-                    const isPreviewOpen = previewOpen[key];
-
-                    return (
-                      <Card
-                        key={key}
-                        className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all group"
-                      >
-                        <div className="p-4 flex gap-5 items-center">
-                          {/* File Icon */}
-                          <div className="w-16 h-16 bg-brand-sky/50 rounded-xl flex items-center justify-center flex-shrink-0 border border-brand-mid/30">
-                            <FileText className="w-8 h-8 text-brand-mid" />
-                          </div>
-
-                          {/* File Info */}
-                          <div className="flex-1 min-w-0 space-y-2">
-                            <div className="flex justify-between items-start">
-                              <h4 className="font-semibold truncate pr-4 text-foreground text-lg">{file.name}</h4>
-
-                              <div className="flex gap-2">
-                                {/* Preview Button */}
-                                {parsed && !parsed.error && (
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="h-8 w-8 text-muted-foreground hover:text-primary"
-                                    onClick={() => togglePreview(key)}
-                                    title={isPreviewOpen ? "Hide preview" : "Show preview"}
-                                  >
-                                    {isPreviewOpen ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                                  </Button>
-                                )}
-
-                                {/* Download */}
-                                {result?.status === "done" && (
-                                  <Button
-                                    size="icon"
-                                    variant="ghost"
-                                    className="h-8 w-8 text-primary bg-brand-sky/50 hover:bg-brand-sky"
-                                    onClick={() => downloadPdf(key)}
-                                    title="Download PDF"
-                                  >
-                                    <Download className="w-4 h-4" />
-                                  </Button>
-                                )}
-
-                                {/* Remove */}
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="h-8 w-8 text-muted-foreground hover:text-red-500 hover:bg-red-50"
-                                  onClick={() => removeFile(index)}
-                                  title="Remove"
-                                  disabled={processing}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </Button>
-                              </div>
-                            </div>
-
-                            <div className="flex flex-wrap items-center gap-3 text-sm">
-                              <Badge variant="secondary" className="bg-muted text-muted-foreground border-border font-mono">
-                                {formatSize(file.size)}
-                              </Badge>
-
-                              {parsed?.error && (
-                                <Badge variant="destructive" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200">
-                                  Parse error
-                                </Badge>
-                              )}
-
-                              {result?.status === "done" && (
-                                <>
-                                  <ArrowRight className="w-3 h-3 text-muted-foreground/50" />
-                                  <Badge className="bg-brand-sky text-brand-navy border-brand-mid/30 hover:bg-brand-sky font-mono">
-                                    {formatSize(result.size)}
-                                  </Badge>
-                                  <Badge variant="outline" className="border-brand-mid/30 text-brand-navy uppercase">
-                                    PDF
-                                  </Badge>
-                                </>
-                              )}
-
-                              {result?.status === "error" && (
-                                <Badge variant="destructive" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200">
-                                  {result.error || "Error"}
-                                </Badge>
-                              )}
-
-                              {!result && !parsed?.error && (
-                                <span className="text-muted-foreground italic text-xs">Ready to convert</span>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Preview */}
-                        {isPreviewOpen && parsed && !parsed.error && (
-                          <div className="px-4 pb-4">
-                            <Separator className="mb-3" />
-                            <div className="max-h-64 overflow-y-auto border rounded-lg p-4 bg-card">
-                              <div
-                                dangerouslySetInnerHTML={{ __html: parsed.html }}
-                                className="prose prose-sm max-w-none"
-                              />
-                            </div>
-                          </div>
-                        )}
-
-                        {/* Processing Progress */}
-                        {result?.status === "processing" && (
-                          <div className="px-4 pb-4 space-y-1">
-                            <div className="flex justify-between items-center text-xs">
-                              <span className="text-primary font-medium">Processing...</span>
-                              <span className="text-primary font-bold">{Math.round(result.progress || 0)}%</span>
-                            </div>
-                            <div className="h-2 bg-brand-sky rounded-full overflow-hidden">
-                              <div
-                                className="h-full bg-gradient-to-r from-primary to-brand-navy transition-all duration-300 ease-out"
-                                style={{ width: `${result.progress || 0}%` }}
-                              />
-                            </div>
-                          </div>
-                        )}
-                      </Card>
-                    );
-                  })}
-                </div>
-              </div>
+                </ToolSettingsPanel>
+              </ToolWorkspace>
             )}
           </div>
     </ToolPageShell>

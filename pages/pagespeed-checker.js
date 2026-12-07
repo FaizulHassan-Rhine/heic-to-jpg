@@ -13,6 +13,7 @@ import {
   Square,
 } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -213,14 +214,11 @@ export default function PageSpeedCheckerPage() {
         <ToolPageHeader
           title="Website PageSpeed Checker"
           description="Lighthouse-style performance report with scores, Core Web Vitals metrics, opportunities, and diagnostics."
-          badge="SEO • Core Web Vitals"
+          icon={Gauge}
         />
 
         {/* URL input */}
-        <div
-          className="rounded-xl border bg-white p-4 sm:p-5 shadow-sm"
-          style={{ borderColor: LH.border }}
-        >
+        <ToolFormCard title="Web page URL" icon={Gauge}>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
               <Gauge className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
@@ -230,23 +228,22 @@ export default function PageSpeedCheckerPage() {
                 onChange={(e) => setUrl(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && !loading && run()}
                 placeholder="Enter a web page URL"
-                className="w-full pl-10 pr-4 py-3 rounded-lg border bg-white text-sm focus:outline-none focus:ring-2 focus:ring-[#1a73e8]/30"
-                style={{ borderColor: LH.border, color: LH.text }}
+                className="w-full pl-10 pr-4 py-3 rounded-lg border border-border bg-card text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
             <Button
               onClick={() => run()}
               disabled={loading}
-              className="bg-[#1a73e8] hover:bg-[#1557b0] text-white sm:min-w-[140px]"
+              className="bg-primary hover:bg-primary-hover text-primary-foreground sm:min-w-[140px]"
             >
               {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Search className="w-4 h-4 mr-2" />}
               {loading ? "Analyzing…" : "Analyze"}
             </Button>
           </div>
-        </div>
+        </ToolFormCard>
 
         {/* Strategy tabs */}
-        <div className="flex justify-center gap-8 border-b" style={{ borderColor: LH.border }}>
+        <div className="flex justify-center gap-8 border-b border-border">
           {[
             { id: "mobile", label: "Mobile", Icon: Smartphone },
             { id: "desktop", label: "Desktop", Icon: Monitor },
@@ -262,7 +259,7 @@ export default function PageSpeedCheckerPage() {
               className={cn(
                 "flex items-center gap-2 pb-3 text-sm font-medium border-b-2 -mb-px transition-colors",
                 strategy === id
-                  ? "border-[#1a73e8] text-[#1a73e8]"
+                  ? "border-primary text-primary-text"
                   : "border-transparent text-muted-foreground hover:text-foreground"
               )}
             >
@@ -273,15 +270,12 @@ export default function PageSpeedCheckerPage() {
         </div>
 
         {loading && (
-          <div
-            className="rounded-xl border bg-white p-10 flex flex-col items-center gap-3"
-            style={{ borderColor: LH.border }}
-          >
-            <Loader2 className="w-8 h-8 animate-spin text-[#1a73e8]" />
-            <p className="text-sm" style={{ color: LH.label }}>
+          <ToolFormCard contentClassName="flex flex-col items-center gap-3 p-10 space-y-0">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            <p className="text-sm text-muted-foreground">
               Running Lighthouse analysis…
             </p>
-          </div>
+          </ToolFormCard>
         )}
 
         {result && !loading && (
@@ -300,8 +294,8 @@ export default function PageSpeedCheckerPage() {
 
             {/* Diagnose performance */}
             <div className="flex items-center gap-2 px-1">
-              <Gauge className="w-4 h-4 text-[#1a73e8]" />
-              <h2 className="text-base font-medium" style={{ color: LH.text }}>
+              <Gauge className="w-4 h-4 text-primary" />
+              <h2 className="text-base font-medium text-foreground">
                 Diagnose performance issues
               </h2>
             </div>

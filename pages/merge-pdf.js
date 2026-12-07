@@ -1,14 +1,16 @@
-import { useState, useCallback, useRef, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import { Progress } from "../components/ui/progress";
 import { Badge } from "../components/ui/badge";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import {
-    Upload,
     FileText,
     Trash2,
     Download,
@@ -17,13 +19,11 @@ import {
     ChevronDown,
     RotateCw,
     GripVertical,
-    FilePlus,
     Merge,
     Eye,
     ArrowUpDown,
     CheckCircle,
     X,
-    FileUp,
 } from "lucide-react";
 
 const MAX_FILES = 20;
@@ -88,7 +88,6 @@ export default function MergePdf() {
     const [mergedBlob, setMergedBlob] = useState(null);
     const [mergedSize, setMergedSize] = useState(0);
     const [loadingFiles, setLoadingFiles] = useState(false);
-    const fileInputRef = useRef(null);
     const [dragOverIndex, setDragOverIndex] = useState(null);
     const [dragSourceIndex, setDragSourceIndex] = useState(null);
     const [pageRanges, setPageRanges] = useState({}); // { [entryId]: "1-5,10-15" }
@@ -174,22 +173,9 @@ export default function MergePdf() {
         setLoadingFiles(false);
     }, []);
 
-    // ── Drag & Drop on the upload zone ──
-    const handleDrop = useCallback(
-        (e) => {
-            e.preventDefault();
-            e.stopPropagation();
-            const files = Array.from(e.dataTransfer.files);
-            if (files.length) loadPdfFiles(files);
-        },
-        [loadPdfFiles]
-    );
-
-    const handleFileInput = useCallback(
-        (e) => {
-            const files = Array.from(e.target.files);
-            if (files.length) loadPdfFiles(files);
-            e.target.value = "";
+    const handleFilesAdded = useCallback(
+        (newFiles) => {
+            if (newFiles?.length) loadPdfFiles(newFiles);
         },
         [loadPdfFiles]
     );
@@ -403,103 +389,70 @@ export default function MergePdf() {
 
     return (
         <>
-<ToolPageShell containerClassName="max-w-7xl">
-                    <div className="container mx-auto px-4 py-8 max-w-5xl">
+<ToolPageShell workbench containerClassName="max-w-7xl">
+                    <div className="w-full min-w-0">
                         {/* Header */}
-                        <ToolPageHeader
+                        <ToolPageHeader align="start"
                             title="Merge PDF"
                             description="Combine multiple PDF files into a single document. Drag to reorder, then merge — all processed locally in your browser."
-                            badge="100% Client-side • No upload to server"
                         />
 
-                        {/* Upload Area */}
-                        <div
-                            onDrop={handleDrop}
-                            onDragOver={(e) => e.preventDefault()}
-                            onClick={() => !loadingFiles && fileInputRef.current?.click()}
-                            className={cn(
-                                "w-full border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer mb-8",
-                                "flex flex-col items-center justify-center py-12 px-8",
-                                "bg-gradient-to-br from-background to-muted/20",
-                                "hover:border-primary/50 hover:bg-gradient-to-br hover:from-brand-sky/40 hover:to-brand-sky",
-                                "hover:shadow-xl hover:shadow-primary/20 hover:scale-[1.005]",
-                                "group",
-                                loadingFiles && "opacity-60 pointer-events-none"
-                            )}
-                        >
-                            <input
-                                ref={fileInputRef}
-                                type="file"
-                                accept=".pdf,application/pdf"
-                                multiple
-                                onChange={handleFileInput}
-                                className="hidden"
+                        {/* Upload Area — shared CollapsibleDropzone (matches other tools) */}
+                        <div className="mb-8">
+                            <CollapsibleDropzone
+                                files={pdfEntries}
+                                setFiles={handleFilesAdded}
+                                accept={{ "application/pdf": [".pdf"] }}
+                                title="Upload PDF Files"
+                                description="PDF"
+                                limitsText={`Max ${MAX_FILES} files • Max 50MB each`}
+                                maxFiles={MAX_FILES}
+                                currentFileCount={pdfEntries.length}
+                                disabled={loadingFiles}
                             />
-                            <div className="mb-4 p-4 rounded-full bg-gradient-to-br from-primary/10 to-primary/20 group-hover:from-primary/20 group-hover:to-primary/30 transition-all duration-300 group-hover:scale-110">
-                                {loadingFiles ? (
-                                    <Loader2 className="h-8 w-8 text-primary animate-spin" />
-                                ) : (
-                                    <FileUp className="h-8 w-8 text-primary" />
-                                )}
-                            </div>
-                            <p className="text-lg font-semibold mb-1 group-hover:text-primary transition-colors">
-                                {loadingFiles ? "Loading PDF files..." : "Drop PDF files here"}
-                            </p>
-                            <p className="text-sm text-muted-foreground">
-                                or click to browse • Max {MAX_FILES} files, 50MB each
-                            </p>
                         </div>
 
-                        {/* Stats Bar */}
+                        {/* Workspace: files + merge options */}
                         {pdfEntries.length > 0 && (
-                            <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
-                                <div className="flex items-center gap-4">
-                                    <Badge variant="secondary" className="text-sm px-3 py-1">
-                                        <FileText className="w-3.5 h-3.5 mr-1.5" />
-                                        {pdfEntries.length} PDF{pdfEntries.length !== 1 ? "s" : ""}
-                                    </Badge>
-                                    <Badge variant="outline" className="text-sm px-3 py-1">
-                                        {totalPages} total page{totalPages !== 1 ? "s" : ""}
-                                    </Badge>
-                                    <Badge variant="outline" className="text-sm px-3 py-1">
-                                        {formatFileSize(
-                                            pdfEntries.reduce((s, e) => s + e.size, 0)
-                                        )}
-                                    </Badge>
-                                </div>
-                                <div className="flex items-center gap-2">
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={() => fileInputRef.current?.click()}
-                                        className="gap-1.5"
-                                    >
-                                        <FilePlus className="w-3.5 h-3.5" />
-                                        Add More
-                                    </Button>
-                                    <Button
-                                        variant="outline"
-                                        size="sm"
-                                        onClick={clearAll}
-                                        className="gap-1.5 text-destructive hover:text-destructive"
-                                    >
-                                        <Trash2 className="w-3.5 h-3.5" />
-                                        Clear All
-                                    </Button>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* PDF List */}
-                        {pdfEntries.length > 0 && (
-                            <div className="space-y-3 mb-8">
-                                <div className="flex items-center gap-2 mb-2">
-                                    <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
-                                    <span className="text-sm text-muted-foreground">
-                                        Drag to reorder or use arrow buttons
-                                    </span>
-                                </div>
-
+                            <ToolWorkspace variant="files-first" sidebarWidth="320px">
+                                <ToolFilesPanel
+                                    title="PDFs"
+                                    icon={FileText}
+                                    total={pdfEntries.length}
+                                    completed={mergedBlob ? pdfEntries.length : 0}
+                                    processing={merging ? pdfEntries.length : 0}
+                                    headerExtra={
+                                        <div className="space-y-2">
+                                            <div className="flex flex-wrap items-center gap-2">
+                                                <Badge variant="outline" className="text-xs px-2 py-0.5">
+                                                    {totalPages} total page{totalPages !== 1 ? "s" : ""}
+                                                </Badge>
+                                                <Badge variant="outline" className="text-xs px-2 py-0.5">
+                                                    {formatFileSize(
+                                                        pdfEntries.reduce((s, e) => s + e.size, 0)
+                                                    )}
+                                                </Badge>
+                                            </div>
+                                            <div className="flex items-center gap-2">
+                                                <ArrowUpDown className="w-4 h-4 text-muted-foreground" />
+                                                <span className="text-xs text-muted-foreground">
+                                                    Drag to reorder or use arrow buttons
+                                                </span>
+                                            </div>
+                                        </div>
+                                    }
+                                    actions={
+                                        <Button
+                                            variant="outline"
+                                            size="sm"
+                                            onClick={clearAll}
+                                            className="gap-1.5 text-destructive hover:text-destructive"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                            Clear All
+                                        </Button>
+                                    }
+                                >
                                 {pdfEntries.map((entry, idx) => (
                                     <div
                                         key={entry.id}
@@ -514,9 +467,9 @@ export default function MergePdf() {
                                         }}
                                         className={cn(
                                             "flex items-center gap-4 p-4 rounded-xl border-2 bg-card transition-all duration-200",
-                                            "hover:shadow-md hover:border-brand-mid/30",
+                                            "hover:shadow-md hover:border-primary/30",
                                             dragOverIndex === idx &&
-                                            "border-primary bg-brand-sky/50 shadow-lg shadow-primary/20",
+                                            "border-primary bg-accent shadow-lg shadow-primary/20",
                                             dragSourceIndex === idx && "opacity-50"
                                         )}
                                     >
@@ -526,8 +479,8 @@ export default function MergePdf() {
                                         </div>
 
                                         {/* Order Number */}
-                                        <div className="w-8 h-8 rounded-lg bg-brand-sky flex items-center justify-center flex-shrink-0">
-                                            <span className="text-sm font-bold text-brand-navy">
+                                        <div className="w-8 h-8 rounded-lg bg-accent flex items-center justify-center flex-shrink-0">
+                                            <span className="text-sm font-bold text-foreground">
                                                 {idx + 1}
                                             </span>
                                         </div>
@@ -629,14 +582,87 @@ export default function MergePdf() {
                                         </div>
                                     </div>
                                 ))}
-                            </div>
-                        )}
+                                </ToolFilesPanel>
 
-                        {/* Options */}
-                        {pdfEntries.length > 0 && (
-                            <Card className="mb-6">
-                                <CardContent className="p-4 space-y-4">
-                                    <div className="flex items-center gap-3">
+                                <ToolSettingsPanel
+                                    title={splitMode ? "Split Options" : "Merge Options"}
+                                    icon={Merge}
+                                    footer={
+                                        pdfEntries.length >= (splitMode ? 1 : 2) ? (
+                                            <div className="space-y-3">
+                                                {/* Progress */}
+                                                {merging && (
+                                                    <div className="w-full">
+                                                        <div className="flex items-center gap-3 mb-2">
+                                                            <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                                                            <span className="text-sm font-medium">
+                                                                {splitMode ? "Splitting PDFs..." : "Merging PDFs..."} {mergeProgress}%
+                                                            </span>
+                                                        </div>
+                                                        <Progress value={mergeProgress} className="h-2" />
+                                                    </div>
+                                                )}
+
+                                                {!mergedBlob && (
+                                                    <Button
+                                                        onClick={handleMerge}
+                                                        disabled={merging}
+                                                        className="w-full h-11 gap-2 shadow-md shadow-primary/20 font-semibold bg-primary hover:bg-primary-hover text-primary-foreground"
+                                                    >
+                                                        {merging ? (
+                                                            <>
+                                                                <Loader2 className="w-4 h-4 animate-spin" />
+                                                                {splitMode ? "Splitting..." : "Merging..."}
+                                                            </>
+                                                        ) : (
+                                                            <>
+                                                                {splitMode ? (
+                                                                    <>
+                                                                        <FileText className="w-4 h-4" />
+                                                                        Split {pdfEntries.length} PDF{pdfEntries.length > 1 ? "s" : ""}
+                                                                    </>
+                                                                ) : (
+                                                                    <>
+                                                                        <Merge className="w-4 h-4" />
+                                                                        Merge {pdfEntries.length} PDFs into One
+                                                                    </>
+                                                                )}
+                                                            </>
+                                                        )}
+                                                    </Button>
+                                                )}
+
+                                                {/* Success / Download */}
+                                                {mergedBlob && (
+                                                    <div className="space-y-3 text-center">
+                                                        <div className="flex items-center justify-center gap-2 text-sm font-semibold text-foreground">
+                                                            <CheckCircle className="w-5 h-5 text-primary" />
+                                                            Merge Complete!
+                                                        </div>
+                                                        <p className="text-xs text-muted-foreground">
+                                                            {pdfEntries.length} files • {totalPages} pages •{" "}
+                                                            {formatFileSize(mergedSize)}
+                                                        </p>
+                                                        <Button
+                                                            onClick={handleDownload}
+                                                            className="w-full h-11 gap-2 shadow-md shadow-primary/20 font-semibold bg-primary hover:bg-primary-hover text-primary-foreground"
+                                                        >
+                                                            <Download className="w-4 h-4" />
+                                                            Download Merged PDF
+                                                        </Button>
+                                                        <button
+                                                            onClick={() => setMergedBlob(null)}
+                                                            className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                                                        >
+                                                            Merge again with different order
+                                                        </button>
+                                                    </div>
+                                                )}
+                                            </div>
+                                        ) : null
+                                    }
+                                >
+                                    <div className="space-y-4">
                                         <label className="flex items-center gap-2 cursor-pointer">
                                             <input
                                                 type="checkbox"
@@ -647,9 +673,7 @@ export default function MergePdf() {
                                             />
                                             <span className="text-sm font-medium">Split Mode (One PDF per page)</span>
                                         </label>
-                                    </div>
-                                    {!splitMode && (
-                                        <div className="flex items-center gap-3">
+                                        {!splitMode && (
                                             <label className="flex items-center gap-2 cursor-pointer">
                                                 <input
                                                     type="checkbox"
@@ -660,96 +684,10 @@ export default function MergePdf() {
                                                 />
                                                 <span className="text-sm font-medium">Add Page Numbers</span>
                                             </label>
-                                        </div>
-                                    )}
-                                </CardContent>
-                            </Card>
-                        )}
-
-                        {/* Merge/Split Button */}
-                        {pdfEntries.length >= (splitMode ? 1 : 2) && (
-                            <div className="flex flex-col items-center gap-4 mb-8">
-                                {/* Progress */}
-                                {merging && (
-                                    <div className="w-full max-w-md">
-                                        <div className="flex items-center gap-3 mb-2">
-                                            <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                                            <span className="text-sm font-medium">
-                                                {splitMode ? "Splitting PDFs..." : "Merging PDFs..."} {mergeProgress}%
-                                            </span>
-                                        </div>
-                                        <Progress value={mergeProgress} className="h-2" />
-                                    </div>
-                                )}
-
-                                {!mergedBlob && (
-                                    <Button
-                                        size="lg"
-                                        onClick={handleMerge}
-                                        disabled={merging}
-                                        className="gap-2 px-10 shadow-lg shadow-primary/20 text-base bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white"
-                                    >
-                                        {merging ? (
-                                            <>
-                                                <Loader2 className="w-4 h-4 animate-spin" />
-                                                {splitMode ? "Splitting..." : "Merging..."}
-                                            </>
-                                        ) : (
-                                            <>
-                                                {splitMode ? (
-                                                    <>
-                                                        <FileText className="w-4 h-4" />
-                                                        Split {pdfEntries.length} PDF{pdfEntries.length > 1 ? "s" : ""}
-                                                    </>
-                                                ) : (
-                                                    <>
-                                                        <Merge className="w-4 h-4" />
-                                                        Merge {pdfEntries.length} PDFs into One
-                                                    </>
-                                                )}
-                                            </>
                                         )}
-                                    </Button>
-                                )}
-
-                                {/* Success / Download */}
-                                {mergedBlob && (
-                                    <Card className="w-full max-w-md border-2 border-primary/30 bg-primary/5">
-                                        <CardContent className="p-6">
-                                            <div className="text-center space-y-4">
-                                                <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-primary/20">
-                                                    <CheckCircle className="w-7 h-7 text-primary" />
-                                                </div>
-                                                <div>
-                                                    <h3 className="font-bold text-lg">
-                                                        Merge Complete!
-                                                    </h3>
-                                                    <p className="text-sm text-muted-foreground">
-                                                        {pdfEntries.length} files • {totalPages} pages •{" "}
-                                                        {formatFileSize(mergedSize)}
-                                                    </p>
-                                                </div>
-                                                <div className="flex gap-3 justify-center">
-                                                    <Button
-                                                        size="lg"
-                                                        onClick={handleDownload}
-                                                        className="gap-2 px-8 shadow-lg shadow-primary/20"
-                                                    >
-                                                        <Download className="w-4 h-4" />
-                                                        Download Merged PDF
-                                                    </Button>
-                                                </div>
-                                                <button
-                                                    onClick={() => setMergedBlob(null)}
-                                                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
-                                                >
-                                                    Merge again with different order
-                                                </button>
-                                            </div>
-                                        </CardContent>
-                                    </Card>
-                                )}
-                            </div>
+                                    </div>
+                                </ToolSettingsPanel>
+                            </ToolWorkspace>
                         )}
 
                         {/* Empty State */}
@@ -769,14 +707,14 @@ export default function MergePdf() {
                                     {
                                         icon: Download,
                                         title: "Instant Download",
-                                        desc: "Download your merged PDF immediately — no email or signup required",
+                                        desc: "Get your merged PDF instantly with no waiting or signup",
                                     },
                                 ].map((f, i) => {
                                     const Icon = f.icon;
                                     return (
                                         <div
                                             key={i}
-                                            className="text-center p-6 rounded-2xl border bg-card hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
+                                            className="h-full text-center p-6 rounded-2xl border border-border bg-card hover:shadow-lg hover:shadow-primary/5 transition-all duration-300 hover:-translate-y-1"
                                         >
                                             <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-primary/10 mb-4">
                                                 <Icon className="w-5 h-5 text-primary" />
@@ -795,16 +733,8 @@ export default function MergePdf() {
                         {pdfEntries.length === 1 && (
                             <div className="text-center py-8">
                                 <p className="text-muted-foreground">
-                                    Add at least one more PDF to merge
+                                    Add at least one more PDF to merge — use the upload area above
                                 </p>
-                                <Button
-                                    variant="outline"
-                                    className="mt-3 gap-1.5"
-                                    onClick={() => fileInputRef.current?.click()}
-                                >
-                                    <FilePlus className="w-4 h-4" />
-                                    Add Another PDF
-                                </Button>
                             </div>
                         )}
                     </div>

@@ -1,129 +1,141 @@
 import Link from "next/link";
 import { Card, CardContent } from "./ui/card";
 import { ArrowRight } from "lucide-react";
+import { useState } from "react";
+import { cn } from "@/lib/utils";
+
+const TABS = [
+  { id: "about", label: "About" },
+  { id: "howto", label: "How to use" },
+  { id: "faq", label: "FAQ" },
+  { id: "related", label: "Related" },
+];
 
 export default function ToolSeoContent({ content, showBreadcrumbs = true }) {
+  const [tab, setTab] = useState("about");
   if (!content) return null;
 
-  const breadcrumbs = [
-    { name: "Home", href: "/" },
-    { name: content.h1, href: content.path },
-  ];
+  const visibleTabs = TABS.filter((t) => {
+    if (t.id === "faq") return content.faqs?.length > 0;
+    if (t.id === "related") return content.relatedTools?.length > 0;
+    return true;
+  });
 
   return (
-    <section className="border-t bg-muted/40" aria-label="Tool information">
-      <div className="container mx-auto px-4 py-16 max-w-4xl">
+    <section className="border-t border-border bg-muted/40" aria-label="Tool information">
+      <div className="container mx-auto max-w-4xl px-4 py-10 md:py-12">
         {showBreadcrumbs && (
-          <nav aria-label="Breadcrumb" className="mb-8 text-sm text-muted-foreground">
-            <Link href="/" className="hover:text-primary">Home</Link>
-            <span className="mx-2">/</span>
+          <nav aria-label="Breadcrumb" className="mb-5 text-xs text-muted-foreground">
+            <Link href="/" className="hover:text-link">Home</Link>
+            <span className="mx-1.5">/</span>
             <span className="text-foreground">{content.h1}</span>
           </nav>
         )}
 
-        <div className="prose prose-slate dark:prose-invert max-w-none">
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground mb-4 not-prose">
-            About {content.h1}
-          </h2>
-          <p className="text-muted-foreground leading-relaxed text-lg mb-8">
-            {content.intro}
-          </p>
+        <div className="mb-5 flex flex-wrap gap-1 border-b border-border pb-px">
+          {visibleTabs.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              onClick={() => setTab(t.id)}
+              className={cn(
+                "-mb-px border-b-2 px-3 py-2 text-sm font-medium transition-colors",
+                tab === t.id
+                  ? "border-primary text-foreground"
+                  : "border-transparent text-muted-foreground hover:text-foreground"
+              )}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
 
-          {content.useCases?.length > 0 && (
-            <>
-              <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">When to Use This Tool</h3>
-              <p className="text-muted-foreground dark:text-muted-foreground leading-relaxed mb-4">
-                {content.h1} is designed for everyday tasks where speed and simplicity matter. Whether you are
-                handling a single file or working through a batch, ConvertMastery keeps the workflow straightforward
-                with clear settings and instant downloads.
-              </p>
-              <p className="text-muted-foreground dark:text-muted-foreground leading-relaxed mb-4">
-                {content.useCases.join(" ")} These are among the most common reasons users choose this tool on ConvertMastery.
-              </p>
-            </>
+        <div className="prose-sm max-w-none text-sm leading-relaxed text-muted-foreground">
+          {tab === "about" && (
+            <div className="space-y-4">
+              <h2 className="text-lg font-bold text-foreground">About {content.h1}</h2>
+              <p>{content.intro}</p>
+              {content.useCases?.length > 0 && (
+                <>
+                  <h3 className="text-base font-semibold text-foreground">When to use</h3>
+                  <ul className="list-disc space-y-1 pl-5">
+                    {content.useCases.map((uc, i) => (
+                      <li key={i}>{uc}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {content.supportedFormats && (
+                <>
+                  <h3 className="text-base font-semibold text-foreground">Supported formats</h3>
+                  <p>{content.supportedFormats}</p>
+                </>
+              )}
+              {content.privacySecurity && (
+                <>
+                  <h3 className="text-base font-semibold text-foreground">Privacy &amp; security</h3>
+                  <p>{content.privacySecurity}</p>
+                </>
+              )}
+              {content.disclaimer && (
+                <Card className="border-warning/40 bg-warning/10">
+                  <CardContent className="py-3">
+                    <p className="m-0 text-xs text-foreground">
+                      <strong>Important:</strong> {content.disclaimer}
+                    </p>
+                  </CardContent>
+                </Card>
+              )}
+            </div>
           )}
 
-          <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Tips for Best Results</h3>
-          <p className="text-muted-foreground dark:text-muted-foreground leading-relaxed mb-4">
-            For the best outcome, start with a high-quality source file when possible. If you are preparing images for
-            the web, consider converting to WebP or compressing after conversion. For documents, review the output
-            before deleting originals. When privacy matters, prefer settings that strip metadata and use browser-based
-            processing when available.
-          </p>
-          <p className="text-muted-foreground dark:text-muted-foreground leading-relaxed mb-8">
-            ConvertMastery is updated regularly to support modern formats and browsers. If you need help, visit our{" "}
-            <Link href="/guide" className="text-primary hover:underline">documentation guide</Link> or browse related
-            tools linked below. Processing is private and on-the-fly — results are not saved to our servers.
-          </p>
-
-          {content.disclaimer && (
-            <Card className="mb-8 border-amber-200 bg-amber-50 dark:bg-amber-950/20 dark:border-amber-800">
-              <CardContent className="pt-4 pb-4">
-                <p className="text-sm text-amber-900 dark:text-amber-200 m-0">
-                  <strong>Important:</strong> {content.disclaimer}
-                </p>
-              </CardContent>
-            </Card>
-          )}
-
-          <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">How to Use</h3>
-          <ol className="list-decimal pl-6 space-y-2 text-muted-foreground">
-            {content.howToUse?.map((step, i) => (
-              <li key={i}>{step}</li>
-            ))}
-          </ol>
-
-          <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Supported Formats</h3>
-          <p className="text-muted-foreground dark:text-muted-foreground">{content.supportedFormats}</p>
-
-          <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Privacy &amp; Security</h3>
-          <p className="text-muted-foreground dark:text-muted-foreground">{content.privacySecurity}</p>
-
-          {content.useCases?.length > 0 && (
-            <>
-              <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Common Use Cases</h3>
-              <ul className="list-disc pl-6 space-y-2 text-muted-foreground">
-                {content.useCases.map((uc, i) => (
-                  <li key={i}>{uc}</li>
+          {tab === "howto" && (
+            <div className="space-y-3">
+              <h2 className="text-lg font-bold text-foreground">How to use</h2>
+              <ol className="list-decimal space-y-2 pl-5">
+                {(content.howToUse || []).map((step, i) => (
+                  <li key={i}>{step}</li>
                 ))}
-              </ul>
-            </>
+              </ol>
+              <p className="text-xs">
+                Need more help? Visit our{" "}
+                <Link href="/guide" className="text-link hover:underline">documentation guide</Link>.
+              </p>
+            </div>
           )}
 
-          {content.relatedTools?.length > 0 && (
-            <>
-              <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Related Tools</h3>
-              <div className="grid sm:grid-cols-2 gap-3 not-prose">
+          {tab === "faq" && content.faqs?.length > 0 && (
+            <div className="space-y-2 not-prose">
+              <h2 className="mb-3 text-lg font-bold text-foreground">FAQ</h2>
+              {content.faqs.map((faq, i) => (
+                <Card key={i} className="border-border">
+                  <CardContent className="py-3">
+                    <h3 className="mb-1 text-sm font-semibold text-foreground">{faq.q}</h3>
+                    <p className="m-0 text-xs leading-relaxed text-muted-foreground">{faq.a}</p>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {tab === "related" && content.relatedTools?.length > 0 && (
+            <div>
+              <h2 className="mb-3 text-lg font-bold text-foreground">Related tools</h2>
+              <div className="grid gap-2 sm:grid-cols-2 not-prose">
                 {content.relatedTools.map((tool) => (
                   <Link
                     key={tool.href}
                     href={tool.href}
-                    className="flex items-center justify-between p-4 rounded-lg border bg-card hover:border-primary/50 transition-colors group"
+                    className="group flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2.5 transition-colors hover:border-primary/40 hover:bg-accent"
                   >
-                    <span className="font-medium text-foreground group-hover:text-primary">
+                    <span className="text-sm font-medium text-foreground group-hover:text-primary-text">
                       {tool.label}
                     </span>
-                    <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary" />
+                    <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
                   </Link>
                 ))}
               </div>
-            </>
-          )}
-
-          {content.faqs?.length > 0 && (
-            <>
-              <h3 className="text-xl font-semibold text-foreground mt-10 mb-4">Frequently Asked Questions</h3>
-              <div className="space-y-4 not-prose">
-                {content.faqs.map((faq, i) => (
-                  <Card key={i}>
-                    <CardContent className="pt-4 pb-4">
-                      <h4 className="font-semibold text-foreground mb-2">{faq.q}</h4>
-                      <p className="text-sm text-muted-foreground m-0">{faq.a}</p>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </>
+            </div>
           )}
         </div>
       </div>

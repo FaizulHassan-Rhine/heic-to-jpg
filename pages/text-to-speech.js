@@ -6,7 +6,7 @@ import {
   RotateCcw, Download, Type, ChevronDown, Loader2
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
@@ -308,30 +308,33 @@ export default function TextToSpeech() {
 
   if (!supported) {
     return (
-      <ToolPageShell containerClassName="max-w-6xl">
+      <ToolPageShell containerClassName="max-w-5xl">
         <div className="min-h-[50vh] flex items-center justify-center">
-          <Card className="p-8 text-center">
+          <ToolFormCard className="text-center" contentClassName="p-8">
             <VolumeX className="h-16 w-16 mx-auto text-red-400 mb-4" />
             <h2 className="text-xl font-bold mb-2">Not Supported</h2>
             <p className="text-muted-foreground">Your browser does not support the Speech Synthesis API. Try Chrome or Edge.</p>
-          </Card>
+          </ToolFormCard>
         </div>
       </ToolPageShell>
     );
   }
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
+    <ToolPageShell containerClassName="max-w-5xl">
           {/* Header */}
           <ToolPageHeader
           title="Text to Speech"
           description="Convert your text to natural speech in 40+ languages."
+          icon={Volume2}
         />
 
           <div className="grid gap-8">
             {/* Text Input Area (styled like dropzone) */}
-            <Card className="border-2 border-dashed border-border hover:border-primary bg-card shadow-sm transition-all">
-              <CardContent className="p-6">
+            <ToolFormCard
+              className="border-2 border-dashed border-border hover:border-primary transition-all"
+              contentClassName="p-6 space-y-0"
+            >
                 <div className="flex items-center justify-between mb-3">
                   <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Enter Text</label>
                   <span className={cn("text-xs", text.length > MAX_CHARS ? "text-red-500" : "text-muted-foreground")}>
@@ -347,16 +350,14 @@ export default function TextToSpeech() {
                   placeholder="Type or paste your text here..."
                   className="w-full h-48 p-4 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-foreground text-base leading-relaxed"
                 />
-              </CardContent>
-            </Card>
+            </ToolFormCard>
 
             {/* Sidebar + Content */}
             {text.trim() && (
               <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
 
                 {/* Settings Sidebar */}
-                <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                  <CardContent className="p-6 space-y-6">
+                <ToolFormCard className="lg:sticky lg:top-24 h-fit" contentClassName="p-6 space-y-6">
                     <div className="flex items-center gap-2 font-bold text-xl text-foreground">
                       <Volume2 className="w-6 h-6 text-primary" /> Voice Settings
                     </div>
@@ -432,7 +433,7 @@ export default function TextToSpeech() {
                       onClick={!isSpeaking ? speak : stop}
                       className={cn(
                         "w-full h-12 shadow-md hover:shadow-lg transition-all font-semibold text-base",
-                        isSpeaking ? "bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white" : "bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white"
+                        isSpeaking ? "bg-primary hover:bg-primary-hover text-primary-foreground" : "bg-primary hover:bg-primary-hover text-primary-foreground"
                       )}
                       disabled={!text.trim()}
                     >
@@ -442,8 +443,7 @@ export default function TextToSpeech() {
                     <Button onClick={resetAll} variant="outline" className="w-full text-muted-foreground">
                       <RotateCcw className="w-4 h-4 mr-2" /> Reset All
                     </Button>
-                  </CardContent>
-                </Card>
+                </ToolFormCard>
 
                 {/* Playback Panel */}
                 <div className="space-y-5">
@@ -455,7 +455,7 @@ export default function TextToSpeech() {
                   </div>
 
                   {/* Status Card */}
-                  <Card className="overflow-hidden border border-border shadow-sm">
+                  <ToolFormCard className="overflow-hidden" contentClassName="p-0 space-y-0">
                     <div className="p-5">
                       {isSpeaking && (
                         <div className="flex items-center gap-3 mb-4">
@@ -465,11 +465,11 @@ export default function TextToSpeech() {
                                 style={{ height: `${12 + Math.random() * 16}px`, animationDelay: `${i * 0.12}s` }} />
                             ))}
                           </div>
-                          <span className="text-sm text-orange-600 font-semibold">
+                          <span className="text-sm text-primary-text font-semibold">
                             {isPaused ? "Paused" : "Speaking..."}
                           </span>
                           {isPaused ? (
-                            <Button onClick={resume} size="sm" className="ml-auto bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white">
+                            <Button onClick={resume} size="sm" className="ml-auto bg-primary hover:bg-primary-hover text-primary-foreground">
                               <Play className="h-3 w-3 mr-1" /> Resume
                             </Button>
                           ) : (
@@ -491,7 +491,7 @@ export default function TextToSpeech() {
                           onClick={downloadSpeech}
                           variant="outline"
                           disabled={!text.trim() || isDownloading}
-                          className="border-primary text-brand-navy hover:bg-brand-sky/50"
+                          className="border-primary text-foreground hover:bg-accent"
                         >
                           {isDownloading ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Download className="h-4 w-4 mr-2" />}
                           {isDownloading ? "Generating..." : "Download MP3"}
@@ -501,7 +501,7 @@ export default function TextToSpeech() {
                         </Button>
                       </div>
                     </div>
-                  </Card>
+                  </ToolFormCard>
                 </div>
               </div>
             )}

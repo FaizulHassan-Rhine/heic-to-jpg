@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import Link from "next/link";
 import { FileText, Copy, CheckCircle, Loader2, Sparkles, Type } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import toast from "react-hot-toast";
@@ -40,6 +41,7 @@ async function extractPdfText(file) {
 export default function AiSummarizerPage() {
   const [mode, setMode] = useState("text");
   const [text, setText] = useState("");
+  const [files, setFiles] = useState([]);
   const [pdfName, setPdfName] = useState("");
   const [length, setLength] = useState("medium");
   const [result, setResult] = useState("");
@@ -48,14 +50,14 @@ export default function AiSummarizerPage() {
   const [remaining, setRemaining] = useState(null);
   const [copied, setCopied] = useState(false);
 
-  const onPdf = async (e) => {
-    const file = e.target.files?.[0];
+  const onPdf = useCallback(async (file) => {
     if (!file) return;
     if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
       toast.error("Please upload a PDF file");
       return;
     }
     setExtracting(true);
+    setFiles([file]);
     setPdfName(file.name);
     try {
       const extracted = await extractPdfText(file);
@@ -75,11 +77,18 @@ export default function AiSummarizerPage() {
     } catch (err) {
       toast.error(err.message || "Could not read PDF");
       setPdfName("");
+      setFiles([]);
     } finally {
       setExtracting(false);
-      e.target.value = "";
     }
-  };
+  }, []);
+
+  const handleFilesAdded = useCallback(
+    (newFiles) => {
+      if (newFiles?.[0]) onPdf(newFiles[0]);
+    },
+    [onPdf]
+  );
 
   const run = async () => {
     if (!text.trim()) {
@@ -114,7 +123,7 @@ export default function AiSummarizerPage() {
         <ToolPageHeader
           title="AI Summarizer"
           description="Summarize long text or extract text from a PDF in your browser, then summarize with AI. PDFs are not uploaded to the AI — only extracted text."
-          badge="Free • Daily limit • No signup required"
+          icon={FileText}
         />
 
         <div className="flex flex-wrap gap-2">
@@ -143,24 +152,33 @@ export default function AiSummarizerPage() {
         </div>
 
         {mode === "pdf" ? (
-          <ToolFormCard title="PDF (text extracted locally)" icon={FileText}>
-            <label className="flex flex-col items-center justify-center gap-3 rounded-xl border-2 border-dashed border-border bg-muted/30 px-6 py-10 cursor-pointer hover:border-brand-mid/50 transition-colors">
-              <FileText className="h-8 w-8 text-primary" />
-              <span className="text-sm text-foreground font-medium">
-                {extracting ? "Extracting text…" : "Choose a PDF"}
-              </span>
-              <span className="text-xs text-muted-foreground">
-                Text is read in your browser, then sent for summarization
-              </span>
-              <input type="file" accept="application/pdf,.pdf" className="hidden" onChange={onPdf} disabled={extracting} />
-            </label>
-            {pdfName && <p className="text-sm text-muted-foreground">Loaded: {pdfName}</p>}
+          <div className="space-y-3">
+            <CollapsibleDropzone
+              files={files}
+              setFiles={handleFilesAdded}
+              accept={{ "application/pdf": [".pdf"] }}
+              title="Upload PDF"
+              description="PDF"
+              limitsText="Max 1 file • Text extracted locally in your browser"
+              maxFiles={1}
+              currentFileCount={files.length}
+              disabled={extracting}
+            />
+            {extracting && (
+              <p className="text-sm text-muted-foreground flex items-center gap-2">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Extracting text…
+              </p>
+            )}
+            {pdfName && !extracting && (
+              <p className="text-sm text-muted-foreground">Loaded: {pdfName}</p>
+            )}
             {text && (
               <p className="text-xs text-muted-foreground">
                 Extracted {text.length.toLocaleString()} characters — switch to Paste text to edit before summarizing.
               </p>
             )}
-          </ToolFormCard>
+          </div>
         ) : (
           <ToolFormCard title="Text to summarize" icon={Type}>
             <textarea
@@ -168,7 +186,7 @@ export default function AiSummarizerPage() {
               onChange={(e) => setText(e.target.value)}
               placeholder="Paste article, notes, or PDF extract…"
               rows={12}
-              className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y min-h-[220px]"
+              className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y min-h-[220px]"
             />
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
               <span>
@@ -196,7 +214,12 @@ export default function AiSummarizerPage() {
               </button>
             ))}
           </div>
-          <Button type="button" onClick={run} disabled={loading || extracting || !text.trim()}>
+          <Button
+            type="button"
+            onClick={run}
+            disabled={loading || extracting || !text.trim()}
+            className="bg-primary hover:bg-primary-hover text-primary-foreground"
+          >
             {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
             {loading ? "Summarizing…" : "Summarize"}
           </Button>

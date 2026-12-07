@@ -1,16 +1,14 @@
-import { useState, useCallback, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Progress } from "../components/ui/progress";
 import { Select } from "../components/ui/select";
-import { cn } from "../lib/utils";
 import toast from "react-hot-toast";
 import {
-  Upload,
   FileText,
-  Download,
   Loader2,
   Scissors,
   CheckCircle,
@@ -65,10 +63,8 @@ export default function SplitPdf() {
   const [progress, setProgress] = useState(0);
   const [zipBlob, setZipBlob] = useState(null);
   const [splitCount, setSplitCount] = useState(0);
-  const fileInputRef = useRef(null);
 
-  const handleFileChange = (e) => {
-    const selected = e.target.files?.[0];
+  const loadSelectedFile = useCallback((selected) => {
     if (!selected) return;
     if (selected.size > MAX_FILE_SIZE) {
       toast.error("File exceeds 50MB limit");
@@ -100,8 +96,14 @@ export default function SplitPdf() {
         setPageCount(0);
       }
     })();
-    e.target.value = "";
-  };
+  }, []);
+
+  const handleFilesAdded = useCallback(
+    (newFiles) => {
+      if (newFiles?.[0]) loadSelectedFile(newFiles[0]);
+    },
+    [loadSelectedFile]
+  );
 
   const loadPdfJs = useCallback(async () => {
     if (typeof window !== "undefined" && window.pdfjsLib) return window.pdfjsLib;
@@ -228,53 +230,36 @@ export default function SplitPdf() {
 
   return (
     <>
-      <ToolPageShell containerClassName="max-w-2xl">
-          <ToolPageHeader
+      <ToolPageShell workbench containerClassName="max-w-2xl">
+          <ToolPageHeader align="start"
             title="Split PDF"
             description="Split one PDF into multiple files by pages. Choose how many pages per output file."
           />
 
           <div className="space-y-6">
-            {!file && (
-              <Card
-                onClick={() => fileInputRef.current?.click()}
-                className="border-2 border-dashed border-border dark:border-border hover:border-primary hover:bg-primary/5 cursor-pointer transition-all"
-              >
-                <CardContent className="flex flex-col items-center justify-center py-16">
-                  <div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center mb-4">
-                    <Scissors className="w-10 h-10 text-primary" />
-                  </div>
-                  <h3 className="text-xl font-semibold text-foreground dark:text-foreground mb-2">
-                    Choose a PDF file
-                  </h3>
-                  <p className="text-muted-foreground dark:text-muted-foreground mb-4">
-                    Max 50MB. Processed in your browser.
-                  </p>
-                  <Button size="lg">Select PDF</Button>
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".pdf,application/pdf"
-                    className="hidden"
-                    onChange={handleFileChange}
-                  />
-                </CardContent>
-              </Card>
-            )}
+            <CollapsibleDropzone
+              files={file ? [file] : []}
+              setFiles={handleFilesAdded}
+              accept={{ "application/pdf": [".pdf"] }}
+              title="Upload PDF"
+              description="PDF"
+              limitsText="Max 1 file • Max 50MB"
+              maxFiles={1}
+              currentFileCount={file ? 1 : 0}
+            />
 
             {file && !zipBlob && (
               <>
-                <Card className="border border-border dark:border-border">
-                  <CardContent className="pt-6">
+                <ToolFormCard>
                     <div className="flex items-center gap-4">
                       <div className="w-12 h-12 rounded-lg bg-primary/10 flex items-center justify-center flex-shrink-0">
                         <FileText className="w-6 h-6 text-primary" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-medium text-foreground dark:text-foreground truncate">
+                        <p className="font-medium text-foreground truncate">
                           {file.name}
                         </p>
-                        <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                        <p className="text-sm text-muted-foreground">
                           {formatFileSize(file.size)}
                           {pageCount === null && " · Detecting pages…"}
                           {pageCount !== null && pageCount > 0 && ` · ${pageCount} page${pageCount !== 1 ? "s" : ""}`}
@@ -293,14 +278,12 @@ export default function SplitPdf() {
                         Remove
                       </Button>
                     </div>
-                  </CardContent>
-                </Card>
+                </ToolFormCard>
 
                 {/* Always show split options when a file is selected */}
-                <Card className="border border-border dark:border-border">
-                  <CardContent className="pt-6 space-y-4">
+                <ToolFormCard title="Split options" icon={Scissors}>
                     <div>
-                      <label className="block text-sm font-medium text-foreground dark:text-muted-foreground mb-2">
+                      <label className="block text-sm font-medium text-foreground mb-2">
                         Split by
                       </label>
                       <div className="flex gap-4 mb-3">
@@ -310,7 +293,7 @@ export default function SplitPdf() {
                             name="splitMode"
                             checked={splitMode === SPLIT_MODE_EVERY_N}
                             onChange={() => setSplitMode(SPLIT_MODE_EVERY_N)}
-                            className="rounded border-border text-primary focus:ring-primary"
+                            className="border-border-strong text-primary focus:ring-primary accent-primary"
                           />
                           <span className="text-sm">Every N pages</span>
                         </label>
@@ -320,7 +303,7 @@ export default function SplitPdf() {
                             name="splitMode"
                             checked={splitMode === SPLIT_MODE_CUSTOM}
                             onChange={() => setSplitMode(SPLIT_MODE_CUSTOM)}
-                            className="rounded border-border text-primary focus:ring-primary"
+                            className="border-border-strong text-primary focus:ring-primary accent-primary"
                           />
                           <span className="text-sm">Custom ranges</span>
                         </label>
@@ -328,7 +311,7 @@ export default function SplitPdf() {
 
                       {splitMode === SPLIT_MODE_EVERY_N && (
                         <div className="mt-3">
-                          <label className="block text-xs font-medium text-muted-foreground dark:text-muted-foreground mb-1">
+                          <label className="block text-xs font-medium text-muted-foreground mb-1">
                             Pages per output file
                           </label>
                           <Select
@@ -351,7 +334,7 @@ export default function SplitPdf() {
                             )}
                           </Select>
                           {pageCount != null && pageCount > 0 && (
-                            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+                            <p className="text-xs text-muted-foreground mt-1">
                               Result: {Math.ceil(pageCount / pagesPerFile)} PDF file(s)
                             </p>
                           )}
@@ -360,7 +343,7 @@ export default function SplitPdf() {
 
                       {splitMode === SPLIT_MODE_CUSTOM && (
                         <div className="mt-3">
-                          <label className="block text-xs font-medium text-muted-foreground dark:text-muted-foreground mb-1">
+                          <label className="block text-xs font-medium text-muted-foreground mb-1">
                             Page ranges (one PDF per range)
                           </label>
                           <input
@@ -368,13 +351,13 @@ export default function SplitPdf() {
                             value={customRanges}
                             onChange={(e) => setCustomRanges(e.target.value)}
                             placeholder="e.g. 1-3, 5, 7-10, 15"
-                            className="input-theme placeholder:text-muted-foreground"
+                            className="input-theme"
                           />
-                          <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-1">
+                          <p className="text-xs text-muted-foreground mt-1">
                             Use commas between ranges. Examples: 1-5 (pages 1–5), 1,3,5 (only those pages).
                           </p>
                           {pageCount != null && pageCount > 0 && (
-                            <p className="text-xs text-muted-foreground dark:text-muted-foreground mt-0.5">
+                            <p className="text-xs text-muted-foreground mt-0.5">
                               This PDF has {pageCount} page{pageCount !== 1 ? "s" : ""}.
                             </p>
                           )}
@@ -382,7 +365,7 @@ export default function SplitPdf() {
                       )}
 
                       {pageCount === 0 && splitMode === SPLIT_MODE_EVERY_N && (
-                        <p className="text-xs text-amber-600 dark:text-amber-400 mt-2">
+                        <p className="text-xs text-warning mt-2">
                           Page count unknown. You can still try splitting—we’ll read the PDF when you click Split.
                         </p>
                       )}
@@ -408,23 +391,21 @@ export default function SplitPdf() {
                     {processing && (
                       <Progress value={progress} className="h-2" />
                     )}
-                  </CardContent>
-                </Card>
+                </ToolFormCard>
               </>
             )}
 
             {zipBlob && (
-              <Card className="border border-border dark:border-border">
-                <CardContent className="pt-6">
-                  <div className="flex items-center gap-4 mb-4">
-                    <div className="w-12 h-12 rounded-lg bg-brand-sky/60 flex items-center justify-center flex-shrink-0">
-                      <CheckCircle className="w-6 h-6 text-primary dark:text-brand-mid" />
+              <ToolFormCard>
+                  <div className="flex items-center gap-4">
+                    <div className="w-12 h-12 rounded-lg bg-accent/60 flex items-center justify-center flex-shrink-0">
+                      <CheckCircle className="w-6 h-6 text-primary-text" />
                     </div>
                     <div>
-                      <p className="font-medium text-foreground dark:text-foreground">
+                      <p className="font-medium text-foreground">
                         Split complete
                       </p>
-                      <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                      <p className="text-sm text-muted-foreground">
                         {splitCount} file(s) in ZIP
                       </p>
                     </div>
@@ -445,8 +426,7 @@ export default function SplitPdf() {
                   >
                     Split another PDF
                   </Button>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             )}
           </div>
     </ToolPageShell>

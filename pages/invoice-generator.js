@@ -144,9 +144,9 @@ export default function InvoiceGeneratorPage() {
     <ToolPageShell containerClassName="max-w-5xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Receipt}
           title="Invoice Generator"
           description="Create a professional PDF invoice in seconds. Add line items, tax, and notes — then download instantly."
-          badge="Business • PDF Invoice"
         />
 
         <div className="grid md:grid-cols-2 gap-6">
@@ -260,7 +260,7 @@ export default function InvoiceGeneratorPage() {
               className="w-full rounded-lg border border-border bg-card px-3 py-2"
             />
           </label>
-          <Button onClick={downloadPdf} disabled={busy} className="bg-primary hover:bg-primary-hover">
+          <Button onClick={downloadPdf} disabled={busy} className="bg-primary hover:bg-primary-hover text-primary-foreground">
             <Download className="w-4 h-4 mr-2" />
             Download PDF invoice
           </Button>

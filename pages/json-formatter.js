@@ -63,9 +63,9 @@ export default function JsonFormatterPage() {
     <ToolPageShell containerClassName="max-w-5xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Braces}
           title="JSON Formatter"
           description="Format, validate, and minify JSON in your browser. Nothing is uploaded."
-          badge="Developers • Client-side"
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -87,7 +87,7 @@ export default function JsonFormatterPage() {
             onChange={(e) => setInput(e.target.value)}
             spellCheck={false}
             rows={16}
-            className="w-full rounded-lg border border-border bg-card px-4 py-3 font-mono text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y min-h-[280px]"
+            className="w-full rounded-lg border border-border bg-card px-4 py-3 font-mono text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y min-h-[280px]"
             placeholder='{"key": "value"}'
           />
           <div className="flex flex-wrap items-center gap-2">
@@ -102,7 +102,7 @@ export default function JsonFormatterPage() {
                 <option value={4}>4 spaces</option>
               </select>
             </label>
-            <Button type="button" onClick={format} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={format} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               <Wand2 className="w-4 h-4 mr-2" />
               Format
             </Button>

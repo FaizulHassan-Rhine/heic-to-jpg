@@ -7,7 +7,7 @@ import {
   Phone, Search, Loader2, Shield, AlertTriangle, CheckCircle, XCircle
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -59,7 +59,7 @@ export default function PhoneValidator() {
   };
 
   const getRiskBgColor = (riskLevel) => {
-    if (riskLevel === "Safe") return "bg-brand-sky dark:bg-primary/10";
+    if (riskLevel === "Safe") return "bg-accent dark:bg-primary/10";
     if (riskLevel === "Suspicious") return "bg-yellow-100 dark:bg-yellow-900/20";
     return "bg-red-100 dark:bg-red-900/20";
   };
@@ -71,31 +71,24 @@ export default function PhoneValidator() {
           <ToolPageHeader
             title="Phone Validator"
             description="Validate phone numbers, detect carrier information, and assess risk level."
-            badge="Phone Validation • Free Tool"
+            icon={Phone}
           />
 
           {/* Input Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Phone className="w-5 h-5 text-primary" />
-                Enter Phone Number
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter Phone Number" icon={Phone}>
               <div className="flex gap-2">
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+1234567890 or 1234567890"
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   onKeyPress={(e) => e.key === "Enter" && !loading && validatePhone()}
                 />
                 <Button
                   onClick={validatePhone}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <>
@@ -113,15 +106,13 @@ export default function PhoneValidator() {
               <p className="text-xs text-muted-foreground">
                 Use international format (e.g., +1234567890) for best results
               </p>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
             <>
               {/* Status Card */}
-              <Card className={cn("border-2", getRiskBgColor(result.riskLevel))}>
-                <CardContent className="pt-6">
+              <ToolFormCard className={cn("border-2", getRiskBgColor(result.riskLevel))}>
                   <div className="text-center space-y-4">
                     <div className="flex items-center justify-center gap-3">
                       {result.valid ? (
@@ -136,26 +127,25 @@ export default function PhoneValidator() {
                         <Badge
                           className={cn(
                             "text-lg px-4 py-2 mt-2",
-                            result.riskLevel === "Safe" ? "bg-primary" : result.riskLevel === "Suspicious" ? "bg-yellow-600" : "bg-red-600"
+                            result.riskLevel === "Safe"
+                              ? "bg-primary text-primary-foreground"
+                              : result.riskLevel === "Suspicious"
+                                ? "bg-yellow-600 text-primary-foreground"
+                                : "bg-red-600 text-primary-foreground"
                           )}
                         >
                           {result.riskLevel} Risk
                         </Badge>
                       </div>
                     </div>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Phone: <span className="font-mono font-medium">{result.phone}</span>
                     </p>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
 
               {/* Validation Details */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Validation Details</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
+              <ToolFormCard title="Validation Details" icon={Shield} contentClassName="space-y-6">
                   {/* Format Check */}
                   {result.checks.format && (
                     <div>
@@ -245,8 +235,7 @@ export default function PhoneValidator() {
                       </div>
                     </>
                   )}
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             </>
           )}
         </div>

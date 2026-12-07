@@ -11,7 +11,7 @@ export default function ToolSignupBanner({
   return (
     <div
       className={cn(
-        "mt-5 max-w-2xl mx-auto rounded-xl border border-brand-mid/20 bg-brand-sky/40 dark:bg-accent/60 px-4 py-3.5 text-left sm:text-center",
+        "mt-5 max-w-2xl mx-auto rounded-xl border border-primary/20 bg-accent/80 dark:bg-accent/60 px-4 py-3.5 text-left sm:text-center",
         className
       )}
       role="note"

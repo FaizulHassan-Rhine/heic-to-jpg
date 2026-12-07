@@ -1,11 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Cropper from "react-easy-crop";
 import "react-easy-crop/react-easy-crop.css";
-import { Crop, Download, Loader2, Upload, Trash2 } from "lucide-react";
+import { Crop, Download, Loader2 } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import ToolFormCard from "../components/ToolFormCard";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
 import { Button } from "../components/ui/button";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -56,7 +58,7 @@ function createImage(url) {
 }
 
 export default function ImageResizerPage() {
-  const inputRef = useRef(null);
+  const [files, setFiles] = useState([]);
   const [src, setSrc] = useState("");
   const [fileName, setFileName] = useState("");
   const [crop, setCrop] = useState({ x: 0, y: 0 });
@@ -75,19 +77,29 @@ export default function ImageResizerPage() {
     setCroppedAreaPixels(pixels);
   }, []);
 
-  const onFile = (file) => {
+  const onFile = useCallback((file) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       toast.error("Please choose an image");
       return;
     }
-    if (src) URL.revokeObjectURL(src);
-    const url = URL.createObjectURL(file);
-    setSrc(url);
+    setSrc((prev) => {
+      if (prev) URL.revokeObjectURL(prev);
+      return URL.createObjectURL(file);
+    });
+    setFiles([file]);
     setFileName(file.name.replace(/\.[^.]+$/, ""));
     setZoom(1);
     setCrop({ x: 0, y: 0 });
-  };
+    setCroppedAreaPixels(null);
+  }, []);
+
+  const handleFilesAdded = useCallback(
+    (newFiles) => {
+      if (newFiles?.[0]) onFile(newFiles[0]);
+    },
+    [onFile]
+  );
 
   useEffect(() => {
     return () => {
@@ -132,47 +144,34 @@ export default function ImageResizerPage() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-5xl">
+    <ToolPageShell workbench containerClassName="max-w-5xl">
       <div className="space-y-8">
         <ToolPageHeader
+          align="start"
           title="Image Resizer & Cropper"
           description="Resize and crop images to exact pixel sizes or social presets. Runs fully in your browser — files never leave your device."
-          badge="Image • Resize • Crop"
         />
 
-        <ToolFormCard title="Upload image" icon={Crop}>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="image/*"
-            className="hidden"
-            onChange={(e) => onFile(e.target.files?.[0])}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => inputRef.current?.click()} className="bg-primary hover:bg-primary-hover">
-              <Upload className="w-4 h-4 mr-2" />
-              Choose image
-            </Button>
-            {src && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  URL.revokeObjectURL(src);
-                  setSrc("");
-                  setCroppedAreaPixels(null);
-                }}
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Clear
-              </Button>
-            )}
-          </div>
-        </ToolFormCard>
+        <CollapsibleDropzone
+          files={files}
+          setFiles={handleFilesAdded}
+          accept={{
+            "image/jpeg": [".jpg", ".jpeg", ".JPG", ".JPEG"],
+            "image/png": [".png", ".PNG"],
+            "image/webp": [".webp", ".WEBP"],
+            "image/gif": [".gif", ".GIF"],
+            "image/bmp": [".bmp", ".BMP"],
+          }}
+          title="Upload Image"
+          description="JPG, PNG, WebP, GIF"
+          limitsText="Max 1 file • Images only"
+          maxFiles={1}
+          currentFileCount={files.length}
+        />
 
         {src && (
-          <>
-            <div className="relative h-[360px] sm:h-[420px] rounded-xl overflow-hidden border border-border bg-muted">
+          <ToolWorkspace variant="files-first" sidebarWidth="340px">
+            <div className="relative h-[360px] sm:h-[480px] rounded-xl overflow-hidden border border-border-strong bg-muted">
               <Cropper
                 image={src}
                 crop={crop}
@@ -184,18 +183,27 @@ export default function ImageResizerPage() {
               />
             </div>
 
-            <ToolFormCard title="Size & export">
-              <div className="flex flex-wrap gap-2 mb-4">
+            <ToolSettingsPanel
+              title="Size & export"
+              icon={Crop}
+              footer={
+                <Button onClick={download} disabled={busy} className="w-full">
+                  {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+                  Download {width}×{height}
+                </Button>
+              }
+            >
+              <div className="flex flex-wrap gap-2">
                 {PRESETS.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     onClick={() => applyPreset(p)}
                     className={cn(
-                      "px-3 py-1.5 rounded-lg border-2 text-xs font-semibold transition-colors",
+                      "px-3 py-1.5 rounded-md border text-xs font-semibold transition-colors",
                       preset === p.id
-                        ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
-                        : "border-border text-muted-foreground"
+                        ? "border-primary bg-accent text-foreground"
+                        : "border-border-strong bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                     )}
                   >
                     {p.label}
@@ -203,9 +211,9 @@ export default function ImageResizerPage() {
                 ))}
               </div>
 
-              <div className="grid sm:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 gap-4">
                 <label className="space-y-1 text-sm">
-                  <span className="font-medium">Width (px)</span>
+                  <span className="font-medium text-foreground">Width (px)</span>
                   <input
                     type="number"
                     min={1}
@@ -214,11 +222,11 @@ export default function ImageResizerPage() {
                       setPreset("custom");
                       setWidth(Number(e.target.value));
                     }}
-                    className="w-full rounded-lg border border-border bg-card px-3 py-2"
+                    className="input-theme"
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="font-medium">Height (px)</span>
+                  <span className="font-medium text-foreground">Height (px)</span>
                   <input
                     type="number"
                     min={1}
@@ -227,23 +235,23 @@ export default function ImageResizerPage() {
                       setPreset("custom");
                       setHeight(Number(e.target.value));
                     }}
-                    className="w-full rounded-lg border border-border bg-card px-3 py-2"
+                    className="input-theme"
                   />
                 </label>
                 <label className="space-y-1 text-sm">
-                  <span className="font-medium">Format</span>
+                  <span className="font-medium text-foreground">Format</span>
                   <select
                     value={format}
                     onChange={(e) => setFormat(e.target.value)}
-                    className="w-full rounded-lg border border-border bg-card px-3 py-2"
+                    className="input-theme"
                   >
                     <option value="image/png">PNG</option>
                     <option value="image/jpeg">JPG</option>
                     <option value="image/webp">WebP</option>
                   </select>
                 </label>
-                <label className="space-y-1 text-sm">
-                  <span className="font-medium">Zoom</span>
+                <label className="col-span-2 space-y-1 text-sm">
+                  <span className="font-medium text-foreground">Zoom</span>
                   <input
                     type="range"
                     min={1}
@@ -251,7 +259,7 @@ export default function ImageResizerPage() {
                     step={0.05}
                     value={zoom}
                     onChange={(e) => setZoom(Number(e.target.value))}
-                    className="w-full mt-2"
+                    className="w-full mt-2 accent-primary"
                   />
                 </label>
               </div>
@@ -261,17 +269,12 @@ export default function ImageResizerPage() {
                   type="checkbox"
                   checked={lockAspect}
                   onChange={(e) => setLockAspect(e.target.checked)}
-                  className="w-4 h-4 rounded"
+                  className="w-4 h-4 rounded accent-primary"
                 />
                 Lock aspect ratio to width/height
               </label>
-
-              <Button onClick={download} disabled={busy} className="bg-primary hover:bg-primary-hover">
-                {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
-                Download {width}×{height}
-              </Button>
-            </ToolFormCard>
-          </>
+            </ToolSettingsPanel>
+          </ToolWorkspace>
         )}
       </div>
     </ToolPageShell>

@@ -8,7 +8,7 @@ import {
   Globe, Search, Loader2, Calendar, Shield, Server, User
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -79,18 +79,11 @@ export default function WhoisChecker() {
           <ToolPageHeader
             title="Whois Checker"
             description="Get detailed domain registration information including registrar, creation date, expiration date, and more."
-            badge="Domain Information Lookup"
+            icon={Globe}
           />
 
           {/* Input Section */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Search className="w-5 h-5 text-primary" />
-                Enter Domain Name
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter Domain Name" icon={Search}>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -103,7 +96,7 @@ export default function WhoisChecker() {
                 <Button
                   onClick={checkWhois}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -115,16 +108,11 @@ export default function WhoisChecker() {
               <p className="text-xs text-muted-foreground">
                 Enter domain name without http:// or https:// (e.g., example.com)
               </p>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Domain Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <ToolFormCard title="Domain Information" icon={Globe}>
                 {result.domain && (
                   <div className="p-4 bg-muted/40 dark:bg-muted rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
@@ -198,7 +186,7 @@ export default function WhoisChecker() {
                       </div>
                       <div className="flex flex-wrap gap-2">
                         {result.status.map((status, idx) => (
-                          <Badge key={idx} className="bg-primary text-white">
+                          <Badge key={idx} className="bg-primary text-primary-foreground">
                             {status}
                           </Badge>
                         ))}
@@ -208,7 +196,7 @@ export default function WhoisChecker() {
                 </div>
 
                 {result.source && (
-                  <div className="p-3 bg-brand-sky/50 dark:bg-primary/10 rounded-lg">
+                  <div className="p-3 bg-accent dark:bg-primary/10 rounded-lg">
                     <p className="text-xs text-muted-foreground dark:text-muted-foreground">
                       <span className="font-medium">Data Source:</span> {result.source}
                     </p>
@@ -235,22 +223,19 @@ export default function WhoisChecker() {
                     </details>
                   </>
                 )}
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
-            <CardContent className="pt-6">
+          <ToolFormCard className="bg-accent border-primary/30">
               <div className="flex items-start gap-3">
                 <Shield className="w-5 h-5 text-primary mt-0.5" />
-                <div className="space-y-1 text-sm text-foreground dark:text-muted-foreground">
+                <div className="space-y-1 text-sm text-foreground">
                   <p className="font-medium">About Whois Lookup</p>
-                  <p>Whois lookup provides public domain registration information. Some domains may have privacy protection enabled, which limits the information available.</p>
+                  <p className="text-muted-foreground">Whois lookup provides public domain registration information. Some domains may have privacy protection enabled, which limits the information available.</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
         </div>
     </ToolPageShell>
 

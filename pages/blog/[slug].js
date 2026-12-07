@@ -8,10 +8,10 @@ import renderBlogMarkdown, {
   extractHeadings,
   headingId,
 } from "../../components/BlogMarkdown";
-import { Card, CardContent } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
+import { buttonVariants } from "../../components/ui/button";
 import { getPostBySlug, BLOG_POSTS } from "../../lib/blogPosts";
 import { articleSchema, breadcrumbSchema, combineSchemas } from "../../lib/structuredData";
+import { cn } from "@/lib/utils";
 import {
   Clock, Calendar, ArrowLeft, ArrowRight, User, Tag,
 } from "lucide-react";
@@ -28,6 +28,8 @@ export async function getStaticProps({ params }) {
   if (!post) return { notFound: true };
   return { props: { post } };
 }
+
+const SIDE_CARD = "rounded-xl border border-border-strong bg-card p-6";
 
 export default function BlogPostPage({ post }) {
   const breadcrumbs = [
@@ -63,31 +65,32 @@ export default function BlogPostPage({ post }) {
       />
       <Navbar />
 
-      <section className="relative border-b bg-gradient-to-br from-[#0F2854] via-[#1C4D8D] to-[#0F2854] text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(189,232,245,0.2),_transparent_55%)]" />
-        <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-14 relative">
-          <Breadcrumbs items={breadcrumbs} variant="light" className="mb-6" />
-          <div className="flex flex-wrap items-center gap-3 mb-5">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 border border-white/20 px-3 py-1 text-xs font-semibold text-[#BDE8F5]">
-              <Tag className="h-3.5 w-3.5" />
+      <section className="border-b border-border bg-muted/40">
+        <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
+          <Breadcrumbs items={breadcrumbs} className="mb-6" />
+          <div className="mb-5 flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 rounded-md bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
+              <Tag className="h-3 w-3" aria-hidden />
               {post.category}
             </span>
-            <span className="inline-flex items-center gap-1.5 text-sm text-white/70">
-              <Clock className="h-4 w-4" />
+            <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+              <Clock className="h-4 w-4" aria-hidden />
               {post.readTime} read
             </span>
           </div>
-          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight mb-5 text-white">
+          <h1 className="mb-5 max-w-4xl text-3xl font-bold leading-tight tracking-tight text-foreground md:text-4xl lg:text-5xl">
             {post.title}
           </h1>
-          <p className="text-lg text-white/80 leading-relaxed mb-6 max-w-3xl">{post.description}</p>
-          <div className="flex flex-wrap items-center gap-4 text-sm text-white/70">
+          <p className="mb-6 max-w-3xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            {post.description}
+          </p>
+          <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
-              <User className="h-4 w-4" />
+              <User className="h-4 w-4 text-primary" aria-hidden />
               ConvertMastery Team
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <Calendar className="h-4 w-4" />
+              <Calendar className="h-4 w-4 text-primary" aria-hidden />
               Published {post.datePublished}
             </span>
             <span>· Updated {post.dateModified}</span>
@@ -95,38 +98,36 @@ export default function BlogPostPage({ post }) {
         </div>
       </section>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto w-full max-w-6xl px-4 py-10 md:py-14">
-          <div className="grid lg:grid-cols-12 gap-8 lg:gap-12">
-          <article className="lg:col-span-8">
-            <Card className="border-border shadow-sm">
-              <CardContent className="pt-8 pb-8 md:pt-10 md:pb-10 px-6 md:px-10">
+          <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+            <article className="lg:col-span-8">
+              <div className="rounded-xl border border-border-strong bg-card px-6 py-8 md:px-10 md:py-10">
                 <ProseContent>{renderBlogMarkdown(post.content)}</ProseContent>
-              </CardContent>
-            </Card>
+              </div>
 
-            <div className="mt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 pt-8 border-t border-border">
-              <Link
-                href="/blog"
-                className="inline-flex items-center text-sm font-medium text-primary hover:underline"
-              >
-                <ArrowLeft className="h-4 w-4 mr-1.5" />
-                Back to all guides
-              </Link>
-              <Link href="/convert">
-                <Button variant="outline" size="sm">
+              <div className="mt-8 flex flex-col items-start justify-between gap-4 border-t border-border pt-8 sm:flex-row sm:items-center">
+                <Link
+                  href="/blog"
+                  className="inline-flex items-center text-sm font-semibold text-link hover:underline"
+                >
+                  <ArrowLeft className="mr-1.5 h-4 w-4" aria-hidden />
+                  Back to all guides
+                </Link>
+                <Link
+                  href="/convert"
+                  className={cn(buttonVariants({ size: "sm" }), "font-semibold shadow-glow-sm")}
+                >
                   Try Image Converter
-                  <ArrowRight className="ml-1.5 h-4 w-4" />
-                </Button>
-              </Link>
-            </div>
-          </article>
+                  <ArrowRight className="ml-1.5 h-4 w-4" aria-hidden />
+                </Link>
+              </div>
+            </article>
 
-          <aside className="lg:col-span-4 space-y-6">
-            {headings.length > 0 && (
-              <Card className="border-border shadow-sm sticky top-24">
-                <CardContent className="pt-6 pb-6">
-                  <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-4">
+            <aside className="space-y-4 lg:col-span-4">
+              {headings.length > 0 && (
+                <div className={cn(SIDE_CARD, "sticky top-24")}>
+                  <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
                     On this page
                   </h2>
                   <ul className="space-y-2">
@@ -134,47 +135,46 @@ export default function BlogPostPage({ post }) {
                       <li key={heading}>
                         <a
                           href={`#${headingId(heading)}`}
-                          className="text-sm text-muted-foreground hover:text-primary transition-colors line-clamp-2"
+                          className="line-clamp-2 text-sm text-muted-foreground transition-colors hover:text-primary-text"
                         >
                           {heading}
                         </a>
                       </li>
                     ))}
                   </ul>
-                </CardContent>
-              </Card>
-            )}
+                </div>
+              )}
 
-            <Card className="border-border shadow-sm">
-              <CardContent className="pt-6 pb-6">
-                <h2 className="font-semibold text-foreground mb-4">More guides</h2>
+              <div className={SIDE_CARD}>
+                <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+                  More guides
+                </h2>
                 <ul className="space-y-4">
                   {relatedPosts.map((related) => (
                     <li key={related.slug}>
                       <Link href={`/blog/${related.slug}`} className="group block">
-                        <p className="text-sm font-medium text-foreground group-hover:text-primary transition-colors line-clamp-2">
+                        <p className="line-clamp-2 text-sm font-semibold text-foreground transition-colors group-hover:text-primary-text">
                           {related.title}
                         </p>
-                        <p className="text-xs text-muted-foreground mt-1">{related.readTime} read</p>
+                        <p className="mt-1 text-xs text-muted-foreground">{related.readTime} read</p>
                       </Link>
                     </li>
                   ))}
                 </ul>
-              </CardContent>
-            </Card>
+              </div>
 
-            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-transparent shadow-sm">
-              <CardContent className="pt-6 pb-6">
-                <h2 className="font-semibold text-foreground mb-2">Popular tools</h2>
-                <ul className="space-y-2 text-sm">
-                  <li><Link href="/heic-to-jpg" className="text-primary hover:underline">HEIC to JPG</Link></li>
-                  <li><Link href="/compress" className="text-primary hover:underline">Image Compressor</Link></li>
-                  <li><Link href="/merge-pdf" className="text-primary hover:underline">Merge PDF</Link></li>
-                  <li><Link href="/sample-files" className="text-primary hover:underline">Sample Files</Link></li>
+              <div className={SIDE_CARD}>
+                <h2 className="mb-4 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+                  Popular tools
+                </h2>
+                <ul className="space-y-2 text-sm font-medium">
+                  <li><Link href="/heic-to-jpg" className="text-link hover:underline">HEIC to JPG</Link></li>
+                  <li><Link href="/compress" className="text-link hover:underline">Image Compressor</Link></li>
+                  <li><Link href="/merge-pdf" className="text-link hover:underline">Merge PDF</Link></li>
+                  <li><Link href="/sample-files" className="text-link hover:underline">Sample Files</Link></li>
                 </ul>
-              </CardContent>
-            </Card>
-          </aside>
+              </div>
+            </aside>
           </div>
         </div>
       </main>

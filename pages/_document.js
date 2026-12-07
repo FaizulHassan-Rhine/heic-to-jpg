@@ -5,9 +5,12 @@ const themeInitScript = `
   try {
     var stored = localStorage.getItem('theme');
     var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    var theme = stored === 'light' || stored === 'dark' ? stored : (prefersDark ? 'dark' : 'light');
-    if (theme === 'dark') document.documentElement.classList.add('dark');
-    else document.documentElement.classList.remove('dark'); 
+    var preference = (stored === 'light' || stored === 'dark' || stored === 'system') ? stored : 'system';
+    var theme = preference === 'system' ? (prefersDark ? 'dark' : 'light') : preference;
+    var root = document.documentElement;
+    if (theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+    root.style.colorScheme = theme;
   } catch (e) {}
 })();
 `;
@@ -17,12 +20,7 @@ export default function Document() {
     <Html lang="en" suppressHydrationWarning>
       <Head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@200;300;400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
+        <meta name="theme-color" content="#FFFFFF" />
       </Head>
       <body>
         <Main />

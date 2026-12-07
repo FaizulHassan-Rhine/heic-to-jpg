@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolFormCard from "../components/ToolFormCard";
 import { useAuth } from "@/lib/authContext";
 import {
   Shield, CheckCircle, XCircle, AlertTriangle, Lock
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -100,18 +101,11 @@ export default function PasswordStrengthChecker() {
           <ToolPageHeader
             title="Password Strength Checker"
             description="Test the strength and security of your passwords. Get detailed feedback and recommendations."
-            badge="100% Private • Client-side Analysis"
+            icon={Shield}
           />
 
           {/* Password Input */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Lock className="w-5 h-5 text-primary" />
-                Enter Password to Check
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter Password to Check" icon={Lock}>
               <div className="flex items-center gap-2">
                 <input
                   type={showPassword ? "text" : "password"}
@@ -119,12 +113,12 @@ export default function PasswordStrengthChecker() {
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={handleCheck}
                   placeholder="Enter your password..."
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg text-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 <Button
                   variant="outline"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="border-border dark:border-border"
+                  className="border-border"
                 >
                   {showPassword ? "Hide" : "Show"}
                 </Button>
@@ -138,7 +132,7 @@ export default function PasswordStrengthChecker() {
                   <div className="space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-sm font-medium">Strength:</span>
-                      <Badge className={cn("text-white", result.color)}>
+                      <Badge className={cn(result.color === "bg-primary" ? "text-primary-foreground" : "text-white", result.color)}>
                         {result.strength} ({result.score}%)
                       </Badge>
                     </div>
@@ -159,16 +153,11 @@ export default function PasswordStrengthChecker() {
                   </div>
                 </div>
               )}
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Detailed Checks */}
           {result && (
-            <Card>
-              <CardHeader>
-                <CardTitle>Security Checks</CardTitle>
-              </CardHeader>
-              <CardContent>
+            <ToolFormCard title="Security Checks" icon={CheckCircle}>
                 <div className="space-y-3">
                   {[
                     { key: "length", label: "At least 8 characters", required: true },
@@ -201,8 +190,7 @@ export default function PasswordStrengthChecker() {
                     );
                   })}
                 </div>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Recommendations */}
@@ -231,7 +219,7 @@ export default function PasswordStrengthChecker() {
           )}
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
+          <Card className="bg-accent dark:bg-primary/10 border-primary/30 dark:border-primary/30">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3">
                 <Lock className="w-5 h-5 text-primary mt-0.5" />

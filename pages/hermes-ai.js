@@ -1,4 +1,6 @@
+import { MessageSquare } from "lucide-react";
 import SEO from "../components/SEO";
+import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 
 const CHAT_URL = "https://ai-chatbot-omega-flax-29.vercel.app/chat";
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://convertmastery.com";
@@ -71,18 +73,25 @@ export default function HermesAIPage() {
         structuredData={structuredData}
       />
 
-      <main className="h-screen bg-background">
-        <div className="h-full w-full">
+      <ToolPageShell wide>
+        <ToolPageHeader
+          align="start"
+          icon={MessageSquare}
+          badge="Free AI chat"
+          title="Hermes AI"
+          description="Streaming AI chat assistant — ask questions, draft ideas, and get answers right in your browser."
+        />
+        <div className="overflow-hidden rounded-xl border border-border-strong bg-card shadow-sm">
           <iframe
             src={CHAT_URL}
             title="Hermes AI — AI chat assistant"
-            className="h-full w-full border-0"
+            className="block h-[calc(100vh-16rem)] min-h-[560px] w-full border-0"
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
             allow="clipboard-read; clipboard-write; microphone"
           />
         </div>
-      </main>
+      </ToolPageShell>
     </>
   );
 }

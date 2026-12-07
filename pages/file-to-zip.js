@@ -4,6 +4,9 @@ import { useSettings } from "../lib/useSettings";
 import { formatMaxMb } from "../lib/formatMaxMb";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import AuthModal from "../components/AuthModal";
 import {
   Loader2, CheckCircle, Download, AlertCircle, FileText,
@@ -225,10 +228,10 @@ export default function FileToZip() {
 
   return (
     <>
-    <ToolPageShell containerClassName="max-w-7xl">
+    <ToolPageShell workbench containerClassName="max-w-7xl">
         <div className="space-y-8">
           {/* Header */}
-          <ToolPageHeader
+          <ToolPageHeader align="start"
             title="File to Archive"
             description="Combine multiple files (images, documents, PDFs) into compressed archives. Support for ZIP, TAR, TAR.GZ, and RAR formats with advanced compression."
           />
@@ -264,14 +267,103 @@ export default function FileToZip() {
 
           {/* Files List & Settings */}
           {files.length > 0 && (
-            <div className="grid lg:grid-cols-[400px_1fr] gap-8 items-start">
-              {/* Settings Sidebar */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <Settings2 className="w-6 h-6 text-primary" /> Settings
-                  </div>
+            <ToolWorkspace variant="files-first" sidebarWidth="320px">
+              {/* Files List */}
+              <ToolFilesPanel
+                title="Files"
+                icon={FileText}
+                total={files.length}
+                completed={zipBlob ? files.length : 0}
+                processing={processing ? files.length : 0}
+                actions={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={clearAll}
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" /> Clear All
+                  </Button>
+                }
+              >
+                {/* Progress Bar */}
+                {processing && (
+                  <Card className="border border-border">
+                    <CardContent className="p-4">
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">Creating {archiveFormat.toUpperCase()} archive...</span>
+                          <span className="font-semibold text-foreground">{Math.round(progress)}%</span>
+                        </div>
+                        <Progress value={progress} className="h-2" />
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
 
+                      {files.map((file, index) => (
+                        <div
+                          key={index}
+                          className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/40 transition-colors"
+                        >
+                          <div className="flex items-center gap-3 flex-1 min-w-0">
+                            <FileText className="w-5 h-5 text-muted-foreground flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <div className="text-sm font-medium text-foreground truncate">
+                                {file.name}
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                {formatSize(file.size)}
+                              </div>
+                            </div>
+                          </div>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => removeFile(index)}
+                            className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      ))}
+              </ToolFilesPanel>
+
+              {/* Settings Sidebar */}
+              <ToolSettingsPanel
+                title="Settings"
+                icon={Settings2}
+                footer={
+                  <div className="space-y-2">
+                    {/* Create Archive Button */}
+                    <Button
+                      onClick={createArchive}
+                      disabled={processing || files.length === 0}
+                      className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                    >
+                      {processing ? (
+                        <>
+                          <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Creating Archive...
+                        </>
+                      ) : (
+                        <>
+                          <Archive className="w-5 h-5 mr-2" /> Create Archive
+                        </>
+                      )}
+                    </Button>
+
+                    {/* Download Button */}
+                    {zipBlob && (
+                      <Button
+                        onClick={downloadArchive}
+                        className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                      >
+                        <Download className="w-5 h-5 mr-2" /> Download {archiveFormat.toUpperCase()}
+                      </Button>
+                    )}
+                  </div>
+                }
+              >
                   {/* Archive Format */}
                   <div className="space-y-3">
                     <label className="text-sm font-semibold text-foreground uppercase tracking-wider">
@@ -290,7 +382,7 @@ export default function FileToZip() {
                           className={cn(
                             "p-3 rounded-lg border-2 transition-all text-left",
                             archiveFormat === format.value
-                              ? "border-primary bg-brand-sky/50 text-brand-navy shadow-sm"
+                              ? "border-primary bg-accent text-foreground shadow-sm"
                               : "border-border hover:border-border text-muted-foreground"
                           )}
                         >
@@ -314,7 +406,7 @@ export default function FileToZip() {
                           className={cn(
                             "w-full p-3 rounded-lg border-2 transition-all text-left",
                             compressionLevel === level.value
-                              ? "border-primary bg-brand-sky/50 text-brand-navy shadow-sm"
+                              ? "border-primary bg-accent text-foreground shadow-sm"
                               : "border-border hover:border-border text-muted-foreground"
                           )}
                         >
@@ -393,103 +485,8 @@ export default function FileToZip() {
                       </>
                     )}
                   </div>
-
-                  {/* Create Archive Button */}
-                  <Button
-                    onClick={createArchive}
-                    disabled={processing || files.length === 0}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                  >
-                    {processing ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Creating Archive...
-                      </>
-                    ) : (
-                      <>
-                        <Archive className="w-5 h-5 mr-2" /> Create Archive
-                      </>
-                    )}
-                  </Button>
-
-                  {/* Download Button */}
-                  {zipBlob && (
-                    <Button
-                      onClick={downloadArchive}
-                      className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                    >
-                      <Download className="w-5 h-5 mr-2" /> Download {archiveFormat.toUpperCase()}
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Files List */}
-              <div className="space-y-4">
-                {/* Progress Bar */}
-                {processing && (
-                  <Card className="border border-border">
-                    <CardContent className="p-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">Creating {archiveFormat.toUpperCase()} archive...</span>
-                          <span className="font-semibold text-foreground">{Math.round(progress)}%</span>
-                        </div>
-                        <Progress value={progress} className="h-2" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Files */}
-                <Card className="border border-border">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between items-center mb-4">
-                      <h3 className="font-bold text-xl text-foreground flex items-center gap-2">
-                        <FileText className="w-5 h-5 text-muted-foreground" />
-                        Files ({files.length})
-                      </h3>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={clearAll}
-                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                      >
-                        <Trash2 className="w-4 h-4 mr-2" /> Clear All
-                      </Button>
-                    </div>
-
-                    <div className="space-y-2">
-                      {files.map((file, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center justify-between p-3 border rounded-lg hover:bg-muted/40 transition-colors"
-                        >
-                          <div className="flex items-center gap-3 flex-1 min-w-0">
-                            <FileText className="w-5 h-5 text-muted-foreground flex-shrink-0" />
-                            <div className="flex-1 min-w-0">
-                              <div className="text-sm font-medium text-foreground truncate">
-                                {file.name}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                {formatSize(file.size)}
-                              </div>
-                            </div>
-                          </div>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => removeFile(index)}
-                            className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </Button>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </div>
+              </ToolSettingsPanel>
+            </ToolWorkspace>
           )}
         </div>
     </ToolPageShell>

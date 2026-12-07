@@ -35,7 +35,7 @@ function SidebarNav({ currentPath, title, links, compact = false }) {
                 ? "gap-2 rounded-lg px-2 py-1.5 text-xs"
                 : "gap-3 rounded-xl px-3 py-2.5 text-sm",
               active
-                ? "bg-brand-sky/60 text-primary font-semibold border-brand-mid/30 shadow-sm"
+                ? "bg-accent text-accent-foreground font-semibold border-border shadow-sm"
                 : "text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent"
             )}
             aria-current={active ? "page" : undefined}
@@ -127,34 +127,24 @@ export default function PolicyPage({
       />
       <Navbar />
 
-      <section className="relative border-b bg-gradient-to-br from-brand-navy via-primary to-brand-navy text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-brand-sky/25 via-transparent to-transparent" />
-        <div
-          className="absolute inset-0 opacity-20"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.35) 1px, transparent 0)",
-            backgroundSize: "20px 20px",
-          }}
-          aria-hidden
-        />
-        <div className="container mx-auto px-4 py-12 md:py-16 relative">
-          <Breadcrumbs items={breadcrumbs} variant="light" className="mb-2" />
+      <section className="relative border-b border-border bg-muted/50 text-foreground">
+        <div className="container mx-auto px-4 py-10 md:py-12 relative">
+          <Breadcrumbs items={breadcrumbs} className="mb-2" />
           <div className="max-w-3xl mt-4">
             {isLegal && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-brand-sky mb-4">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-accent text-accent-foreground px-3 py-1 text-xs font-medium mb-4">
                 Legal
               </span>
             )}
             {lastUpdated && (
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/20 px-3 py-1 text-xs font-medium text-brand-sky mb-4 ml-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-accent text-accent-foreground px-3 py-1 text-xs font-medium mb-4 ml-2">
                 <Calendar className="h-3.5 w-3.5" />
                 Last updated {lastUpdated}
               </span>
             )}
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4">{h1}</h1>
+            <h1 className="text-3xl md:text-5xl font-bold tracking-tight mb-4 text-foreground">{h1}</h1>
             {subtitle && (
-              <p className="text-lg text-white/80 leading-relaxed max-w-2xl">{subtitle}</p>
+              <p className="text-lg text-muted-foreground leading-relaxed max-w-2xl">{subtitle}</p>
             )}
           </div>
         </div>
@@ -216,7 +206,7 @@ export default function PolicyPage({
           {/* Left: site pages — compact but readable */}
           <aside className="hidden lg:block lg:col-span-3 xl:col-span-3 space-y-4">
             <Card className="border-border shadow-sm sticky top-24 overflow-hidden">
-              <div className="h-1 w-full bg-gradient-to-r from-brand-navy via-primary to-brand-mid" />
+              <div className="h-1 w-full bg-primary" />
               <CardContent className="pt-5 pb-5 px-3.5">
                 <SidebarNav currentPath={path} title="Company" links={COMPANY_PAGES} compact />
                 <div className="my-3.5 border-t border-border" />
@@ -224,7 +214,7 @@ export default function PolicyPage({
               </CardContent>
             </Card>
 
-            <Card className="border-primary/20 bg-gradient-to-br from-brand-sky/50 to-card shadow-sm">
+            <Card className="border-border bg-accent/40 shadow-sm">
               <CardContent className="pt-4 pb-4 px-3.5">
                 <div className="flex items-center gap-1.5 mb-1.5">
                   <Shield className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -289,8 +279,8 @@ export default function PolicyPage({
               </div>
             )}
 
-            <Card className="border-border shadow-md overflow-hidden">
-              <div className="h-1 w-full bg-gradient-to-r from-brand-navy via-primary to-brand-mid" />
+            <Card className="border-border-strong shadow-md overflow-hidden">
+              <div className="h-1 w-full bg-primary" />
               <CardContent className="pt-8 pb-10 md:pt-10 md:pb-12 px-5 sm:px-8 md:px-10">
                 <ProseContent>{children}</ProseContent>
               </CardContent>

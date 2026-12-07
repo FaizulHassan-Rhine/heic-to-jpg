@@ -7,8 +7,7 @@ import {
   Globe, Search, Loader2, MapPin, Server, Wifi, Shield
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
-import { Badge } from "../components/ui/badge";
+import ToolFormCard from "../components/ToolFormCard";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
 import { cn } from "@/lib/utils";
@@ -95,18 +94,11 @@ export default function IpLookup() {
           <ToolPageHeader
             title="IP Address Lookup"
             description="Get detailed information about any IP address including location, ISP, organization, and more."
-            badge="IP Address Information"
+            icon={Globe}
           />
 
           {/* Input Section */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Search className="w-5 h-5 text-primary" />
-                Enter IP Address
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter IP Address" icon={Search}>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
@@ -119,7 +111,7 @@ export default function IpLookup() {
                 <Button
                   onClick={lookupIp}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <Loader2 className="w-5 h-5 animate-spin" />
@@ -133,21 +125,16 @@ export default function IpLookup() {
                 onClick={lookupMyIp}
                 disabled={loading}
                 variant="outline"
-                className="w-full border-brand-mid/40 dark:border-brand-mid text-brand-navy dark:text-brand-mid hover:bg-brand-sky/50 dark:hover:bg-brand-sky/20"
+                className="w-full"
               >
                 <Wifi className="w-4 h-4 mr-2" />
                 Lookup My IP Address
               </Button>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
-            <Card>
-              <CardHeader>
-                <CardTitle>IP Address Information</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            <ToolFormCard title="IP Address Information" icon={MapPin}>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-4 bg-muted/40 dark:bg-muted rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
@@ -234,22 +221,19 @@ export default function IpLookup() {
                     </div>
                   </>
                 )}
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
-            <CardContent className="pt-6">
+          <ToolFormCard className="bg-accent border-primary/30">
               <div className="flex items-start gap-3">
                 <Shield className="w-5 h-5 text-primary mt-0.5" />
-                <div className="space-y-1 text-sm text-foreground dark:text-muted-foreground">
+                <div className="space-y-1 text-sm text-foreground">
                   <p className="font-medium">About IP Lookup</p>
-                  <p>IP address lookup provides approximate location information based on IP geolocation databases. Results may not always be 100% accurate and are for informational purposes only.</p>
+                  <p className="text-muted-foreground">IP address lookup provides approximate location information based on IP geolocation databases. Results may not always be 100% accurate and are for informational purposes only.</p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
         </div>
     </ToolPageShell>
   );

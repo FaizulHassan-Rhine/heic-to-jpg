@@ -3,12 +3,12 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import SEO from "../../components/SEO";
 import Breadcrumbs from "../../components/Breadcrumbs";
-import { Card, CardContent } from "../../components/ui/card";
-import { Button } from "../../components/ui/button";
+import { buttonVariants } from "../../components/ui/button";
 import { BLOG_POSTS } from "../../lib/blogPosts";
 import { breadcrumbSchema } from "../../lib/structuredData";
+import { cn } from "@/lib/utils";
 import {
-  Clock, ArrowRight, BookOpen, Sparkles, FileImage, Shield, FileText,
+  Clock, ArrowRight, Sparkles, FileImage, Shield, FileText,
 } from "lucide-react";
 
 const CATEGORY_ICONS = {
@@ -20,6 +20,9 @@ const CATEGORY_ICONS = {
 };
 
 const CATEGORIES = [...new Set(BLOG_POSTS.map((p) => p.category))];
+
+const CARD_HOVER =
+  "transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lg hover:shadow-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function BlogIndexPage() {
   const breadcrumbs = [
@@ -40,29 +43,27 @@ export default function BlogIndexPage() {
       />
       <Navbar />
 
-      <section className="relative border-b bg-gradient-to-br from-[#0F2854] via-[#1C4D8D] to-[#0F2854] text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(189,232,245,0.25),_transparent_60%)]" />
-        <div className="mx-auto w-full max-w-6xl px-4 py-14 md:py-20 relative">
-          <Breadcrumbs items={breadcrumbs} variant="light" className="mb-6" />
-          <div className="flex items-center gap-2 text-[#BDE8F5] mb-4">
-            <BookOpen className="h-5 w-5" />
-            <span className="text-sm font-medium">ConvertMastery Guides</span>
-          </div>
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 max-w-2xl text-white">
+      <section className="border-b border-border bg-muted/40">
+        <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
+          <Breadcrumbs items={breadcrumbs} className="mb-6" />
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+            ConvertMastery Guides
+          </p>
+          <h1 className="mb-4 max-w-2xl text-3xl font-bold tracking-tight text-foreground md:text-5xl">
             Blog &amp; Guides
           </h1>
-          <p className="text-lg text-white/80 max-w-2xl leading-relaxed">
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
             Practical tutorials for file conversion, image compression, PDF workflows, and protecting your privacy online.
           </p>
-          <div className="flex flex-wrap gap-2 mt-8">
+          <div className="mt-7 flex flex-wrap gap-2">
             {CATEGORIES.map((cat) => {
               const Icon = CATEGORY_ICONS[cat] || FileText;
               return (
                 <span
                   key={cat}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/15 px-3 py-1.5 text-xs font-medium text-[#BDE8F5]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1.5 text-xs font-semibold text-foreground"
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className="h-3.5 w-3.5 text-primary" aria-hidden />
                   {cat}
                 </span>
               );
@@ -71,100 +72,118 @@ export default function BlogIndexPage() {
         </div>
       </section>
 
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <div className="mx-auto w-full max-w-6xl px-4 py-12 md:py-16">
-        {/* Featured post */}
-        {featured && (
-          <section className="mb-14">
-            <div className="flex items-center gap-2 mb-6">
-              <Sparkles className="h-5 w-5 text-primary" />
-              <h2 className="text-lg font-semibold text-foreground">Featured guide</h2>
-            </div>
-            <Link href={`/blog/${featured.slug}`}>
-              <Card className="overflow-hidden border-border shadow-md hover:shadow-xl hover:border-primary/40 transition-all group">
-                <CardContent className="pt-8 pb-8 px-8 md:px-10">
-                  <div className="flex flex-wrap items-center gap-3 mb-4">
-                    <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-primary/15 text-primary px-3 py-1 text-xs font-semibold">
-                      {featured.category}
-                    </span>
-                    <span className="text-sm text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="h-3.5 w-3.5" />
-                      {featured.readTime} read · {featured.datePublished}
-                    </span>
-                  </div>
-                  <h3 className="text-2xl md:text-3xl font-bold text-foreground group-hover:text-primary transition-colors mb-3 max-w-3xl">
-                    {featured.title}
-                  </h3>
-                  <p className="text-muted-foreground leading-relaxed mb-6 max-w-3xl">
-                    {featured.description}
-                  </p>
-                  <span className="inline-flex items-center text-sm font-semibold text-primary">
-                    Read full guide
-                    <ArrowRight className="ml-2 h-4 w-4 group-hover:translate-x-1 transition-transform" />
+          {/* Featured post */}
+          {featured && (
+            <section className="mb-14">
+              <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+                Featured guide
+              </p>
+              <h2 className="mb-6 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+                Start here
+              </h2>
+              <Link
+                href={`/blog/${featured.slug}`}
+                className={cn(
+                  "group block rounded-xl border border-border-strong bg-card p-7 md:p-10",
+                  CARD_HOVER
+                )}
+              >
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <span className="rounded-md bg-primary px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
+                    {featured.category}
                   </span>
-                </CardContent>
-              </Card>
-            </Link>
-          </section>
-        )}
+                  <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5" aria-hidden />
+                    {featured.readTime} read · {featured.datePublished}
+                  </span>
+                </div>
+                <h3 className="mb-3 max-w-3xl text-2xl font-bold tracking-tight text-foreground transition-colors group-hover:text-primary-text md:text-3xl">
+                  {featured.title}
+                </h3>
+                <p className="mb-6 max-w-3xl leading-relaxed text-muted-foreground">
+                  {featured.description}
+                </p>
+                <span className="inline-flex items-center text-sm font-semibold text-primary-text">
+                  Read full guide
+                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
+                </span>
+              </Link>
+            </section>
+          )}
 
-        <section>
-          <h2 className="text-lg font-semibold text-foreground mb-6">All guides</h2>
-          <div className="grid md:grid-cols-2 gap-6">
-            {rest.map((post) => {
-              const Icon = CATEGORY_ICONS[post.category] || FileText;
-              return (
-                <Link key={post.slug} href={`/blog/${post.slug}`}>
-                  <Card className="h-full border-border shadow-sm hover:shadow-md hover:border-primary/40 transition-all group">
-                    <CardContent className="pt-6 pb-6 px-6">
-                      <div className="flex items-center justify-between mb-4">
-                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary bg-primary/10 px-2.5 py-1 rounded-full">
-                          <Icon className="h-3.5 w-3.5" />
-                          {post.category}
+          <section>
+            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+              Library
+            </p>
+            <h2 className="mb-6 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+              All guides
+            </h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {rest.map((post) => {
+                const Icon = CATEGORY_ICONS[post.category] || FileText;
+                return (
+                  <Link
+                    key={post.slug}
+                    href={`/blog/${post.slug}`}
+                    className={cn(
+                      "group flex h-full flex-col rounded-xl border border-border-strong bg-card p-6",
+                      CARD_HOVER
+                    )}
+                  >
+                    <div className="mb-4 flex items-center justify-between gap-3">
+                      <span className="inline-flex items-center gap-2 text-xs font-semibold text-foreground">
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                          <Icon className="h-4 w-4" aria-hidden />
                         </span>
-                        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-                          <Clock className="h-3.5 w-3.5" />
-                          {post.readTime}
-                        </span>
-                      </div>
-                      <h3 className="text-xl font-bold text-foreground group-hover:text-primary transition-colors mb-2 line-clamp-2">
-                        {post.title}
-                      </h3>
-                      <p className="text-sm text-muted-foreground line-clamp-3 mb-4">
-                        {post.description}
-                      </p>
-                      <span className="inline-flex items-center text-sm font-medium text-primary">
-                        Read article
-                        <ArrowRight className="ml-1 h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+                        {post.category}
                       </span>
-                    </CardContent>
-                  </Card>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
+                      <span className="flex shrink-0 items-center gap-1 text-xs text-muted-foreground">
+                        <Clock className="h-3.5 w-3.5" aria-hidden />
+                        {post.readTime}
+                      </span>
+                    </div>
+                    <h3 className="mb-2 line-clamp-2 text-lg font-bold tracking-tight text-foreground transition-colors group-hover:text-primary-text">
+                      {post.title}
+                    </h3>
+                    <p className="mb-4 line-clamp-3 flex-1 text-sm text-muted-foreground">
+                      {post.description}
+                    </p>
+                    <span className="inline-flex items-center text-xs font-semibold text-primary-text">
+                      Read article
+                      <ArrowRight className="ml-1 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                    </span>
+                  </Link>
+                );
+              })}
+            </div>
+          </section>
 
-        <section className="mt-16">
-          <Card className="border-primary/20 bg-gradient-to-r from-brand-sky/40 via-card to-primary/5 shadow-sm">
-            <CardContent className="pt-10 pb-10 px-8 text-center">
-              <h2 className="text-2xl font-bold text-foreground mb-3">
+          <section className="mt-16">
+            <div className="rounded-3xl border border-border-strong bg-card p-8 text-center shadow-xl shadow-foreground/5 dark:shadow-black/40 md:p-10">
+              <h2 className="mb-3 text-2xl font-bold tracking-tight text-foreground md:text-3xl">
                 Ready to try the tools?
               </h2>
-              <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
+              <p className="mx-auto mb-6 max-w-lg text-sm text-muted-foreground md:text-base">
                 Put what you learned into practice with our free online converters and privacy tools.
               </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                <Link href="/convert">
-                  <Button size="lg">Image Converter</Button>
+              <div className="flex flex-col justify-center gap-3 sm:flex-row">
+                <Link
+                  href="/convert"
+                  className={cn(buttonVariants({ size: "lg" }), "font-semibold shadow-glow-sm")}
+                >
+                  Image Converter
                 </Link>
-                <Link href="/guide">
-                  <Button size="lg" variant="outline">All Tools</Button>
+                <Link
+                  href="/tools"
+                  className={cn(buttonVariants({ size: "lg", variant: "outline" }), "font-semibold")}
+                >
+                  All Tools
                 </Link>
               </div>
-            </CardContent>
-          </Card>
-        </section>
+            </div>
+          </section>
         </div>
       </main>
 

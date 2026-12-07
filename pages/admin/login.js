@@ -32,17 +32,17 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-brand-sky/50 via-background to-muted flex items-center justify-center p-4">
-      <Card className="w-full max-w-md bg-card shadow-2xl overflow-hidden border border-border">
-        <CardHeader className="bg-gradient-to-r from-primary to-brand-navy text-white pb-6">
-          <CardTitle className="text-3xl font-bold text-center text-white">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <Card className="w-full max-w-md bg-card border border-border shadow-sm overflow-hidden">
+        <CardHeader className="border-b border-border bg-card pb-6">
+          <CardTitle className="text-3xl font-bold text-center text-foreground">
             Admin Login
           </CardTitle>
-          <p className="text-center text-brand-sky text-sm mt-2">
+          <p className="text-center text-muted-foreground text-sm mt-2">
             ConvertMastery Admin Panel
           </p>
         </CardHeader>
-        <CardContent className="bg-card/80 backdrop-blur-sm pt-6">
+        <CardContent className="bg-card pt-6">
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-foreground mb-2">
@@ -54,7 +54,7 @@ export default function AdminLogin() {
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none bg-background transition-all"
+                  className="w-full pl-10 pr-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary focus:outline-none bg-background transition-all"
                   placeholder="Enter admin email"
                   required
                 />
@@ -71,7 +71,7 @@ export default function AdminLogin() {
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none bg-background transition-all"
+                  className="w-full pl-10 pr-4 py-3 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-primary focus:outline-none bg-background transition-all"
                   placeholder="Enter admin password"
                   required
                 />
@@ -81,7 +81,7 @@ export default function AdminLogin() {
             <Button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-3 rounded-lg transition-all transform hover:scale-[1.02] shadow-lg"
+              className="w-full font-semibold py-3"
             >
               {loading ? (
                 <>

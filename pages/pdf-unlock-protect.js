@@ -1,18 +1,21 @@
-import { useState, useRef } from "react";
+import { useState, useCallback } from "react";
 import { useAuth } from "../lib/authContext";
 import { useSettings } from "../lib/useSettings";
 import { formatMaxMb } from "../lib/formatMaxMb";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import AuthModal from "../components/AuthModal";
 import {
-  Loader2, CheckCircle, Download, AlertCircle, FileText,
-  Trash2, Upload, Lock, Unlock, Settings2, Shield, Eye, EyeOff,
-  ChevronDown, ChevronUp, Key, FileCheck
+  Loader2, CheckCircle, Download, FileText,
+  Trash2, Lock, Unlock, Settings2, Shield, Eye, EyeOff,
+  ChevronDown, ChevronUp, Key
 } from "lucide-react";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
 import { Progress } from "../components/ui/progress";
-import { Badge } from "../components/ui/badge";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 
@@ -55,7 +58,6 @@ export default function PdfUnlockProtect() {
   const [advancedOptionsOpen, setAdvancedOptionsOpen] = useState(false);
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState("login");
-  const fileInputRef = useRef(null);
 
   // Check if PDF is password protected
   const checkPasswordProtection = async (file) => {
@@ -73,11 +75,10 @@ export default function PdfUnlockProtect() {
   };
 
   // Handle file selection
-  const handleFileChange = async (e) => {
-    const selected = e.target.files?.[0];
+  const loadSelectedFile = useCallback(async (selected) => {
     if (!selected) return;
 
-    const maxSize = settings.pdf.maxSize;
+    const maxSize = settings?.pdf?.maxSize || 50 * 1024 * 1024;
     if (selected.size > maxSize) {
       toast.error(`File exceeds ${formatSize(maxSize)} limit`);
       return;
@@ -105,9 +106,14 @@ export default function PdfUnlockProtect() {
       setMode("protect");
       toast.success("PDF is not password protected. You can add protection.");
     }
+  }, [settings?.pdf?.maxSize]);
 
-    e.target.value = "";
-  };
+  const handleFilesAdded = useCallback(
+    (newFiles) => {
+      if (newFiles?.[0]) loadSelectedFile(newFiles[0]);
+    },
+    [loadSelectedFile]
+  );
 
   // Process PDF using server-side API
   const processPdf = async () => {
@@ -246,17 +252,18 @@ export default function PdfUnlockProtect() {
     setCurrentPassword("");
     setNewPassword("");
     setOwnerPassword("");
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
   };
+
+  const maxSizeMb = settings?.pdf?.maxSize
+    ? formatMaxMb(settings.pdf.maxSize)
+    : "50";
 
   return (
     <>
-    <ToolPageShell containerClassName="max-w-7xl">
+    <ToolPageShell workbench containerClassName="max-w-7xl">
         <div className="space-y-8">
           {/* Header */}
-          <ToolPageHeader
+          <ToolPageHeader align="start"
             title="PDF Unlock & Protect"
             description="Unlock password-protected PDFs, add password protection, change passwords, and set advanced permissions. Secure your documents with powerful PDF security tools."
           />
@@ -276,7 +283,7 @@ export default function PdfUnlockProtect() {
                     className={cn(
                       "flex items-center gap-3 px-6 py-4 rounded-lg border-2 transition-all",
                       mode === m.value
-                        ? "border-primary bg-brand-sky/50 text-brand-navy shadow-sm"
+                        ? "border-primary bg-accent text-foreground shadow-sm"
                         : "border-border hover:border-border text-muted-foreground"
                     )}
                   >
@@ -292,78 +299,133 @@ export default function PdfUnlockProtect() {
           </Card>
 
           {/* File Upload */}
-          <Card className="border border-border">
-            <CardContent className="p-6">
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-xl text-foreground flex items-center gap-2">
-                    <FileText className="w-5 h-5 text-muted-foreground" />
-                    PDF File
-                  </h3>
-                  {file && (
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={clearFile}
-                      className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" /> Clear
-                    </Button>
-                  )}
-                </div>
+          <CollapsibleDropzone
+            files={file ? [file] : []}
+            setFiles={handleFilesAdded}
+            accept={{ "application/pdf": [".pdf"] }}
+            title="Upload PDF"
+            description="PDF"
+            limitsText={`Max 1 file • Max ${maxSizeMb}MB`}
+            maxFiles={1}
+            currentFileCount={file ? 1 : 0}
+          />
 
-                {!file ? (
-                  <div className="border-2 border-dashed border-border rounded-lg p-8 text-center hover:border-primary transition-colors">
-                    <input
-                      ref={fileInputRef}
-                      type="file"
-                      accept=".pdf,application/pdf"
-                      onChange={handleFileChange}
-                      className="hidden"
-                      id="pdf-upload"
-                    />
-                    <label
-                      htmlFor="pdf-upload"
-                      className="cursor-pointer flex flex-col items-center gap-4"
-                    >
-                      <Upload className="w-12 h-12 text-muted-foreground" />
-                      <div>
-                        <div className="font-semibold text-foreground mb-1">
-                          Click to upload PDF
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {settings && settings.pdf
-                            ? `Max ${formatMaxMb(settings.pdf.maxSize)}MB`
-                            : "PDF files only"}
-                        </div>
-                      </div>
-                    </label>
-                  </div>
-                ) : (
-                  <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/40">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <FileText className="w-8 h-8 text-primary flex-shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <div className="font-semibold text-foreground truncate">{file.name}</div>
-                        <div className="text-sm text-muted-foreground">{formatSize(file.size)}</div>
-                      </div>
+          {/* Workspace: file + settings */}
+          {file && (
+            <ToolWorkspace variant="files-first" sidebarWidth="320px">
+              {/* File + Result Area */}
+              <ToolFilesPanel
+                title="PDF File"
+                icon={FileText}
+                total={1}
+                completed={result ? 1 : 0}
+                processing={processing ? 1 : 0}
+                actions={
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={clearFile}
+                    className="text-destructive hover:text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="w-4 h-4 mr-2" /> Clear
+                  </Button>
+                }
+              >
+                <div className="flex items-center justify-between p-4 border rounded-lg bg-muted/40">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <FileText className="w-8 h-8 text-primary flex-shrink-0" />
+                    <div className="flex-1 min-w-0">
+                      <div className="font-semibold text-foreground truncate">{file.name}</div>
+                      <div className="text-sm text-muted-foreground">{formatSize(file.size)}</div>
                     </div>
                   </div>
+                </div>
+
+                {/* Progress */}
+                {processing && (
+                  <Card className="border border-border">
+                    <CardContent className="p-4">
+                      <div className="space-y-2">
+                        <div className="flex justify-between text-sm">
+                          <span className="text-muted-foreground">
+                            {mode === "unlock" ? "Unlocking PDF..." : mode === "protect" ? "Protecting PDF..." : "Changing password..."}
+                          </span>
+                          <span className="font-semibold text-foreground">{Math.round(progress)}%</span>
+                        </div>
+                        <Progress value={progress} className="h-2" />
+                      </div>
+                    </CardContent>
+                  </Card>
                 )}
-              </div>
-            </CardContent>
-          </Card>
 
-          {/* Settings */}
-          {file && (
-            <div className="grid lg:grid-cols-[400px_1fr] gap-8 items-start">
+                {/* Result Info */}
+                {result && (
+                  <Card className="border border-primary/30 bg-accent">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-3 mb-4">
+                        <CheckCircle className="w-6 h-6 text-primary" />
+                        <h3 className="font-bold text-lg text-foreground">
+                          {mode === "unlock" ? "PDF Unlocked Successfully!" : mode === "protect" ? "PDF Protected Successfully!" : "Password Changed Successfully!"}
+                        </h3>
+                      </div>
+                      <div className="space-y-2 text-sm">
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">Original Size:</span>
+                          <span className="font-semibold text-foreground">{formatSize(file.size)}</span>
+                        </div>
+                        <div className="flex justify-between">
+                          <span className="text-muted-foreground">New Size:</span>
+                          <span className="font-semibold text-primary">{formatSize(resultSize)}</span>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+              </ToolFilesPanel>
+
               {/* Settings Sidebar */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <Settings2 className="w-6 h-6 text-primary" /> Settings
-                  </div>
+              <ToolSettingsPanel
+                title="Settings"
+                icon={Settings2}
+                footer={
+                  <div className="space-y-2">
+                    {/* Process Button */}
+                    <Button
+                      onClick={processPdf}
+                      disabled={processing || !file || (mode !== "unlock" && !newPassword)}
+                      className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                    >
+                      {processing ? (
+                        <>
+                          <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...
+                        </>
+                      ) : mode === "unlock" ? (
+                        <>
+                          <Unlock className="w-5 h-5 mr-2" /> Unlock PDF
+                        </>
+                      ) : mode === "protect" ? (
+                        <>
+                          <Lock className="w-5 h-5 mr-2" /> Protect PDF
+                        </>
+                      ) : (
+                        <>
+                          <Key className="w-5 h-5 mr-2" /> Change Password
+                        </>
+                      )}
+                    </Button>
 
+                    {/* Download Button */}
+                    {result && (
+                      <Button
+                        onClick={downloadResult}
+                        className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                      >
+                        <Download className="w-5 h-5 mr-2" /> Download PDF
+                      </Button>
+                    )}
+                  </div>
+                }
+              >
                   {/* Current Password (for unlock/change) */}
                   {(mode === "unlock" || mode === "change") && (
                     <div className="space-y-2">
@@ -539,91 +601,11 @@ export default function PdfUnlockProtect() {
                           ))}
                         </div>
                       )}
-                      </div>
-                    );
-                  })()}
-
-                  {/* Process Button */}
-                  <Button
-                    onClick={processPdf}
-                    disabled={processing || !file || (mode !== "unlock" && !newPassword)}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                  >
-                    {processing ? (
-                      <>
-                        <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Processing...
-                      </>
-                    ) : mode === "unlock" ? (
-                      <>
-                        <Unlock className="w-5 h-5 mr-2" /> Unlock PDF
-                      </>
-                    ) : mode === "protect" ? (
-                      <>
-                        <Lock className="w-5 h-5 mr-2" /> Protect PDF
-                      </>
-                    ) : (
-                      <>
-                        <Key className="w-5 h-5 mr-2" /> Change Password
-                      </>
-                    )}
-                  </Button>
-
-                  {/* Download Button */}
-                  {result && (
-                    <Button
-                      onClick={downloadResult}
-                      className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                    >
-                      <Download className="w-5 h-5 mr-2" /> Download PDF
-                    </Button>
-                  )}
-                </CardContent>
-              </Card>
-
-              {/* Result Area */}
-              <div className="space-y-4">
-                {/* Progress */}
-                {processing && (
-                  <Card className="border border-border">
-                    <CardContent className="p-4">
-                      <div className="space-y-2">
-                        <div className="flex justify-between text-sm">
-                          <span className="text-muted-foreground">
-                            {mode === "unlock" ? "Unlocking PDF..." : mode === "protect" ? "Protecting PDF..." : "Changing password..."}
-                          </span>
-                          <span className="font-semibold text-foreground">{Math.round(progress)}%</span>
-                        </div>
-                        <Progress value={progress} className="h-2" />
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-
-                {/* Result Info */}
-                {result && (
-                  <Card className="border border-brand-mid/30 bg-brand-sky/50">
-                    <CardContent className="p-6">
-                      <div className="flex items-center gap-3 mb-4">
-                        <CheckCircle className="w-6 h-6 text-primary" />
-                        <h3 className="font-bold text-lg text-brand-navy">
-                          {mode === "unlock" ? "PDF Unlocked Successfully!" : mode === "protect" ? "PDF Protected Successfully!" : "Password Changed Successfully!"}
-                        </h3>
-                      </div>
-                      <div className="space-y-2 text-sm">
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">Original Size:</span>
-                          <span className="font-semibold text-foreground">{formatSize(file.size)}</span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-muted-foreground">New Size:</span>
-                          <span className="font-semibold text-primary">{formatSize(resultSize)}</span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
-                )}
-              </div>
-            </div>
+                    </div>
+                  );
+                })()}
+              </ToolSettingsPanel>
+            </ToolWorkspace>
           )}
         </div>
     </ToolPageShell>

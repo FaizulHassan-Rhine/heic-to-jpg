@@ -109,12 +109,11 @@ export default function PdfToImagePage() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
       <div className="space-y-8">
-        <ToolPageHeader
+        <ToolPageHeader align="start"
           title="PDF to JPG / PNG"
           description="Convert PDF pages to high-quality JPG or PNG images. Processing stays in your browser."
-          badge="Free • Private • ZIP download"
         />
 
         <CollapsibleDropzone
@@ -139,10 +138,10 @@ export default function PdfToImagePage() {
                     type="button"
                     onClick={() => setFormat(f)}
                     className={cn(
-                      "flex-1 px-3 py-2 rounded-lg border-2 text-sm font-semibold uppercase transition-colors",
+                      "flex-1 px-3 py-2 rounded-md border text-sm font-semibold uppercase transition-colors",
                       format === f
-                        ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
-                        : "border-border text-muted-foreground"
+                        ? "border-primary bg-accent text-foreground"
+                        : "border-border-strong bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
                     )}
                   >
                     {f}
@@ -189,7 +188,7 @@ export default function PdfToImagePage() {
                 {pageCount ? ` • ${pageCount} pages` : ""}
               </Badge>
             )}
-            <Button type="button" onClick={convert} disabled={!file || busy} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={convert} disabled={!file || busy}>
               {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
               Convert & download ZIP
             </Button>
@@ -212,7 +211,7 @@ export default function PdfToImagePage() {
           <ToolFormCard title="Preview (first pages)">
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               {thumbs.map((t) => (
-                <div key={t.page} className="border border-border rounded-lg overflow-hidden bg-muted/30">
+                <div key={t.page} className="border border-border rounded-lg overflow-hidden bg-muted/50">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={t.url} alt={`Page ${t.page}`} className="w-full h-auto object-contain" />
                   <div className="text-xs text-center text-muted-foreground py-1">Page {t.page}</div>

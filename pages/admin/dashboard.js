@@ -502,7 +502,7 @@ export default function AdminDashboard() {
       {/* Sidebar */}
       <aside
         className={cn(
-          "bg-white border-r shadow-sm transition-all duration-300 z-40",
+          "bg-sidebar border-r border-border shadow-sm transition-all duration-300 z-40",
           sidebarOpen ? "w-64" : "w-20"
         )}
       >
@@ -552,7 +552,7 @@ export default function AdminDashboard() {
                   className={cn(
                     "w-full flex items-center gap-3 px-4 py-3 rounded-lg transition-colors",
                     activeTab === item.id
-                      ? "bg-brand-sky/50 text-brand-navy font-semibold"
+                      ? "bg-accent text-accent-foreground font-semibold"
                       : "text-foreground hover:bg-muted/40"
                   )}
                 >
@@ -569,7 +569,7 @@ export default function AdminDashboard() {
       {/* Main Content */}
       <div className="flex-1 flex flex-col overflow-hidden">
         {/* Top Header */}
-        <header className="bg-white border-b shadow-sm">
+        <header className="bg-card border-b border-border shadow-sm">
           <div className="px-6 py-4">
             <div className="flex items-center justify-between">
               <div>
@@ -611,7 +611,7 @@ export default function AdminDashboard() {
                           {stats?.totalUsers || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center">
                         <Users className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -627,7 +627,7 @@ export default function AdminDashboard() {
                           {stats?.activeUsers || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center">
                         <Activity className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -643,7 +643,7 @@ export default function AdminDashboard() {
                           {stats?.totalConversions || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky/60 rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent/60 rounded-full flex items-center justify-center">
                         <TrendingUp className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -678,8 +678,8 @@ export default function AdminDashboard() {
                           {stats?.totalOrders || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-indigo-100 rounded-full flex items-center justify-center">
-                        <Package className="w-6 h-6 text-indigo-600" />
+                      <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                        <Package className="w-6 h-6 text-primary" />
                       </div>
                     </div>
                   </CardContent>
@@ -694,7 +694,7 @@ export default function AdminDashboard() {
                           {stats?.ordersLast24Hours || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center">
                         <Clock className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -710,7 +710,7 @@ export default function AdminDashboard() {
                           {stats?.conversionOrders || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center">
                         <Package className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -726,7 +726,7 @@ export default function AdminDashboard() {
                           {stats?.compressionOrders || 0}
                         </p>
                       </div>
-                      <div className="w-12 h-12 bg-brand-sky/60 rounded-full flex items-center justify-center">
+                      <div className="w-12 h-12 bg-accent/60 rounded-full flex items-center justify-center">
                         <Package className="w-6 h-6 text-primary" />
                       </div>
                     </div>
@@ -781,7 +781,7 @@ export default function AdminDashboard() {
                           setSearchTerm(e.target.value);
                           setCurrentPage(1);
                         }}
-                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-mid focus:border-transparent"
+                        className="pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
                       />
                     </div>
                     <Button onClick={exportUsers} variant="outline" className="flex items-center gap-2">
@@ -833,7 +833,7 @@ export default function AdminDashboard() {
                               <span
                                 className={`px-2 py-1 rounded text-xs font-medium ${
                                   user.provider === "google"
-                                    ? "bg-brand-sky text-brand-navy"
+                                    ? "bg-accent text-accent-foreground"
                                     : "bg-muted text-foreground"
                                 }`}
                               >
@@ -902,7 +902,7 @@ export default function AdminDashboard() {
                           setOrdersSearchTerm(e.target.value);
                           setOrdersPage(1);
                         }}
-                        className="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-mid focus:border-transparent"
+                        className="pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
                       />
                     </div>
                   </div>
@@ -931,8 +931,8 @@ export default function AdminDashboard() {
                                 <h3 className="font-semibold text-foreground">{order.toolName}</h3>
                                 <span className={`px-2 py-1 rounded text-xs font-medium ${
                                   order.toolType === "conversion" 
-                                    ? "bg-brand-sky text-brand-navy" 
-                                    : "bg-brand-sky text-brand-navy"
+                                    ? "bg-accent text-accent-foreground" 
+                                    : "bg-accent text-accent-foreground"
                                 }`}>
                                   {order.toolType}
                                 </span>
@@ -969,7 +969,7 @@ export default function AdminDashboard() {
                                 const InputIcon = getFileIcon(file.inputFormat);
                                 const OutputIcon = getFileIcon(file.outputFormat);
                                 return (
-                                  <div key={fileIndex} className="bg-white border rounded-lg p-4 relative">
+                                  <div key={fileIndex} className="bg-card border border-border rounded-lg p-4 relative">
                                     <Button
                                       variant="ghost"
                                       size="sm"
@@ -1133,7 +1133,7 @@ export default function AdminDashboard() {
                                 value={inputValues[section.sizeKey] || ""}
                                 onChange={(e) => updateSizeMbInput(section.sizeKey, e.target.value)}
                                 onBlur={() => resetSizeMbOnBlur(section.sizeKey)}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-mid focus:border-transparent"
+                                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
                                 min="0.1"
                                 step="0.1"
                               />
@@ -1150,7 +1150,7 @@ export default function AdminDashboard() {
                                 value={inputValues[section.filesKey] || ""}
                                 onChange={(e) => updateFilesInput(section.filesKey, e.target.value)}
                                 onBlur={() => resetFilesOnBlur(section.filesKey)}
-                                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-brand-mid focus:border-transparent"
+                                className="w-full px-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-ring focus:border-transparent"
                                 min="1"
                               />
                               <p className="text-xs text-muted-foreground mt-1">

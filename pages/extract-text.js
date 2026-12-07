@@ -2,6 +2,9 @@ import { useState, useCallback } from "react";
 import { useAuth } from "../lib/authContext";
 import { generateThumbnail } from "../lib/thumbnailUtils";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import Dropzone from "../components/Dropzone";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import {
@@ -383,14 +386,14 @@ export default function ExtractText() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
-        <ToolPageHeader
+    <ToolPageShell workbench containerClassName="max-w-6xl">
+        <ToolPageHeader align="start"
           title="Extract Text (OCR)"
           description="Convert images to editable text instantly."
         />
 
 
-        <div className="grid gap-8">
+        <div className="grid gap-6">
           <CollapsibleDropzone
             files={files}
             setFiles={handleFilesAdded}
@@ -407,103 +410,14 @@ export default function ExtractText() {
           />
 
           {files.length > 0 && (
-            <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
-
-              {/* Settings */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <ScanText className="w-6 h-6 text-primary" /> OCR Options
-                  </div>
-
-                  <div className="space-y-3">
-                    <label className="flex items-center gap-3 p-3 border rounded-lg hover:bg-muted/40 cursor-pointer transition-all">
-                      <input
-                        type="checkbox"
-                        checked={useProOCR}
-                        onChange={(e) => setUseProOCR(e.target.checked)}
-                        className="w-5 h-5 accent-primary"
-                      />
-                      <div>
-                        <span className="font-semibold text-foreground block text-sm">Enhanced Engine</span>
-                        <span className="text-xs text-muted-foreground">Better for numbers & tables (Slower)</span>
-                      </div>
-                    </label>
-                  </div>
-
-                  {/* Language Selection */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">OCR Language</label>
-                    <select
-                      value={ocrLanguage}
-                      onChange={(e) => setOcrLanguage(e.target.value)}
-                      disabled={processing}
-                      className="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
-                    >
-                      <option value="eng">English</option>
-                      <option value="spa">Spanish</option>
-                      <option value="fra">French</option>
-                      <option value="deu">German</option>
-                      <option value="ita">Italian</option>
-                      <option value="por">Portuguese</option>
-                      <option value="chi_sim">Chinese (Simplified)</option>
-                      <option value="chi_tra">Chinese (Traditional)</option>
-                      <option value="jpn">Japanese</option>
-                      <option value="kor">Korean</option>
-                      <option value="ara">Arabic</option>
-                      <option value="rus">Russian</option>
-                    </select>
-                  </div>
-
-                  {/* Export Format */}
-                  <div className="space-y-2">
-                    <label className="text-sm font-semibold text-foreground">Export Format</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[
-                        { id: "txt", label: "TXT" },
-                        { id: "docx", label: "DOCX" },
-                        { id: "json", label: "JSON" },
-                      ].map((fmt) => (
-                        <button
-                          key={fmt.id}
-                          onClick={() => setExportFormat(fmt.id)}
-                          disabled={processing}
-                          className={cn(
-                            "p-2 rounded-lg border text-xs font-medium transition-all",
-                            exportFormat === fmt.id
-                              ? "bg-brand-sky/60 border-primary/40 text-primary ring-1 ring-primary/40"
-                              : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                          )}
-                        >
-                          {fmt.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={processAll}
-                    disabled={processing}
-                    className="w-full bg-primary hover:bg-primary-hover text-white h-12 shadow-md hover:shadow-lg transition-all font-semibold text-base"
-                  >
-                    {processing ? (
-                      <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Extracting... </>
-                    ) : (
-                      <> <ScanText className="w-5 h-5 mr-2" /> Extract All Text </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Files */}
-              <div className="space-y-5">
-                <div className="flex justify-between items-end border-b pb-4">
-                  <div>
-                    <h3 className="font-bold text-2xl text-foreground">Files</h3>
-                    <p className="text-muted-foreground text-sm mt-1">Images to extract text from</p>
-                  </div>
-                </div>
-
+            <ToolWorkspace sidebarWidth="320px" variant="files-first">
+              <ToolFilesPanel
+                title="Files"
+                icon={FileText}
+                total={files.length}
+                completed={Object.values(results).filter((r) => r.status === "done").length}
+                processing={Object.values(results).filter((r) => r.status === "processing").length}
+              >
                 {files.map((file, idx) => {
                   const res = results[file.name];
                   const preview = previewUrls[file.name];
@@ -528,15 +442,15 @@ export default function ExtractText() {
                             <div className="flex gap-2">
                               {res?.status === "done" && (
                                 <>
-                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-brand-sky/60 hover:bg-brand-sky" onClick={() => copyText(res.text)} title="Copy Text">
+                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-accent/60 hover:bg-accent" onClick={() => copyText(res.text)} title="Copy Text">
                                     <Copy className="w-4 h-4" />
                                   </Button>
-                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-brand-sky/60 hover:bg-brand-sky" onClick={() => downloadText(file.name, res.text, res.confidence)} title="Download Text">
+                                  <Button size="icon" variant="ghost" className="h-8 w-8 text-primary bg-accent/60 hover:bg-accent" onClick={() => downloadText(file.name, res.text, res.confidence)} title="Download Text">
                                     <Download className="w-4 h-4" />
                                   </Button>
                                 </>
                               )}
-                              <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-red-500 hover:bg-red-50" onClick={() => removeFile(file.name)}>
+                              <Button size="icon" variant="ghost" className="h-8 w-8 text-muted-foreground hover:text-destructive hover:bg-destructive/10" onClick={() => removeFile(file.name)}>
                                 <Trash2 className="w-4 h-4" />
                               </Button>
                             </div>
@@ -550,9 +464,9 @@ export default function ExtractText() {
                                   <span className="text-muted-foreground">Confidence:</span>
                                   <Badge variant="outline" className={cn(
                                     "text-xs",
-                                    res.confidence >= 80 ? "border-primary text-brand-navy" :
+                                    res.confidence >= 80 ? "border-primary text-foreground" :
                                     res.confidence >= 60 ? "border-yellow-500 text-yellow-700" :
-                                    "border-red-500 text-red-700"
+                                    "border-destructive text-destructive"
                                   )}>
                                     {res.confidence}%
                                   </Badge>
@@ -568,7 +482,7 @@ export default function ExtractText() {
                                 {formatSize(file.size)}
                               </Badge>
                               {res?.status === "error" && (
-                                <Badge variant="destructive" className="bg-red-100 text-red-700 hover:bg-red-200 border-red-200">
+                                <Badge variant="destructive" className="border-destructive/30 bg-destructive/10 text-destructive hover:bg-destructive/15">
                                   Error: {res.error}
                                 </Badge>
                               )}
@@ -585,7 +499,7 @@ export default function ExtractText() {
                             <span className="text-primary font-medium">Processing...</span>
                             <span className="text-primary font-bold">{Math.round(res.progress || 0)}%</span>
                           </div>
-                          <div className="h-2 bg-brand-sky rounded-full overflow-hidden">
+                          <div className="h-2 bg-accent rounded-full overflow-hidden">
                             <div
                               className="h-full bg-primary transition-all duration-300 ease-out"
                               style={{ width: `${res.progress || 0}%` }}
@@ -596,8 +510,89 @@ export default function ExtractText() {
                     </Card>
                   )
                 })}
-              </div>
-            </div>
+              </ToolFilesPanel>
+
+              <ToolSettingsPanel
+                title="OCR Options"
+                icon={ScanText}
+                footer={
+                  <Button
+                    onClick={processAll}
+                    disabled={processing}
+                    className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 font-semibold shadow-md shadow-primary/20"
+                  >
+                    {processing ? (
+                      <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Extracting... </>
+                    ) : (
+                      <> <ScanText className="w-5 h-5 mr-2" /> Extract All Text </>
+                    )}
+                  </Button>
+                }
+              >
+                <label className="flex items-center gap-3 p-3 border border-border rounded-lg hover:bg-muted/40 cursor-pointer transition-all">
+                  <input
+                    type="checkbox"
+                    checked={useProOCR}
+                    onChange={(e) => setUseProOCR(e.target.checked)}
+                    className="w-5 h-5 accent-primary"
+                  />
+                  <div>
+                    <span className="font-semibold text-foreground block text-sm">Enhanced Engine</span>
+                    <span className="text-xs text-muted-foreground">Better for numbers & tables (Slower)</span>
+                  </div>
+                </label>
+
+                {/* Language Selection */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">OCR Language</label>
+                  <select
+                    value={ocrLanguage}
+                    onChange={(e) => setOcrLanguage(e.target.value)}
+                    disabled={processing}
+                    className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:ring-2 focus:ring-ring/30 focus:border-primary outline-none"
+                  >
+                    <option value="eng">English</option>
+                    <option value="spa">Spanish</option>
+                    <option value="fra">French</option>
+                    <option value="deu">German</option>
+                    <option value="ita">Italian</option>
+                    <option value="por">Portuguese</option>
+                    <option value="chi_sim">Chinese (Simplified)</option>
+                    <option value="chi_tra">Chinese (Traditional)</option>
+                    <option value="jpn">Japanese</option>
+                    <option value="kor">Korean</option>
+                    <option value="ara">Arabic</option>
+                    <option value="rus">Russian</option>
+                  </select>
+                </div>
+
+                {/* Export Format */}
+                <div className="space-y-2">
+                  <label className="text-sm font-semibold text-foreground">Export Format</label>
+                  <div className="grid grid-cols-3 gap-2">
+                    {[
+                      { id: "txt", label: "TXT" },
+                      { id: "docx", label: "DOCX" },
+                      { id: "json", label: "JSON" },
+                    ].map((fmt) => (
+                      <button
+                        key={fmt.id}
+                        onClick={() => setExportFormat(fmt.id)}
+                        disabled={processing}
+                        className={cn(
+                          "p-2 rounded-lg border text-xs font-medium transition-all",
+                          exportFormat === fmt.id
+                            ? "bg-accent/60 border-primary/40 text-primary ring-1 ring-primary/40"
+                            : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                        )}
+                      >
+                        {fmt.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </ToolSettingsPanel>
+            </ToolWorkspace>
           )}
         </div>
     </ToolPageShell>

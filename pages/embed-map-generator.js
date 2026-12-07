@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { loadGoogleMaps, geocodeAddress, getCurrentPosition } from "../lib/googleMaps";
 import PlaceAutocompleteInput from "../components/PlaceAutocompleteInput";
@@ -144,12 +144,12 @@ export default function EmbedMapGeneratorPage() {
           description="Enter an address or coordinates (lat, lng) to generate an iframe embed code for Google Maps. Paste the code into your website or blog."
         />
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Location & options</CardTitle>
-            <CardDescription>Address or coordinates (e.g. 40.7128, -74.0060)</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <ToolFormCard
+          title="Location & options"
+          description="Address or coordinates (e.g. 40.7128, -74.0060)"
+          icon={MapPin}
+          className="mb-6"
+        >
             <div className="flex gap-2">
               <PlaceAutocompleteInput
                 value={input}
@@ -163,7 +163,7 @@ export default function EmbedMapGeneratorPage() {
                   setIframeCode(code);
                 }}
                 placeholder="Address or lat, lng"
-                className="flex-1 px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="flex-1 input-theme"
                 onKeyDown={(e) => e.key === "Enter" && handleGenerate()}
               />
               <Button onClick={handleGenerate} disabled={loading} className="gap-2">
@@ -173,36 +173,36 @@ export default function EmbedMapGeneratorPage() {
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
               <div>
-                <label className="block text-sm font-medium mb-1">Zoom (1–21)</label>
+                <label className="block text-sm font-medium text-foreground mb-1">Zoom (1–21)</label>
                 <input
                   type="number"
                   min={1}
                   max={21}
                   value={zoom}
                   onChange={(e) => setZoom(Number(e.target.value) || 14)}
-                  className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                  className="w-full input-theme"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Width (px)</label>
+                <label className="block text-sm font-medium text-foreground mb-1">Width (px)</label>
                 <input
                   type="number"
                   min={100}
                   max={1200}
                   value={width}
                   onChange={(e) => setWidth(Number(e.target.value) || 600)}
-                  className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                  className="w-full input-theme"
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium mb-1">Height (px)</label>
+                <label className="block text-sm font-medium text-foreground mb-1">Height (px)</label>
                 <input
                   type="number"
                   min={100}
                   max={800}
                   value={height}
                   onChange={(e) => setHeight(Number(e.target.value) || 450)}
-                  className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                  className="w-full input-theme"
                 />
               </div>
             </div>
@@ -212,35 +212,33 @@ export default function EmbedMapGeneratorPage() {
                 <Button variant="outline" size="sm" onClick={updateEmbedFromOptions}>Update embed code</Button>
               </div>
             )}
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          </CardContent>
-        </Card>
+            {error && <p className="text-sm text-destructive">{error}</p>}
+        </ToolFormCard>
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Map</CardTitle>
-            <CardDescription>
-              {lastQ ? "Selected location is marked. Click the map to set a new location, or enter an address above." : "Enter an address or coordinates above and click Generate, or click on the map to set a location."}
-            </CardDescription>
-            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="mt-2 gap-1.5">
+        <ToolFormCard
+          className="mb-6"
+          title="Map"
+          description={lastQ ? "Selected location is marked. Click the map to set a new location, or enter an address above." : "Enter an address or coordinates above and click Generate, or click on the map to set a location."}
+          contentClassName="space-y-0 p-0"
+        >
+          <div className="flex flex-wrap gap-2 px-5 pt-4 pb-3">
+            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="gap-1.5">
               <Locate className="h-4 w-4" />
               Use my location
             </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div ref={mapRef} className="w-full h-[400px] rounded-b-lg" />
-          </CardContent>
-        </Card>
+          </div>
+          <div ref={mapRef} className="w-full h-[400px] rounded-b-xl" />
+        </ToolFormCard>
 
         {iframeCode && (
           <>
-            <Card className="mb-6">
-              <CardHeader>
-                <CardTitle>Preview</CardTitle>
-                <CardDescription>How the embedded map will look</CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="overflow-hidden rounded-b-lg bg-muted dark:bg-muted">
+            <ToolFormCard
+              title="Preview"
+              description="How the embedded map will look"
+              className="mb-6"
+              contentClassName="space-y-0 p-0"
+            >
+                <div className="overflow-hidden rounded-b-xl bg-muted">
                   <iframe
                     title="Embed preview"
                     width={width}
@@ -251,23 +249,20 @@ export default function EmbedMapGeneratorPage() {
                     src={embedUrl}
                   />
                 </div>
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Embed code</CardTitle>
-                <CardDescription>Copy and paste this into your HTML</CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-2">
-                <pre className="p-4 bg-brand-navy text-brand-sky text-xs overflow-x-auto rounded-lg whitespace-pre-wrap break-all">
+            </ToolFormCard>
+            <ToolFormCard
+              title="Embed code"
+              description="Copy and paste this into your HTML"
+              contentClassName="space-y-2"
+            >
+                <pre className="p-4 bg-muted text-foreground border border-border font-mono text-xs overflow-x-auto rounded-lg whitespace-pre-wrap break-all">
                   {iframeCode}
                 </pre>
                 <Button onClick={copyCode} className="gap-2">
                   {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
                   {copied ? "Copied" : "Copy code"}
                 </Button>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           </>
         )}
     </ToolPageShell>

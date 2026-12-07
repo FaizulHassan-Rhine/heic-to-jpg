@@ -1,12 +1,12 @@
 import { useState, useRef, useEffect, useCallback } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolFormCard from "../components/ToolFormCard";
 import {
   Download, RotateCcw, QrCode, Barcode, Copy, Palette,
   Type, Maximize2, Loader2
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
 import { Separator } from "../components/ui/separator";
 import { Badge } from "../components/ui/badge";
 import toast from "react-hot-toast";
@@ -242,13 +242,13 @@ export default function QrBarcode() {
           <ToolPageHeader
             title="QR Code & Barcode Generator"
             description="Generate custom QR codes and barcodes instantly."
+            icon={QrCode}
           />
 
           <div className="grid md:grid-cols-2 gap-6">
             {/* Left: Input & Settings */}
             <div className="space-y-6">
-              <Card className="border border-border shadow-sm">
-                <CardContent className="p-6">
+              <ToolFormCard title="Generator" icon={QrCode}>
                   {/* Mode Toggle */}
                   <div className="flex justify-center mb-6">
                     <div className="bg-muted p-1 rounded-lg flex gap-1">
@@ -276,13 +276,13 @@ export default function QrBarcode() {
                     value={inputText}
                     onChange={(e) => setInputText(e.target.value)}
                     placeholder={mode === "qr" ? "Enter text, URL, email, phone, or any data..." : "Enter data matching the barcode format..."}
-                    className="w-full h-28 p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-foreground mb-3"
+                    className="w-full h-28 p-3 border rounded-lg resize-none focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary bg-muted/40 border-border text-foreground mb-3"
                   />
                   {mode === "qr" && (
                     <div className="flex flex-wrap gap-2 mb-4">
                       {[{ label: "URL", prefix: "https://" }, { label: "Email", prefix: "mailto:" }, { label: "Phone", prefix: "tel:" }, { label: "SMS", prefix: "sms:" }, { label: "WiFi", prefix: "WIFI:T:WPA;S:MyNetwork;P:password;;" }].map((item) => (
                         <button key={item.label} onClick={() => setInputText(item.prefix)}
-                          className="text-xs px-2.5 py-1 bg-brand-sky/50 hover:bg-brand-sky rounded-md text-primary transition-colors font-medium">
+                          className="text-xs px-2.5 py-1 bg-accent hover:bg-accent/70 rounded-md text-primary-text transition-colors font-medium">
                           {item.label}
                         </button>
                       ))}
@@ -301,7 +301,7 @@ export default function QrBarcode() {
                             {QR_SIZES.map((size) => (
                               <button key={size} onClick={() => setQrSize(size)}
                                 className={cn("px-3 py-2 rounded-md text-sm border transition-colors",
-                                  qrSize === size ? "bg-gradient-to-r from-primary to-brand-navy text-white border-primary" : "bg-card text-muted-foreground hover:bg-muted/40")}>
+                                  qrSize === size ? "bg-primary text-primary-foreground border-primary" : "bg-card text-muted-foreground hover:bg-muted/40")}>
                                 {size}px
                               </button>
                             ))}
@@ -316,7 +316,7 @@ export default function QrBarcode() {
                             {QR_COLORS.map((color, i) => (
                               <button key={i} onClick={() => { setQrColor(color); setUseCustomColors(false); }}
                                 className={cn("p-2 rounded-lg border-2 text-center transition-all",
-                                  !useCustomColors && qrColor === color ? "border-primary ring-2 ring-brand-mid/40" : "border-border hover:border-border")}>
+                                  !useCustomColors && qrColor === color ? "border-primary ring-2 ring-primary/40" : "border-border hover:border-border")}>
                                 <div className="flex justify-center gap-1 mb-1">
                                   <div className="w-4 h-4 rounded-full border" style={{ backgroundColor: color.fg }} />
                                   <div className="w-4 h-4 rounded-full border" style={{ backgroundColor: color.bg }} />
@@ -361,7 +361,7 @@ export default function QrBarcode() {
                           {BARCODE_FORMATS.map((fmt) => (
                             <button key={fmt.value} onClick={() => setBarcodeFormat(fmt.value)}
                               className={cn("p-2.5 rounded-lg border text-left transition-all",
-                                barcodeFormat === fmt.value ? "border-brand-mid/30 bg-brand-sky/50 text-brand-navy ring-1 ring-brand-mid/40" : "border-border hover:border-border text-muted-foreground")}>
+                                barcodeFormat === fmt.value ? "border-primary/30 bg-accent text-foreground ring-1 ring-primary/40" : "border-border hover:border-border text-muted-foreground")}>
                               <span className="text-sm font-medium block">{fmt.label}</span>
                               <span className="text-[10px] text-muted-foreground">{fmt.desc}</span>
                             </button>
@@ -373,7 +373,7 @@ export default function QrBarcode() {
 
                   <div className="mt-6 space-y-2">
                     <Button onClick={generate} disabled={!inputText.trim() || isGenerating}
-                      className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-11 shadow-lg hover:shadow-xl transition-all font-semibold">
+                      className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-lg hover:shadow-xl transition-all font-semibold">
                       {isGenerating ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Generating...</> : (
                         <>{mode === "qr" ? <QrCode className="h-5 w-5 mr-2" /> : <Barcode className="h-5 w-5 mr-2" />} Generate {mode === "qr" ? "QR Code" : "Barcode"}</>
                       )}
@@ -382,17 +382,16 @@ export default function QrBarcode() {
                       <RotateCcw className="w-4 h-4 mr-2" /> Reset
                     </Button>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             </div>
 
             {/* Right: Preview */}
             <div>
-              <Card className="border border-border shadow-sm h-full">
-                <CardContent className="p-6">
-                  <h3 className="font-bold text-xl text-foreground mb-1">Preview</h3>
-                  <p className="text-muted-foreground text-sm mb-6">{mode === "qr" ? "QR Code" : "Barcode"} output</p>
-
+              <ToolFormCard
+                title="Preview"
+                description={`${mode === "qr" ? "QR Code" : "Barcode"} output`}
+                className="h-full"
+              >
                   <div className="flex flex-col items-center justify-center min-h-[400px]">
                     {generatedImage ? (
                       <div className="text-center w-full">
@@ -401,7 +400,7 @@ export default function QrBarcode() {
                             className="max-w-full mx-auto" style={mode === "qr" ? { width: qrSize, height: qrSize } : {}} />
                         </div>
                         <div className="flex flex-wrap justify-center gap-2">
-                          <Button onClick={() => downloadImage("png")} className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white">
+                          <Button onClick={() => downloadImage("png")} className="bg-primary hover:bg-primary-hover text-primary-foreground">
                             <Download className="h-4 w-4 mr-2" /> PNG
                           </Button>
                           <Button onClick={downloadSVG} variant="outline">
@@ -420,8 +419,7 @@ export default function QrBarcode() {
                       </div>
                     )}
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             </div>
           </div>
     </ToolPageShell>

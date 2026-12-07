@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
 import { Card, CardContent } from "../components/ui/card";
@@ -225,9 +228,9 @@ export default function CompressPdf() {
 
     return (
         <>
-<ToolPageShell containerClassName="max-w-4xl">
+<ToolPageShell workbench containerClassName="max-w-4xl">
                     {/* Header */}
-                    <ToolPageHeader
+                    <ToolPageHeader align="start"
           title="Compress PDF"
           description="Reduce PDF file size significantly while maintaining readability. Secure client-side processing."
         />
@@ -249,41 +252,79 @@ export default function CompressPdf() {
 
                         {/* Selected File & Settings */}
                         {file && !result && (
-                            <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-                                {/* File Card */}
-                                <Card className="border-l-4 border-l-primary">
-                                    <CardContent className="p-6 flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center flex-shrink-0">
-                                            <FileText className="w-6 h-6 text-red-600" />
+                            <ToolWorkspace sidebarWidth="340px" variant="files-first">
+                                <ToolFilesPanel
+                                    title="File"
+                                    icon={FileText}
+                                    total={1}
+                                    completed={0}
+                                    processing={processing ? 1 : 0}
+                                >
+                                    {/* File Card */}
+                                    <Card className="border-l-4 border-l-primary">
+                                        <CardContent className="p-5 flex items-center gap-4">
+                                            <div className="w-12 h-12 bg-accent rounded-lg flex items-center justify-center flex-shrink-0">
+                                                <FileText className="w-6 h-6 text-primary-text" />
+                                            </div>
+                                            <div className="flex-1 min-w-0">
+                                                <h3 className="font-medium text-lg truncate">{file.name}</h3>
+                                                <p className="text-muted-foreground">{formatFileSize(file.size)}</p>
+                                            </div>
+                                            <Button
+                                                variant="ghost"
+                                                size="icon"
+                                                onClick={() => setFile(null)}
+                                                disabled={processing}
+                                                className="text-muted-foreground hover:text-destructive"
+                                            >
+                                                <Trash2 className="w-5 h-5" />
+                                            </Button>
+                                        </CardContent>
+                                    </Card>
+
+                                    {processing && (
+                                        <div className="w-full space-y-2">
+                                            <div className="flex justify-between text-sm font-medium">
+                                                <span className="text-foreground">Compressing PDF...</span>
+                                                <span className="text-muted-foreground">{progress}%</span>
+                                            </div>
+                                            <Progress value={progress} className="h-3" />
+                                            <p className="text-xs text-muted-foreground">
+                                                This may take a moment for large files
+                                            </p>
                                         </div>
-                                        <div className="flex-1 min-w-0">
-                                            <h3 className="font-medium text-lg truncate">{file.name}</h3>
-                                            <p className="text-muted-foreground">{formatFileSize(file.size)}</p>
-                                        </div>
-                                        <Button
-                                            variant="ghost"
-                                            size="icon"
-                                            onClick={() => setFile(null)}
-                                            disabled={processing}
-                                            className="text-muted-foreground hover:text-red-500"
-                                        >
-                                            <Trash2 className="w-5 h-5" />
-                                        </Button>
-                                    </CardContent>
-                                </Card>
+                                    )}
+                                </ToolFilesPanel>
 
                                 {/* Settings */}
-                                <Card>
-                                    <CardContent className="p-6 space-y-6">
-                                        <h3 className="font-semibold mb-4 flex items-center gap-2 text-foreground">
-                                            <Settings2 className="w-5 h-5 text-muted-foreground" />
-                                            Compression Settings
-                                        </h3>
-                                        
+                                <ToolSettingsPanel
+                                    title="Compression Settings"
+                                    icon={Settings2}
+                                    footer={
+                                        <Button
+                                            size="lg"
+                                            className="w-full h-11 bg-primary hover:bg-primary-hover text-primary-foreground font-semibold shadow-md shadow-primary/20"
+                                            onClick={compressPdf}
+                                            disabled={processing}
+                                        >
+                                            {processing ? (
+                                                <>
+                                                    <Loader2 className="w-5 h-5 mr-2 animate-spin" />
+                                                    Processing...
+                                                </>
+                                            ) : (
+                                                <>
+                                                    <Minimize2 className="w-5 h-5 mr-2" />
+                                                    Compress PDF Now
+                                                </>
+                                            )}
+                                        </Button>
+                                    }
+                                >
                                         {/* Compression Intensity */}
                                         <div>
                                             <label className="text-sm font-semibold text-foreground mb-3 block">Compression Intensity</label>
-                                            <div className="grid md:grid-cols-3 gap-4">
+                                            <div className="grid grid-cols-1 gap-3">
                                                 {Object.entries(compressionSettings).map(([key, setting]) => (
                                                     <div
                                                         key={key}
@@ -291,13 +332,13 @@ export default function CompressPdf() {
                                                         className={cn(
                                                             "cursor-pointer rounded-xl border-2 p-4 transition-all hover:bg-muted/40",
                                                             level === key
-                                                                ? "border-primary bg-brand-sky/50/50 shadow-sm"
+                                                                ? "border-primary bg-accent/50 shadow-sm"
                                                                 : "border-border"
                                                         )}
                                                     >
                                                         <div className={cn(
                                                             "w-full h-2 rounded-full mb-3",
-                                                            key === "recommended" ? "bg-primary" : key === "quality" ? "bg-brand-mid" : "bg-orange-400"
+                                                            key === "recommended" ? "bg-primary" : key === "quality" ? "bg-primary-hover" : "bg-warning"
                                                         )} />
                                                         <div className="font-semibold text-foreground mb-1">
                                                             {setting.label}
@@ -317,7 +358,7 @@ export default function CompressPdf() {
                                                 value={pageRange}
                                                 onChange={(e) => setPageRange(e.target.value)}
                                                 disabled={processing}
-                                                className="w-full px-3 py-2 text-sm border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary"
+                                                className="w-full px-3 py-2 text-sm bg-card border border-border rounded-lg focus:ring-2 focus:ring-ring/30 focus:border-primary outline-none"
                                             />
                                             <p className="text-xs text-muted-foreground mt-1">Leave empty to compress all pages</p>
                                         </div>
@@ -338,51 +379,15 @@ export default function CompressPdf() {
                                                 <span className="text-xs text-muted-foreground">Remove title, author, and other metadata</span>
                                             </div>
                                         </div>
-                                    </CardContent>
-                                </Card>
-
-                                {/* Action */}
-                                <div className="flex flex-col items-center gap-6 pt-4">
-                                    {processing && (
-                                        <div className="w-full max-w-md space-y-2">
-                                            <div className="flex justify-between text-sm font-medium">
-                                                <span className="text-brand-navy">Compressing PDF...</span>
-                                                <span className="text-muted-foreground">{progress}%</span>
-                                            </div>
-                                            <Progress value={progress} className="h-3" />
-                                            <p className="text-xs text-center text-muted-foreground">
-                                                This may take a moment for large files
-                                            </p>
-                                        </div>
-                                    )}
-
-                                    <Button
-                                        size="lg"
-                                        className="w-full md:w-auto px-12 py-6 text-lg bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy shadow-lg shadow-primary/20"
-                                        onClick={compressPdf}
-                                        disabled={processing}
-                                    >
-                                        {processing ? (
-                                            <>
-                                                <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                                                Processing...
-                                            </>
-                                        ) : (
-                                            <>
-                                                <Minimize2 className="w-5 h-5 mr-2" />
-                                                Compress PDF Now
-                                            </>
-                                        )}
-                                    </Button>
-                                </div>
-                            </div>
+                                </ToolSettingsPanel>
+                            </ToolWorkspace>
                         )}
 
                         {/* Results */}
                         {result && (
                             <div className="space-y-6 animate-in zoom-in-95 duration-500">
-                                <Card className="overflow-hidden border-2 border-brand-mid/30 shadow-xl shadow-primary/10">
-                                    <div className="bg-brand-sky/50/50 p-8 text-center border-b border-brand-mid/30">
+                                <Card className="overflow-hidden border-2 border-primary/30 shadow-xl shadow-primary/10">
+                                    <div className="bg-accent/50 p-8 text-center border-b border-primary/30">
                                         <div className="w-16 h-16 bg-card rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
                                             <CheckCircle className="w-8 h-8 text-primary" />
                                         </div>
@@ -400,12 +405,12 @@ export default function CompressPdf() {
                                             {/* Before */}
                                             <div className="text-center opacity-60">
                                                 <div className="text-xs uppercase tracking-wider text-muted-foreground mb-1">Original</div>
-                                                <div className="text-2xl font-bold line-through decorations-red-500 decoration-2">
+                                                <div className="text-2xl font-bold line-through decoration-destructive decoration-2">
                                                     {formatFileSize(result.originalSize)}
                                                 </div>
                                             </div>
 
-                                            <ArrowRight className="w-6 h-6 text-brand-mid hidden md:block" />
+                                            <ArrowRight className="w-6 h-6 text-primary-text hidden md:block" />
 
                                             {/* After */}
                                             <div className="text-center scale-110 transform origin-center">
@@ -413,7 +418,7 @@ export default function CompressPdf() {
                                                 <div className="text-3xl font-bold text-foreground">
                                                     {formatFileSize(result.size)}
                                                 </div>
-                                                <Badge variant="outline" className="mt-2 border-primary text-brand-navy bg-brand-sky/50">
+                                                <Badge variant="outline" className="mt-2 border-primary text-foreground bg-accent">
                                                     New Size
                                                 </Badge>
                                             </div>
@@ -423,7 +428,7 @@ export default function CompressPdf() {
                                             <Button
                                                 size="lg"
                                                 onClick={downloadResult}
-                                                className="bg-primary hover:bg-primary-hover px-8 h-12 text-base shadow-md shadow-primary/20"
+                                                className="bg-primary hover:bg-primary-hover text-primary-foreground px-8 h-12 text-base shadow-md shadow-primary/20"
                                             >
                                                 <Download className="w-5 h-5 mr-2" />
                                                 Download PDF

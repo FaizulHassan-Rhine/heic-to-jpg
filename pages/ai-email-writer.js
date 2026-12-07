@@ -56,7 +56,7 @@ export default function AiEmailWriterPage() {
         <ToolPageHeader
           title="AI Email Writer"
           description="Draft a clear email from a short purpose and key points. Review before sending — AI can make mistakes."
-          badge="Free • Daily limit • No signup required"
+          icon={Mail}
         />
 
         <ToolFormCard title="What should the email do?" icon={Mail}>
@@ -68,7 +68,7 @@ export default function AiEmailWriterPage() {
                 onChange={(e) => setIntent(e.target.value)}
                 placeholder="e.g. Follow up after a job interview and ask about next steps"
                 rows={3}
-                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y"
+                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
               />
             </div>
             <div>
@@ -78,7 +78,7 @@ export default function AiEmailWriterPage() {
                 onChange={(e) => setBullets(e.target.value)}
                 placeholder={"One point per line…\nThank them for their time\nMention the project discussed\nAsk about timeline"}
                 rows={5}
-                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y"
+                className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -98,7 +98,12 @@ export default function AiEmailWriterPage() {
               ))}
             </div>
             <div className="flex flex-wrap items-center gap-3">
-              <Button type="button" onClick={run} disabled={loading}>
+              <Button
+                type="button"
+                onClick={run}
+                disabled={loading}
+                className="bg-primary hover:bg-primary-hover text-primary-foreground"
+              >
                 {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Sparkles className="w-4 h-4 mr-2" />}
                 {loading ? "Writing…" : "Write email"}
               </Button>

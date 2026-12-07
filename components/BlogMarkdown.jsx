@@ -18,7 +18,7 @@ function parseInline(text) {
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
     .replace(
       /\[(.+?)\]\((.+?)\)/g,
-      '<a href="$2" class="text-[#1C4D8D] dark:text-[#8EC5E8] font-medium underline-offset-2 hover:underline">$1</a>'
+      '<a href="$2" class="text-primary-text font-medium underline-offset-2 hover:underline">$1</a>'
     );
 }
 
@@ -147,7 +147,7 @@ export default function renderBlogMarkdown(content) {
         /warning/i.test(label)
           ? "border-amber-500/40 bg-amber-500/10 text-amber-950 dark:text-amber-100"
           : /note/i.test(label)
-            ? "border-brand-mid/40 bg-brand-sky/20 dark:bg-accent/50 text-foreground"
+            ? "border-primary/40 bg-accent/40 dark:bg-accent/50 text-foreground"
             : "border-primary/30 bg-primary/5 text-foreground";
       elements.push(
         <aside

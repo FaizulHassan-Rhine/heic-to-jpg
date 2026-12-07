@@ -7,7 +7,7 @@ import {
   Shield, Search, Loader2, CheckCircle, XCircle, AlertTriangle, Globe, Lock, Server
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -59,7 +59,7 @@ export default function WebsiteSecurityScore() {
   };
 
   const getScoreBgColor = (score) => {
-    if (score >= 71) return "bg-brand-sky dark:bg-primary/10";
+    if (score >= 71) return "bg-accent dark:bg-primary/10";
     if (score >= 41) return "bg-yellow-100 dark:bg-yellow-900/20";
     return "bg-red-100 dark:bg-red-900/20";
   };
@@ -71,31 +71,24 @@ export default function WebsiteSecurityScore() {
           <ToolPageHeader
             title="Website Security Score"
             description="Analyze your website's security configuration, SSL/TLS setup, security headers, and get a comprehensive security score."
-            badge="Security Analysis • Free Tool"
+            icon={Shield}
           />
 
           {/* Input Section */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Globe className="w-5 h-5 text-primary" />
-                Enter Website URL
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Enter Website URL" icon={Globe}>
               <div className="flex gap-2">
                 <input
                   type="text"
                   value={url}
                   onChange={(e) => setUrl(e.target.value)}
                   placeholder="https://example.com"
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                   onKeyPress={(e) => e.key === "Enter" && !loading && checkSecurity()}
                 />
                 <Button
                   onClick={checkSecurity}
                   disabled={loading}
-                  className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
+                  className="bg-primary hover:bg-primary-hover text-primary-foreground"
                 >
                   {loading ? (
                     <>
@@ -110,41 +103,38 @@ export default function WebsiteSecurityScore() {
                   )}
                 </Button>
               </div>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Results */}
           {result && (
             <>
               {/* Score Card */}
-              <Card className={cn("border-2", getScoreBgColor(result.score))}>
-                <CardContent className="pt-6">
+              <ToolFormCard className={cn("border-2", getScoreBgColor(result.score))}>
                   <div className="text-center space-y-4">
-                    <div className="text-6xl font-bold" style={{ color: getScoreColor(result.score).replace("text-", "") }}>
+                    <div className={cn("text-6xl font-bold", getScoreColor(result.score))}>
                       {result.score}
                       <span className="text-3xl">/100</span>
                     </div>
                     <Badge
                       className={cn(
                         "text-lg px-4 py-2",
-                        result.score >= 71 ? "bg-primary" : result.score >= 41 ? "bg-yellow-600" : "bg-red-600"
+                        result.score >= 71
+                          ? "bg-primary text-primary-foreground"
+                          : result.score >= 41
+                            ? "bg-yellow-600 text-primary-foreground"
+                            : "bg-red-600 text-primary-foreground"
                       )}
                     >
                       {result.riskLevel}
                     </Badge>
-                    <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                    <p className="text-sm text-muted-foreground">
                       Domain: <span className="font-mono font-medium">{result.domain}</span>
                     </p>
                   </div>
-                </CardContent>
-              </Card>
+              </ToolFormCard>
 
               {/* Security Checks */}
-              <Card>
-                <CardHeader>
-                  <CardTitle>Security Analysis</CardTitle>
-                </CardHeader>
-                <CardContent className="space-y-6">
+              <ToolFormCard title="Security Analysis" icon={Shield} contentClassName="space-y-6">
                   {/* Basic Checks */}
                   {result.checks.basic && (
                     <div>
@@ -277,8 +267,7 @@ export default function WebsiteSecurityScore() {
                       </div>
                     </>
                   )}
-                </CardContent>
-              </Card>
+              </ToolFormCard>
             </>
           )}
         </div>

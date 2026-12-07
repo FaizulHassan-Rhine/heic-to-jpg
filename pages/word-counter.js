@@ -65,9 +65,9 @@ export default function WordCounterPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Type}
           title="Word Counter"
           description="Count words, characters, sentences, and reading time instantly. Everything runs in your browser."
-          badge="Free • Private • Client-side"
         />
 
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
@@ -87,10 +87,10 @@ export default function WordCounterPage() {
             onChange={(e) => setText(e.target.value)}
             placeholder="Paste or type your text here…"
             rows={12}
-            className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-brand-mid resize-y min-h-[220px]"
+            className="w-full rounded-lg border border-border bg-card px-4 py-3 text-sm text-foreground shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-y min-h-[220px]"
           />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={copyText} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={copyText} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               {copied ? <CheckCircle className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
               Copy text
             </Button>

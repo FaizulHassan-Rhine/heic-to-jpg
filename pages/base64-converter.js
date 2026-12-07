@@ -81,9 +81,9 @@ export default function Base64ConverterPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Binary}
           title="Base64 Encode / Decode"
           description="Encode text or images to Base64 and decode Base64 back. Runs entirely in your browser."
-          badge="Text • Images • Private"
         />
 
         <div className="flex gap-2">
@@ -95,7 +95,7 @@ export default function Base64ConverterPage() {
               className={cn(
                 "px-4 py-2 rounded-lg border-2 text-sm font-semibold capitalize transition-colors",
                 mode === m
-                  ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
+                  ? "border-primary bg-accent text-foreground dark:bg-accent dark:text-foreground"
                   : "border-border text-muted-foreground"
               )}
             >
@@ -121,7 +121,7 @@ export default function Base64ConverterPage() {
             onChange={(e) => onImage(e.target.files?.[0])}
           />
           <div className="flex flex-wrap gap-2 items-center">
-            <Button type="button" onClick={run} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={run} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               {mode === "encode" ? "Encode" : "Decode"}
             </Button>
             <Button type="button" variant="outline" onClick={() => fileRef.current?.click()}>

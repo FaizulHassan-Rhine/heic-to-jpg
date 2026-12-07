@@ -5,7 +5,7 @@ import Navbar from "../../components/Navbar";
 import Footer from "../../components/Footer";
 import SEO from "../../components/SEO";
 import Breadcrumbs from "../../components/Breadcrumbs";
-import { Button } from "../../components/ui/button";
+import { Button, buttonVariants } from "../../components/ui/button";
 import { breadcrumbSchema, combineSchemas } from "../../lib/structuredData";
 import { SITE_URL } from "../../lib/siteConfig";
 import {
@@ -13,6 +13,7 @@ import {
   getFormatBySlug,
   getSampleFiles,
 } from "../../lib/sampleFiles";
+import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
 import {
   ArrowLeft,
@@ -46,8 +47,13 @@ function SampleCard({ file }) {
   }
 
   return (
-    <article className="flex flex-col rounded-2xl border border-border bg-card overflow-hidden">
-      <div className="relative aspect-[4/3] bg-muted overflow-hidden">
+    <article
+      className={cn(
+        "flex flex-col overflow-hidden rounded-xl border border-border-strong bg-card",
+        "transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lg hover:shadow-primary/10"
+      )}
+    >
+      <div className="relative aspect-[4/3] overflow-hidden bg-muted">
         {preview ? (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -59,35 +65,39 @@ function SampleCard({ file }) {
               onError={() => setImgError(true)}
             />
             {file.usesJpgThumb && (
-              <span className="absolute top-3 left-3 rounded-md bg-[#0F2854]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white backdrop-blur-sm">
+              <span className="absolute left-3 top-3 rounded-md bg-primary px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary-foreground">
                 {file.formatLabel}
               </span>
             )}
           </>
         ) : (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-gradient-to-br from-brand-navy via-primary to-brand-mid text-white p-6 text-center">
-            <FileImage className="h-12 w-12 opacity-90" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted p-6 text-center text-foreground">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10 text-primary">
+              <FileImage className="h-5 w-5" aria-hidden />
+            </span>
             <div>
               <p className="font-semibold">{file.formatLabel} file</p>
-              <p className="mt-1 text-sm text-white/75">Preview unavailable — download to convert</p>
+              <p className="mt-1 text-sm text-muted-foreground">Preview unavailable — download to convert</p>
             </div>
           </div>
         )}
       </div>
       <div className="flex flex-1 flex-col p-5">
-        <h2 className="font-semibold text-foreground leading-snug line-clamp-2">
+        <h2 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-tight text-foreground">
           {file.displayName}
         </h2>
-        <p className="mt-1 text-xs text-muted-foreground truncate" title={file.name}>
+        <p className="mt-1 truncate text-xs text-muted-foreground" title={file.name}>
           {file.name}
         </p>
         <p className="mt-2 text-sm text-muted-foreground">{file.sizeLabel}</p>
-        <div className="mt-auto pt-4 flex flex-wrap gap-2">
-          <a href={file.src} download={file.downloadName}>
-            <Button size="sm" className="gap-1.5">
-              <Download className="h-3.5 w-3.5" />
-              Download
-            </Button>
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+          <a
+            href={file.src}
+            download={file.downloadName}
+            className={cn(buttonVariants({ size: "sm" }), "gap-1.5")}
+          >
+            <Download className="h-3.5 w-3.5" aria-hidden />
+            Download
           </a>
           <Button size="sm" variant="outline" className="gap-1.5" onClick={handleCopy}>
             {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
@@ -130,54 +140,61 @@ export default function SampleFormatPage({ format, files }) {
       />
       <Navbar />
 
-      <section className="relative border-b bg-gradient-to-br from-[#0F2854] via-[#1C4D8D] to-[#0F2854] text-white overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_rgba(189,232,245,0.25),_transparent_60%)]" />
-        <div className="container mx-auto px-4 py-12 md:py-16 relative max-w-5xl">
-          <Breadcrumbs items={breadcrumbs} variant="light" className="mb-6" />
+      <section className="border-b border-border bg-muted/40">
+        <div className="container mx-auto max-w-6xl px-4 py-10 md:py-14">
+          <Breadcrumbs items={breadcrumbs} className="mb-6" />
           <Link
             href="/sample-files"
-            className="inline-flex items-center gap-1.5 text-sm text-[#BDE8F5] hover:text-white transition-colors mb-4"
+            className="mb-4 inline-flex items-center gap-1.5 text-sm font-semibold text-link hover:underline"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4" aria-hidden />
             All formats
           </Link>
-          <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-3">
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+            {format.label} samples
+          </p>
+          <h1 className="mb-3 text-3xl font-bold tracking-tight text-foreground md:text-4xl">
             Free {format.label} Sample Files
           </h1>
-          <p className="text-lg text-white/80 max-w-2xl leading-relaxed">{format.description}</p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link href={format.convertPath}>
-              <Button
-                size="lg"
-                className="h-11 px-6 bg-white text-[#0F2854] hover:bg-[#BDE8F5] hover:text-[#0F2854]"
-              >
-                {format.convertLabel}
-                <ArrowRight className="ml-2 h-4 w-4" />
-              </Button>
+          <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            {format.description}
+          </p>
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <Link
+              href={format.convertPath}
+              className={cn(buttonVariants({ size: "lg" }), "font-semibold shadow-glow-sm")}
+            >
+              {format.convertLabel}
+              <ArrowRight className="ml-2 h-4 w-4" aria-hidden />
             </Link>
-            <span className="inline-flex items-center gap-2 rounded-md bg-white/10 border border-white/20 px-3 py-2 text-sm text-white/90">
-              <Link2 className="h-3.5 w-3.5" />
+            <span className="inline-flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm font-medium text-muted-foreground">
+              <Link2 className="h-3.5 w-3.5 text-primary" aria-hidden />
               {files.length} files
             </span>
           </div>
         </div>
       </section>
 
-      <main className="flex-1 container mx-auto px-4 py-12 md:py-16 max-w-5xl">
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+      <main id="main-content" className="container mx-auto max-w-6xl flex-1 px-4 py-12 md:py-16">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {files.map((file) => (
             <SampleCard key={file.id} file={file} />
           ))}
         </div>
 
         <section className="mt-14">
-          <h2 className="text-lg font-semibold text-foreground mb-4">Related tools</h2>
+          <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-primary-text">
+            Next steps
+          </p>
+          <h2 className="mb-4 text-2xl font-bold tracking-tight text-foreground">Related tools</h2>
           <div className="flex flex-wrap gap-2">
             {format.related.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <Button variant="outline" size="sm">
-                  {item.label}
-                </Button>
+              <Link
+                key={item.href}
+                href={item.href}
+                className={buttonVariants({ variant: "outline", size: "sm" })}
+              >
+                {item.label}
               </Link>
             ))}
           </div>
@@ -189,10 +206,12 @@ export default function SampleFormatPage({ format, files }) {
             .map((slug) => {
               const other = getFormatBySlug(slug);
               return (
-                <Link key={slug} href={`/sample-files/${slug}`}>
-                  <Button variant="ghost" size="sm">
-                    {other.label} samples
-                  </Button>
+                <Link
+                  key={slug}
+                  href={`/sample-files/${slug}`}
+                  className={buttonVariants({ variant: "ghost", size: "sm" })}
+                >
+                  {other.label} samples
                 </Link>
               );
             })}

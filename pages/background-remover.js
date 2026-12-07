@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel, { ToolSettingsNotice } from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
 import { Button } from "../components/ui/button";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
@@ -276,8 +279,8 @@ export default function BackgroundRemoverPage() {
 
   return (
     <>
-    <ToolPageShell containerClassName="max-w-5xl">
-        <ToolPageHeader
+    <ToolPageShell workbench containerClassName="max-w-[1400px]">
+        <ToolPageHeader align="start"
           title="Background Remover"
           description="100% client-side AI background removal. No API key, no server upload, privacy-first."
         />
@@ -303,66 +306,29 @@ export default function BackgroundRemoverPage() {
         />
 
         {items.length > 0 && (
-          <div className="mt-6 grid lg:grid-cols-[320px_minmax(0,1fr)] gap-6 items-start">
-            <Card className="md:sticky md:top-24 h-fit">
-              <CardContent className="p-5 space-y-5">
-                <div className="flex items-center gap-2 font-semibold text-lg text-foreground">
-                  <Settings2 className="w-5 h-5" />
-                  <span>Output Settings</span>
-                </div>
-                <div className="bg-muted/40 border border-border rounded-lg p-3">
-                  <div className="text-xs text-muted-foreground font-medium mb-1">Global Settings</div>
-                  <div className="text-sm text-muted-foreground">Transparent PNG output for all files</div>
-                </div>
-                <div className="flex flex-col gap-2">
-                  <Button type="button" onClick={processAll} disabled={processing || items.length === 0} className="gap-2">
-                    {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
-                    Process All
-                  </Button>
-                  <Button type="button" variant="outline" onClick={clearAll} disabled={processing || items.length === 0} className="gap-2">
-                    <RotateCcw className="h-4 w-4" />
-                    Reset
-                  </Button>
-                </div>
-                {processing && (
-                  <div className="space-y-2">
-                    <p className="text-xs text-muted-foreground">
-                      Processing {processingLabel ? `(${processingLabel})` : ""}: {phase} ({Math.round(progress)}%)
-                    </p>
-                    <div className="h-2 w-full rounded bg-muted overflow-hidden">
-                      <div className="h-full bg-primary transition-all" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
-                    </div>
-                  </div>
-                )}
-                {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
-              </CardContent>
-            </Card>
-
-            <Card className="min-w-0">
-              <CardHeader className="pb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <CardTitle className="text-xl">Files</CardTitle>
-                  <Button type="button" variant="outline" size="sm" onClick={clearAll} disabled={processing} className="gap-2 text-red-600">
-                    <Trash2 className="h-4 w-4" />
-                    Clear All
-                  </Button>
-                </div>
-                <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground">
-                  <span>Total: <strong className="text-foreground">{items.length}</strong></span>
-                  <span>Completed: <strong className="text-primary">{items.filter((it) => it.status === "done").length}</strong></span>
-                  <span>Processing: <strong className="text-primary">{items.filter((it) => it.status === "processing").length}</strong></span>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3">
+          <ToolWorkspace sidebarWidth="320px" variant="files-first" className="mt-6">
+            <ToolFilesPanel
+              title="Files"
+              icon={ImageIcon}
+              total={items.length}
+              completed={items.filter((it) => it.status === "done").length}
+              processing={items.filter((it) => it.status === "processing").length}
+              actions={
+                <Button type="button" variant="outline" size="sm" onClick={clearAll} disabled={processing} className="gap-2 text-destructive">
+                  <Trash2 className="h-4 w-4" />
+                  Clear All
+                </Button>
+              }
+            >
                 {items.map((item) => (
-                  <div key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border p-3 bg-card dark:bg-card">
-                    <img src={item.sourceUrl} alt={item.name} className="w-14 h-14 rounded object-cover border" />
+                  <div key={item.id} className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg border border-border p-3 bg-card">
+                    <img src={item.sourceUrl} alt={item.name} className="w-14 h-14 rounded object-cover border border-border" />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-semibold truncate">{item.name}</p>
                       <p className="text-xs text-muted-foreground">
                         {(item.size / 1024).toFixed(2)} KB • {item.status === "done" ? `Done in ${item.processingTime.toFixed(2)}s` : item.status}
                       </p>
-                      {item.error && <p className="text-xs text-red-600 truncate">{item.error}</p>}
+                      {item.error && <p className="text-xs text-destructive truncate">{item.error}</p>}
                     </div>
                     <div className="flex flex-wrap items-center gap-2 sm:justify-end">
                       {item.status === "done" ? (
@@ -393,15 +359,58 @@ export default function BackgroundRemoverPage() {
                         <Download className="h-4 w-4" />
                         Download
                       </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.id)} disabled={processing} className="text-red-600">
+                      <Button type="button" variant="ghost" size="sm" onClick={() => removeItem(item.id)} disabled={processing} className="text-destructive hover:bg-destructive/10">
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
                 ))}
-              </CardContent>
-            </Card>
-          </div>
+            </ToolFilesPanel>
+
+            <ToolSettingsPanel
+              title="Output Settings"
+              icon={Settings2}
+              notice={
+                <ToolSettingsNotice title="Global settings">
+                  Transparent PNG output for all files
+                </ToolSettingsNotice>
+              }
+              footer={
+                <div className="flex flex-col gap-2">
+                  <Button
+                    type="button"
+                    onClick={processAll}
+                    disabled={processing || items.length === 0}
+                    className="h-11 w-full gap-2 bg-primary font-semibold text-primary-foreground shadow-md shadow-primary/20 hover:bg-primary-hover"
+                  >
+                    {processing ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageIcon className="h-4 w-4" />}
+                    Process All
+                  </Button>
+                  <Button type="button" variant="outline" onClick={clearAll} disabled={processing || items.length === 0} className="w-full gap-2">
+                    <RotateCcw className="h-4 w-4" />
+                    Reset
+                  </Button>
+                </div>
+              }
+            >
+              {processing && (
+                <div className="space-y-2">
+                  <p className="text-xs text-muted-foreground">
+                    Processing {processingLabel ? `(${processingLabel})` : ""}: {phase} ({Math.round(progress)}%)
+                  </p>
+                  <div className="h-2 w-full rounded bg-muted overflow-hidden">
+                    <div className="h-full bg-primary transition-all" style={{ width: `${Math.max(0, Math.min(100, progress))}%` }} />
+                  </div>
+                </div>
+              )}
+              {error && <p className="text-xs text-destructive">{error}</p>}
+              {!processing && !error && (
+                <p className="text-xs leading-relaxed text-muted-foreground">
+                  Runs fully in your browser. Click Process on a single image, or Process All for the whole queue.
+                </p>
+              )}
+            </ToolSettingsPanel>
+          </ToolWorkspace>
         )}
     </ToolPageShell>
       {viewItem && (

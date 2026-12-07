@@ -5,8 +5,9 @@ import SEO from "./SEO";
 import ToolSeoContent from "./ToolSeoContent";
 import Breadcrumbs from "./Breadcrumbs";
 import { ToolPageHeader } from "./ToolPageShell";
-import { Button } from "./ui/button";
+import { buttonVariants } from "./ui/button";
 import { ArrowRight } from "lucide-react";
+import { cn } from "@/lib/utils";
 import {
   softwareApplicationSchema,
   faqPageSchema,
@@ -40,22 +41,33 @@ export default function SeoLandingPage({ content }) {
         structuredData={schemas.length === 1 ? schemas[0] : schemas}
       />
       <Navbar />
-      <main className="flex-1">
-        <div className="container mx-auto px-4 pt-6 max-w-4xl">
-          <Breadcrumbs items={breadcrumbs} />
-        </div>
-        <section className="container mx-auto px-4 py-10 md:py-12 max-w-4xl">
-          <ToolPageHeader title={content.h1} description={content.intro} badge="Free online tool">
-            <div className="pt-2">
-              <Link href={content.toolPath}>
-                <Button size="lg" className="h-12 px-8">
+      <main id="main-content" className="flex-1">
+        <div className="border-b border-border bg-muted/40">
+          <div className="container mx-auto px-4 pt-6 max-w-4xl">
+            <Breadcrumbs items={breadcrumbs} />
+          </div>
+          <section className="container mx-auto px-4 py-10 md:py-14 max-w-4xl">
+            <ToolPageHeader
+              title={content.h1}
+              description={content.intro}
+              breadcrumbs={breadcrumbs}
+              showBreadcrumbs={false}
+            >
+              <div className="pt-4">
+                <Link
+                  href={content.toolPath}
+                  className={cn(
+                    buttonVariants({ size: "lg" }),
+                    "h-12 gap-2 font-semibold shadow-glow-sm"
+                  )}
+                >
                   Open Free Tool
-                  <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-            </div>
-          </ToolPageHeader>
-        </section>
+                  <ArrowRight className="h-5 w-5" />
+                </Link>
+              </div>
+            </ToolPageHeader>
+          </section>
+        </div>
         <ToolSeoContent content={content} showBreadcrumbs={false} />
       </main>
       <Footer />

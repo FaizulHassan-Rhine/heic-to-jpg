@@ -41,6 +41,24 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
     }
   }, [user, isOpen]);
 
+  // Escape key closes; stop body scroll while open
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") onCloseRef.current();
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e) => {
@@ -84,64 +102,71 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
     setResetEmail("");
   };
 
+  const inputClassName =
+    "w-full pl-10 pr-4 py-2.5 border border-border-strong rounded-lg bg-card text-foreground transition-colors focus:ring-2 focus:ring-ring focus:border-primary focus:outline-none";
+
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/50 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <Card
-        className="w-full max-w-md shadow-2xl mx-auto overflow-hidden transition-all duration-300 bg-gradient-to-br from-brand-sky/40 via-card to-muted border-2 border-brand-mid/30"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="auth-modal-title"
+        className="w-full max-w-md overflow-hidden rounded-xl border border-border bg-card shadow-lg"
         onClick={(e) => e.stopPropagation()}
       >
-        <CardHeader className="relative bg-gradient-to-r from-primary to-brand-navy text-white pb-6">
+        <CardHeader className="relative border-b border-border pb-4 pt-5">
           <button
+            type="button"
             onClick={onClose}
-            className="absolute top-4 right-4 text-white/90 hover:text-white transition-colors"
+            className="absolute right-4 top-4 text-muted-foreground transition-colors hover:text-foreground"
+            aria-label="Close"
           >
-            <X className="w-5 h-5" />
+            <X className="h-5 w-5" />
           </button>
-          <CardTitle className="text-2xl font-bold text-center text-white">
+          <CardTitle
+            id="auth-modal-title"
+            className="text-center text-2xl font-bold text-foreground"
+          >
             {showForgotPassword
               ? "Reset Password"
               : mode === "login"
-              ? "Sign In"
-              : "Create Account"}
+                ? "Sign In"
+                : "Create Account"}
           </CardTitle>
           {!showForgotPassword && (
-            <p className="text-center text-brand-sky text-sm mt-2">
+            <p className="mt-2 text-center text-sm text-muted-foreground">
               {mode === "login"
                 ? "Welcome back! Sign in to continue"
-                : "Join thousands of users converting files effortlessly"}
+                : "Create a free account to unlock advanced options."}
             </p>
           )}
         </CardHeader>
-        <CardContent className="bg-white/80 backdrop-blur-sm">
+        <CardContent className="pt-5">
           {showForgotPassword ? (
             <form onSubmit={handleForgotPassword} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-foreground mb-2">
+                <label className="mb-2 block text-sm font-medium text-foreground">
                   Email Address
                 </label>
                 <div className="relative">
-                  <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                  <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                   <input
                     type="email"
                     value={resetEmail}
                     onChange={(e) => setResetEmail(e.target.value)}
-                    className="w-full pl-10 pr-4 py-2 border border-border rounded-lg focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
+                    className={inputClassName}
                     placeholder="Enter your email"
                     required
                   />
                 </div>
               </div>
-              <Button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-3 rounded-lg transition-all transform hover:scale-[1.02] shadow-lg"
-              >
+              <Button type="submit" disabled={loading} className="w-full">
                 {loading ? (
                   <>
-                    <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Sending...
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Sending...
                   </>
                 ) : (
                   "Send Reset Link"
@@ -153,7 +178,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                   setShowForgotPassword(false);
                   setResetEmail("");
                 }}
-                className="w-full text-sm text-primary hover:text-brand-navy transition-colors"
+                className="w-full text-sm text-primary-text transition-colors hover:text-primary"
               >
                 Back to Sign In
               </button>
@@ -162,34 +187,34 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
             <>
               <form onSubmit={handleSubmit} className="space-y-4">
                 {mode === "signup" && (
-                  <div className="pt-2">
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                  <div>
+                    <label className="mb-2 block text-sm font-medium text-foreground">
                       Display Name
                     </label>
                     <div className="relative">
-                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                      <User className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                       <input
                         type="text"
                         value={displayName}
                         onChange={(e) => setDisplayName(e.target.value)}
-                        className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-lg transition-all focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none bg-card"
+                        className={inputClassName}
                         placeholder="Enter your name"
                       />
                     </div>
                   </div>
                 )}
 
-                <div className="pt-2">
-                  <label className="block text-sm font-medium text-foreground mb-2">
+                <div>
+                  <label className="mb-2 block text-sm font-medium text-foreground">
                     Email Address
                   </label>
                   <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                    <Mail className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                     <input
                       type="email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-lg transition-all bg-card focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
+                      className={inputClassName}
                       placeholder="Enter your email"
                       required
                     />
@@ -197,16 +222,16 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-foreground mb-2">
+                  <label className="mb-2 block text-sm font-medium text-foreground">
                     Password
                   </label>
                   <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-5 h-5" />
+                    <Lock className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
                     <input
                       type="password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 border-2 border-border rounded-lg transition-all bg-card focus:ring-2 focus:ring-primary focus:border-primary focus:outline-none"
+                      className={inputClassName}
                       placeholder="Enter your password"
                       required
                       minLength={6}
@@ -218,20 +243,16 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                   <button
                     type="button"
                     onClick={() => setShowForgotPassword(true)}
-                    className="text-sm text-primary hover:text-brand-navy text-right w-full transition-colors"
+                    className="w-full text-right text-sm text-primary-text transition-colors hover:text-primary"
                   >
                     Forgot Password?
                   </button>
                 )}
 
-                <Button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full text-white font-semibold py-3 rounded-lg transition-all transform hover:scale-[1.02] shadow-lg bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy"
-                >
+                <Button type="submit" disabled={loading} className="w-full">
                   {loading ? (
                     <>
-                      <Loader2 className="w-4 h-4 mr-2 animate-spin" />{" "}
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />{" "}
                       {mode === "login" ? "Signing in..." : "Creating account..."}
                     </>
                   ) : mode === "login" ? (
@@ -244,10 +265,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
 
               <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
-                  <div className="w-full border-t border-brand-mid/30"></div>
+                  <div className="w-full border-t border-border" />
                 </div>
                 <div className="relative flex justify-center text-sm">
-                  <span className="px-2 bg-white/80 text-muted-foreground">
+                  <span className="bg-card px-2 text-muted-foreground">
                     Or continue with
                   </span>
                 </div>
@@ -258,10 +279,10 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                 onClick={handleGoogleSignIn}
                 disabled={loading}
                 variant="outline"
-                className="w-full border-2 border-brand-mid/30 hover:bg-brand-sky/50 hover:border-brand-mid py-3 rounded-lg transition-all"
+                className="w-full"
               >
                 <svg
-                  className="w-5 h-5 mr-2"
+                  className="mr-2 h-5 w-5"
                   viewBox="0 0 24 24"
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
@@ -289,7 +310,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
               <div className="mt-4 text-center text-sm text-foreground">
                 {mode === "login" ? (
                   <>
-                    Don't have an account?{" "}
+                    Don&apos;t have an account?{" "}
                     <button
                       type="button"
                       onClick={() => {
@@ -297,7 +318,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                         setEmail("");
                         setPassword("");
                       }}
-                      className="text-primary hover:text-brand-navy font-semibold transition-colors"
+                      className="font-semibold text-primary-text transition-colors hover:text-primary"
                     >
                       Sign Up
                     </button>
@@ -313,7 +334,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = "login" }) {
                         setPassword("");
                         setDisplayName("");
                       }}
-                      className="text-primary hover:text-brand-navy font-semibold transition-colors"
+                      className="font-semibold text-primary-text transition-colors hover:text-primary"
                     >
                       Sign In
                     </button>

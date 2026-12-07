@@ -1,8 +1,13 @@
 import { SITE_URL } from "../lib/siteConfig";
 import { getAllSitemapPaths } from "../lib/seoContent";
 import { BLOG_POSTS } from "../lib/blogPosts";
+import { getToolDirectorySlugs } from "../lib/toolsConfig";
 
 const EXCLUDED = ["/my-orders", "/hermes-ai", "/resume-match"];
+const TOOL_DIRECTORY_PATHS = [
+  "/tools",
+  ...getToolDirectorySlugs().map((slug) => `/tools/${slug}`),
+];
 
 function escapeXml(str) {
   return str
@@ -15,6 +20,8 @@ function escapeXml(str) {
 
 function getPriority(path) {
   if (path === "/") return "1.0";
+  if (path === "/tools") return "0.9";
+  if (path.startsWith("/tools/")) return "0.8";
   if (path.startsWith("/blog/")) return "0.6";
   if (
     [
@@ -62,6 +69,7 @@ export async function getServerSideProps({ res }) {
   const lastmod = new Date().toISOString().split("T")[0];
   const paths = [
     ...getAllSitemapPaths(),
+    ...TOOL_DIRECTORY_PATHS,
     ...BLOG_POSTS.map((p) => `/blog/${p.slug}`),
   ].filter((p) => !EXCLUDED.includes(p));
 

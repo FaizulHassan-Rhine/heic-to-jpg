@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolFormCard from "../components/ToolFormCard";
 import { useAuth } from "@/lib/authContext";
 import {
   Link2, Copy, ExternalLink, Trash2, RotateCcw,
@@ -193,18 +194,17 @@ export default function UrlShortener() {
 
   return (
     <>
-<ToolPageShell containerClassName="max-w-6xl">
+<ToolPageShell containerClassName="max-w-4xl">
           {/* Header */}
           <ToolPageHeader
-          title="URL Shortener"
-          description="Shorten long URLs and generate QR codes instantly."
-        />
+            title="URL Shortener"
+            description="Shorten long URLs and generate QR codes instantly."
+            icon={Link2}
+          />
 
           <div className="grid gap-8">
-            {/* Input Area (styled like dropzone) */}
-            <Card className="border-2 border-dashed border-border hover:border-primary bg-card shadow-sm transition-all">
-              <CardContent className="p-6">
-                <label className="text-sm font-semibold text-foreground uppercase tracking-wider mb-3 block">Enter URL</label>
+            {/* Input Area */}
+            <ToolFormCard title="Enter URL" icon={Link2}>
                 <div className="flex flex-col sm:flex-row gap-3">
                   <div className="flex-1 relative">
                     <Link2 className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -214,13 +214,13 @@ export default function UrlShortener() {
                       onChange={(e) => setUrl(e.target.value)}
                       onKeyDown={(e) => e.key === "Enter" && shortenUrl()}
                       placeholder="Enter your long URL here..."
-                      className="w-full pl-10 pr-4 py-3 border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-base"
+                      className="w-full pl-10 pr-4 py-3 bg-muted/40 border border-border rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary text-base"
                     />
                   </div>
                   <Button
                     onClick={shortenUrl}
                     disabled={isLoading || !url.trim()}
-                    className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white px-8 py-3 text-base h-12 shadow-lg hover:shadow-xl font-semibold"
+                    className="bg-primary hover:bg-primary-hover text-primary-foreground px-8 py-3 text-base h-12 font-semibold"
                   >
                     {isLoading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Shortening...</> : "Shorten URL"}
                   </Button>
@@ -228,15 +228,15 @@ export default function UrlShortener() {
 
                 {/* Result */}
                 {shortUrl && (
-                  <div className="mt-4 p-4 bg-brand-sky/50 border border-brand-mid/30 rounded-lg">
+                  <div className="mt-4 p-4 bg-accent border border-primary/30 rounded-lg">
                     <div className="flex items-center gap-2 mb-2">
                       <CheckCircle className="h-5 w-5 text-primary" />
-                      <span className="text-sm font-medium text-brand-navy">Shortened URL</span>
+                      <span className="text-sm font-medium text-foreground">Shortened URL</span>
                     </div>
                     <div className="flex items-center gap-3">
                       <a href={shortUrl} target="_blank" rel="noopener noreferrer"
-                        className="text-brand-navy font-semibold text-lg hover:underline break-all flex-1">{shortUrl}</a>
-                      <Button onClick={() => copyToClipboard(shortUrl)} size="sm" className="bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white flex-shrink-0">
+                        className="text-foreground font-semibold text-lg hover:underline break-all flex-1">{shortUrl}</a>
+                      <Button onClick={() => copyToClipboard(shortUrl)} size="sm" className="bg-primary hover:bg-primary-hover text-primary-foreground flex-shrink-0">
                         <Copy className="h-4 w-4 mr-1" /> Copy
                       </Button>
                       <Button onClick={() => window.open(shortUrl, "_blank")} size="sm" variant="outline" className="flex-shrink-0">
@@ -246,8 +246,7 @@ export default function UrlShortener() {
                     <p className="text-xs text-muted-foreground mt-2 break-all">Original: {url}</p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </ToolFormCard>
 
             {/* History as file list */}
             {history.length > 0 && (
@@ -265,15 +264,15 @@ export default function UrlShortener() {
                 {history.map((item) => (
                   <Card key={item.id} className="overflow-hidden border border-border shadow-sm hover:shadow-md transition-all">
                     <div className="p-4 flex gap-5 items-center">
-                      <div className="w-16 h-16 bg-brand-sky/50 rounded-xl flex items-center justify-center flex-shrink-0 border border-brand-mid/30">
-                        <Link2 className="w-7 h-7 text-brand-mid" />
+                      <div className="w-16 h-16 bg-accent rounded-xl flex items-center justify-center flex-shrink-0 border border-primary/30">
+                        <Link2 className="w-7 h-7 text-primary-text" />
                       </div>
 
                       <div className="flex-1 min-w-0 space-y-1">
                         <div className="flex items-center gap-2">
                           <a href={item.short} target="_blank" rel="noopener noreferrer"
-                            className="text-brand-navy font-semibold hover:underline truncate">{item.short}</a>
-                          <button onClick={() => copyToClipboard(item.short)} className="text-muted-foreground hover:text-muted-foreground flex-shrink-0" title="Copy">
+                            className="text-foreground font-semibold hover:underline truncate">{item.short}</a>
+                          <button onClick={() => copyToClipboard(item.short)} className="text-muted-foreground hover:text-foreground flex-shrink-0" title="Copy">
                             <Copy className="h-3.5 w-3.5" />
                           </button>
                         </div>
@@ -289,7 +288,7 @@ export default function UrlShortener() {
                           <ExternalLink className="h-4 w-4 text-muted-foreground" />
                         </Button>
                         <Button variant="ghost" size="icon" onClick={() => removeFromHistory(item.id)} className="h-8 w-8">
-                          <Trash2 className="h-4 w-4 text-red-400" />
+                          <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
                       </div>
                     </div>

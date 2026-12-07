@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { loadGoogleMaps, geocodeAddress, getCurrentPosition, reverseGeocode } from "../lib/googleMaps";
 import PlaceAutocompleteInput from "../components/PlaceAutocompleteInput";
@@ -117,14 +117,14 @@ export default function RadiusMapPage() {
           description="Enter a center address and radius to draw a circle on the map. Useful for delivery zones, coverage areas, or proximity search."
         />
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>Center & Radius</CardTitle>
-            <CardDescription>Address and radius in kilometers</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <ToolFormCard
+          title="Center & Radius"
+          description="Address and radius in kilometers"
+          icon={MapPin}
+          className="mb-6"
+        >
             <div>
-              <label className="block text-sm font-medium mb-1">Center location</label>
+              <label className="block text-sm font-medium text-foreground mb-1">Center location</label>
               <div className="flex gap-2">
                 <PlaceAutocompleteInput
                   value={centerInput}
@@ -134,7 +134,7 @@ export default function RadiusMapPage() {
                     setCenter({ lat, lng, formatted });
                   }}
                   placeholder="Address or place"
-                  className="flex-1 px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                  className="flex-1 input-theme"
                   onKeyDown={(e) => e.key === "Enter" && applyCenter()}
                 />
                 <Button onClick={applyCenter} disabled={loading} className="gap-2">
@@ -144,7 +144,7 @@ export default function RadiusMapPage() {
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Radius (km)</label>
+              <label className="block text-sm font-medium text-foreground mb-1">Radius (km)</label>
               <input
                 type="number"
                 min={0.5}
@@ -152,30 +152,27 @@ export default function RadiusMapPage() {
                 step={0.5}
                 value={radiusKm}
                 onChange={(e) => setRadiusKm(Number(e.target.value) || 10)}
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="w-full input-theme"
               />
               <p className="text-xs text-muted-foreground mt-1">≈ {(radiusKm * 0.621371).toFixed(1)} miles</p>
             </div>
-            {center && <p className="text-sm text-muted-foreground dark:text-muted-foreground">Center: {center.formatted}</p>}
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
-          </CardContent>
-        </Card>
+            {center && <p className="text-sm text-muted-foreground">Center: {center.formatted}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
+        </ToolFormCard>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Map</CardTitle>
-            <CardDescription>
-              {center ? "Center and radius are shown. Change the address or radius above to update." : "Enter a center address and radius above to draw the circle on the map."}
-            </CardDescription>
-            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="mt-2 gap-1.5">
+        <ToolFormCard
+          title="Map"
+          description={center ? "Center and radius are shown. Change the address or radius above to update." : "Enter a center address and radius above to draw the circle on the map."}
+          contentClassName="space-y-0 p-0"
+        >
+          <div className="flex flex-wrap gap-2 px-5 pt-4 pb-3">
+            <Button type="button" variant="outline" size="sm" onClick={useMyLocation} className="gap-1.5">
               <Locate className="h-4 w-4" />
               Use my location
             </Button>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div ref={mapRef} className="w-full h-[450px] rounded-b-lg" />
-          </CardContent>
-        </Card>
+          </div>
+          <div ref={mapRef} className="w-full h-[450px] rounded-b-xl" />
+        </ToolFormCard>
     </ToolPageShell>
   );
 }

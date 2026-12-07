@@ -28,7 +28,7 @@ export default function Breadcrumbs({ items, variant = "default", className = ""
                   "transition-colors",
                   isLight
                     ? "text-white/70 hover:text-white"
-                    : "text-muted-foreground hover:text-primary"
+                    : "text-muted-foreground hover:text-link"
                 )}
               >
                 {item.name}

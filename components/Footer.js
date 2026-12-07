@@ -28,48 +28,45 @@ export default function Footer() {
   return (
     <>
       {toolContent?.disclaimer && (
-        <div className="border-t border-amber-200 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-800">
-          <div className="container mx-auto px-4 py-4 max-w-4xl">
-            <p className="text-sm text-amber-900 dark:text-amber-200 m-0">
+        <div className="border-t border-warning/30 bg-warning/10 dark:bg-warning/15">
+          <div className="container mx-auto max-w-4xl px-4 py-2.5">
+            <p className="m-0 text-xs text-foreground">
               <strong>Responsible use:</strong> {toolContent.disclaimer}
             </p>
           </div>
         </div>
       )}
-      {toolContent && <ToolSeoContent content={toolContent} />}
+      {toolContent && <ToolSeoContent content={toolContent} showBreadcrumbs={false} />}
 
-      <div
-        className="h-1 w-full bg-gradient-to-r from-brand-navy via-primary to-brand-mid"
-        aria-hidden
-      />
+      <div className="h-0.5 w-full bg-primary" aria-hidden />
 
       <footer className="border-t border-border bg-card text-card-foreground">
-        <div className="container mx-auto px-4 py-14">
-          <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-10 mb-12">
+        <div className="container mx-auto px-4 py-7 md:py-8">
+          <div className="mb-6 grid grid-cols-2 gap-5 md:grid-cols-4 lg:grid-cols-5">
             {/* Brand */}
             <div className="col-span-2 md:col-span-4 lg:col-span-1">
-              <Link href="/" className="inline-flex items-center gap-2.5 mb-4 group">
+              <Link href="/" className="mb-2.5 inline-flex items-center gap-2 group">
                 <NextImage
                   src="/logo.png"
                   alt={`${SITE_NAME} logo`}
-                  width={36}
-                  height={36}
-                  className="h-9 w-9 rounded-md"
+                  width={32}
+                  height={32}
+                  className="h-8 w-8 rounded-md"
                 />
-                <span className="font-bold text-lg tracking-tight">
+                <span className="text-base font-bold tracking-tight text-foreground">
                   Convert<span className="text-primary">Mastery</span>
                 </span>
               </Link>
-              <p className="text-sm text-muted-foreground leading-relaxed mb-5 max-w-xs">
+              <p className="mb-3 max-w-xs text-xs leading-snug text-muted-foreground">
                 Free online file conversion, compression, PDF, and privacy tools.
                 Fast, secure, and privacy-first — right in your browser.
               </p>
               <a
                 href={`mailto:${SITE_EMAIL}`}
-                className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-primary transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-muted-foreground transition-colors hover:text-primary"
               >
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-sky/60 dark:bg-accent text-primary">
-                  <Mail className="h-3.5 w-3.5" />
+                <span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-primary-text">
+                  <Mail className="h-3 w-3" />
                 </span>
                 {SITE_EMAIL}
               </a>
@@ -77,34 +74,42 @@ export default function Footer() {
 
             {/* Company */}
             <div>
-              <h2 className="font-semibold text-sm mb-4 text-foreground tracking-wide uppercase text-[11px] text-muted-foreground">
+              <h2 className="mb-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Company
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {FOOTER_LINKS.company.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      className="text-xs text-muted-foreground transition-colors hover:text-primary"
                     >
                       {link.label}
                     </Link>
                   </li>
                 ))}
+                <li>
+                  <Link
+                    href="/tools"
+                    className="text-xs text-muted-foreground transition-colors hover:text-primary"
+                  >
+                    Tools
+                  </Link>
+                </li>
               </ul>
             </div>
 
             {/* Legal */}
             <div>
-              <h2 className="font-semibold text-sm mb-4 tracking-wide uppercase text-[11px] text-muted-foreground">
+              <h2 className="mb-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Legal
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {FOOTER_LINKS.legal.map((link) => (
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      className="text-xs text-muted-foreground transition-colors hover:text-primary"
                     >
                       {link.label}
                     </Link>
@@ -115,15 +120,15 @@ export default function Footer() {
 
             {/* Categories */}
             <div>
-              <h2 className="font-semibold text-sm mb-4 tracking-wide uppercase text-[11px] text-muted-foreground">
+              <h2 className="mb-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Categories
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {MAIN_CATEGORIES.map((cat) => (
                   <li key={cat.label}>
                     <Link
                       href={cat.items[0]?.href || "/"}
-                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      className="text-xs text-muted-foreground transition-colors hover:text-primary"
                     >
                       {cat.label}
                     </Link>
@@ -132,7 +137,7 @@ export default function Footer() {
                 <li>
                   <Link
                     href="/video-convert"
-                    className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                    className="text-xs text-muted-foreground transition-colors hover:text-primary"
                   >
                     Video & Audio
                   </Link>
@@ -142,15 +147,15 @@ export default function Footer() {
 
             {/* Popular Tools */}
             <div>
-              <h2 className="font-semibold text-sm mb-4 tracking-wide uppercase text-[11px] text-muted-foreground">
+              <h2 className="mb-2.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
                 Popular Tools
               </h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-1.5">
                 {POPULAR_TOOLS.map((tool) => (
                   <li key={tool.href}>
                     <Link
                       href={tool.href}
-                      className="text-sm text-muted-foreground hover:text-primary transition-colors"
+                      className="text-xs text-muted-foreground transition-colors hover:text-primary"
                     >
                       {tool.label}
                     </Link>
@@ -161,8 +166,8 @@ export default function Footer() {
           </div>
 
           {/* Bottom bar */}
-          <div className="border-t border-border pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <p className="text-sm text-muted-foreground">
+          <div className="flex flex-col items-center justify-between gap-2.5 border-t border-border pt-4 sm:flex-row">
+            <p className="text-xs text-muted-foreground">
               © {new Date().getFullYear()} {SITE_NAME}. All rights reserved.
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
@@ -170,7 +175,7 @@ export default function Footer() {
                 <Link
                   key={link.href}
                   href={link.href}
-                  className="text-xs text-muted-foreground hover:text-primary transition-colors"
+                  className="text-xs text-muted-foreground transition-colors hover:text-primary"
                 >
                   {link.label}
                 </Link>

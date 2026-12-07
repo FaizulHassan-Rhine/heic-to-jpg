@@ -1,6 +1,6 @@
 import { useDropzone } from "react-dropzone";
 import { useCallback } from "react";
-import { Upload, FolderOpen } from "lucide-react";
+import { Upload, FolderOpen, ImagePlus } from "lucide-react";
 import { Button } from "./ui/button";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -12,6 +12,7 @@ export default function Dropzone({
   accept,
   title,
   description,
+  formats,
   limitsText,
   disabled,
   onDisabledClick,
@@ -20,6 +21,7 @@ export default function Dropzone({
   currentFileCount = 0,
   compact = false,
   browseLabel = "Browse files",
+  hero = false,
 }) {
   const onDrop = useCallback(
     (acceptedFiles) => {
@@ -30,19 +32,15 @@ export default function Dropzone({
 
       if (maxFiles !== undefined && maxFiles !== null && maxFiles > 0) {
         const totalFiles = currentFileCount + acceptedFiles.length;
-
         if (totalFiles > maxFiles) {
-          const excess = totalFiles - maxFiles;
           toast.error(
-            `Maximum ${maxFiles} files allowed. You have ${currentFileCount} files and trying to add ${acceptedFiles.length} (${excess} too many). Please remove some files first.`
+            `Maximum ${maxFiles} files allowed. You have ${currentFileCount} files and trying to add ${acceptedFiles.length}.`
           );
           if (onDisabledClick) onDisabledClick();
           return;
         }
         if (acceptedFiles.length > maxFiles) {
-          toast.error(
-            `Cannot upload more than ${maxFiles} files at once. You selected ${acceptedFiles.length} files.`
-          );
+          toast.error(`Cannot upload more than ${maxFiles} files at once.`);
           if (onDisabledClick) onDisabledClick();
           return;
         }
@@ -57,6 +55,10 @@ export default function Dropzone({
             jpeg: "image/jpeg",
             png: "image/png",
             webp: "image/webp",
+            avif: "image/avif",
+            ico: "image/x-icon",
+            tiff: "image/tiff",
+            tif: "image/tiff",
             mp4: "video/mp4",
             mov: "video/quicktime",
             avi: "video/x-msvideo",
@@ -93,17 +95,8 @@ export default function Dropzone({
   const onDropRejected = useCallback(
     (rejectedFiles) => {
       if (!rejectedFiles?.length) return;
-      let hasTooManyFilesError = false;
-      for (const rejection of rejectedFiles) {
-        if (rejection.errors?.some((e) => e.code === "too-many-files")) {
-          hasTooManyFilesError = true;
-          break;
-        }
-      }
-      if (hasTooManyFilesError && maxFiles > 0) {
-        toast.error(
-          `Cannot upload more than ${maxFiles} files. ${rejectedFiles.length} file${rejectedFiles.length > 1 ? "s" : ""} rejected.`
-        );
+      if (rejectedFiles.some((r) => r.errors?.some((e) => e.code === "too-many-files"))) {
+        toast.error(`Cannot upload more than ${maxFiles} files.`);
       } else if (rejectedFiles[0]?.errors?.[0]) {
         toast.error(rejectedFiles[0].errors[0].message || "File upload rejected");
       }
@@ -140,11 +133,18 @@ export default function Dropzone({
   };
 
   const displayTitle = title || "Drag & drop files here";
-  const displayDesc =
-    description ||
-    (inputType ? `Please select ${inputType.toUpperCase()} files` : null);
+  const formatChips =
+    Array.isArray(formats) && formats.length > 0
+      ? formats
+      : description
+        ? description
+            .split(/[,•|/]/)
+            .map((s) => s.trim())
+            .filter(Boolean)
+        : [];
 
   const rootProps = getRootProps();
+  const isHero = hero && !compact;
 
   return (
     <div
@@ -155,60 +155,76 @@ export default function Dropzone({
       aria-disabled={disabled || undefined}
       aria-label={isDragActive ? "Drop files now" : displayTitle}
       className={cn(
-        "group w-full border-2 border-dashed rounded-xl transition-all duration-200",
+        "group relative w-full overflow-hidden transition-all duration-200",
         "flex flex-col items-center justify-center text-center",
-        "bg-brand-sky/15 dark:bg-muted/30",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-        disabled
-          ? "cursor-not-allowed opacity-50"
-          : "cursor-pointer hover:border-primary/70 hover:bg-brand-sky/30 dark:hover:bg-accent/50",
+        "border border-dashed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+        disabled ? "cursor-not-allowed opacity-50" : "cursor-pointer",
         isDragActive && !disabled
-          ? "border-primary bg-brand-sky/45 dark:bg-accent/60 scale-[1.01] shadow-sm shadow-primary/10"
-          : "border-brand-mid/35",
-        compact
-          ? "min-h-[120px] py-5 px-4"
-          : "min-h-[160px] sm:min-h-[180px] md:min-h-[200px] py-10 px-5 sm:py-12 md:py-14",
+          ? "border-primary bg-accent scale-[1.01]"
+          : "border-border-strong hover:border-primary/60 bg-card",
+        isHero
+          ? "min-h-[320px] sm:min-h-[380px] rounded-2xl py-12 px-6"
+          : compact
+            ? "min-h-[88px] rounded-xl py-4 px-3"
+            : "min-h-[180px] sm:min-h-[200px] rounded-2xl py-8 px-5",
         className
       )}
     >
+      {/* Atmosphere */}
+      <div className="pointer-events-none absolute inset-0" aria-hidden>
+        <div className="absolute inset-0 cm-dot-grid opacity-40" />
+        <div
+          className={cn(
+            "absolute inset-0 transition-opacity duration-300",
+            isDragActive
+              ? "opacity-100 bg-accent/80"
+              : "opacity-100 bg-[radial-gradient(ellipse_at_center,hsl(var(--accent)/0.55),transparent_70%)]"
+          )}
+        />
+        {/* Corner accents */}
+        <div className="absolute left-4 top-4 h-6 w-6 border-l-2 border-t-2 border-primary/40 rounded-tl-md" />
+        <div className="absolute right-4 top-4 h-6 w-6 border-r-2 border-t-2 border-primary/40 rounded-tr-md" />
+        <div className="absolute bottom-4 left-4 h-6 w-6 border-b-2 border-l-2 border-primary/40 rounded-bl-md" />
+        <div className="absolute bottom-4 right-4 h-6 w-6 border-b-2 border-r-2 border-primary/40 rounded-br-md" />
+      </div>
+
       <input {...getInputProps()} />
 
       <div
         className={cn(
-          "flex flex-col items-center w-full max-w-md mx-auto",
-          compact ? "gap-2.5" : "gap-4"
+          "relative z-10 flex flex-col items-center w-full max-w-lg mx-auto",
+          isHero ? "gap-5" : compact ? "gap-2" : "gap-4"
         )}
       >
         <div
           className={cn(
-            "rounded-full flex items-center justify-center transition-all duration-300 ring-4 ring-brand-sky/40 dark:ring-accent/50",
-            compact ? "w-12 h-12" : "w-16 h-16 sm:w-[4.5rem] sm:h-[4.5rem]",
+            "rounded-2xl flex items-center justify-center border transition-all duration-200",
+            isHero ? "h-16 w-16" : compact ? "h-10 w-10 rounded-xl" : "h-14 w-14",
             isDragActive
-              ? "bg-primary text-primary-foreground scale-105 ring-primary/20"
-              : "bg-brand-sky/80 dark:bg-accent text-primary group-hover:bg-primary group-hover:text-primary-foreground"
+              ? "bg-primary text-primary-foreground border-primary scale-110 shadow-glow"
+              : "bg-background border-border text-primary-text group-hover:border-primary/50 group-hover:bg-accent"
           )}
           aria-hidden
         >
-          <Upload className={cn(compact ? "w-5 h-5" : "w-7 h-7 sm:w-8 sm:h-8")} strokeWidth={2} />
+          {isDragActive ? (
+            <ImagePlus className={isHero ? "h-7 w-7" : "h-5 w-5"} strokeWidth={2} />
+          ) : (
+            <Upload className={isHero ? "h-7 w-7" : "h-5 w-5"} strokeWidth={2} />
+          )}
         </div>
 
-        <div className="space-y-1.5 px-1">
+        <div className="space-y-1.5">
           <h3
             className={cn(
-              "font-semibold tracking-tight text-foreground",
-              compact ? "text-base" : "text-lg md:text-xl"
+              "font-bold tracking-tight text-foreground",
+              isHero ? "text-2xl sm:text-3xl" : compact ? "text-sm" : "text-lg sm:text-xl"
             )}
           >
-            {isDragActive ? "Drop files now" : displayTitle}
+            {isDragActive ? "Release to upload" : displayTitle}
           </h3>
-          {!isDragActive && !compact && (
-            <p className="text-xs text-primary/80 font-medium opacity-0 group-hover:opacity-100 transition-opacity">
-              Drop files here to upload
-            </p>
-          )}
-          {displayDesc && (
-            <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-              {displayDesc}
+          {!compact && !isDragActive && (
+            <p className="text-sm text-muted-foreground">
+              Drag &amp; drop, or pick files from your device
             </p>
           )}
         </div>
@@ -216,37 +232,34 @@ export default function Dropzone({
         {!disabled && (
           <Button
             type="button"
-            variant={compact ? "outline" : "default"}
-            size={compact ? "sm" : "default"}
+            size={isHero ? "lg" : "default"}
             onClick={handleBrowse}
             className={cn(
-              "mt-1 focus-visible:ring-2 focus-visible:ring-primary/40",
-              compact ? "w-full sm:w-auto" : "w-full sm:w-auto min-w-[160px] h-11 text-sm font-semibold"
+              "bg-primary hover:bg-primary-hover text-primary-foreground font-semibold",
+              isHero && "h-12 min-w-[180px] text-base shadow-glow-sm",
+              compact && "h-9"
             )}
           >
-            <FolderOpen className="w-4 h-4 mr-2" aria-hidden />
+            <FolderOpen className="mr-2 h-4 w-4" aria-hidden />
             {browseLabel}
           </Button>
         )}
 
-        {!compact && !isDragActive && (
-          <p className="text-xs text-muted-foreground pt-0.5">
-            or drag and drop anywhere in this area
-          </p>
+        {!isDragActive && formatChips.length > 0 && (
+          <div className="flex flex-wrap items-center justify-center gap-1.5 max-w-md pt-1">
+            {formatChips.slice(0, 8).map((fmt) => (
+              <span
+                key={fmt}
+                className="inline-flex items-center rounded-md border border-border bg-background/80 px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wider text-muted-foreground"
+              >
+                {fmt}
+              </span>
+            ))}
+          </div>
         )}
 
         {limitsText && !isDragActive && (
-          <p
-            className={cn(
-              "w-full max-w-sm text-[11px] sm:text-xs leading-snug font-medium",
-              "rounded-lg border border-red-200 bg-red-50 text-red-700",
-              "dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-300",
-              "px-3 py-2",
-              compact ? "mt-1" : "mt-1"
-            )}
-          >
-            {limitsText}
-          </p>
+          <p className="font-mono text-xs text-muted-foreground">{limitsText}</p>
         )}
       </div>
     </div>

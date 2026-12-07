@@ -4,6 +4,9 @@ import { generateThumbnail } from "../lib/thumbnailUtils";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
 import Dropzone from "../components/Dropzone";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
+import ToolFilesPanel from "../components/ToolFilesPanel";
 import { PDFDocument } from "pdf-lib";
 import {
   Loader2, FileImage, Trash2, Download, Settings2, FileText
@@ -198,8 +201,8 @@ export default function ImageToPdf() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
-        <ToolPageHeader
+    <ToolPageShell workbench containerClassName="max-w-6xl">
+        <ToolPageHeader align="start"
           title="Image to PDF"
           description="Convert your images into professional PDF documents."
         />
@@ -221,122 +224,38 @@ export default function ImageToPdf() {
           />
 
           {files.length > 0 && (
-            <div className="grid lg:grid-cols-[340px_1fr] gap-8 items-start">
-
-              {/* Settings Sidebar */}
-              <Card className="lg:sticky lg:top-24 h-fit border-0 shadow-lg ring-1 ring-gray-100">
-                <CardContent className="p-6 space-y-8">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground">
-                    <Settings2 className="w-6 h-6 text-primary" /> PDF Settings
-                  </div>
-
-                  {/* Page Size */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Page Size</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {['A4', 'Letter', 'Fit'].map(size => (
-                        <button
-                          key={size}
-                          onClick={() => setPageSize(size)}
-                          className={cn(
-                            "py-2 text-sm rounded-lg transition-all font-medium border",
-                            pageSize === size
-                              ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy font-semibold"
-                              : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                          )}
-                        >
-                          {size}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Orientation */}
-                  {pageSize !== 'Fit' && (
-                    <div className="space-y-3">
-                      <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Orientation</label>
-                      <div className="grid grid-cols-2 gap-2">
-                        {['Portrait', 'Landscape'].map(mode => (
-                          <button
-                            key={mode}
-                            onClick={() => setOrientation(mode)}
-                            className={cn(
-                              "py-2 text-sm rounded-lg transition-all font-medium border",
-                              orientation === mode
-                                ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy font-semibold"
-                                : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                            )}
-                          >
-                            {mode}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Margins */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Margins</label>
-                    <div className="grid grid-cols-3 gap-2">
-                      {[0, 20, 50].map(m => (
-                        <button
-                          key={m}
-                          onClick={() => setMargin(m)}
-                          className={cn(
-                            "py-2 text-sm rounded-lg transition-all font-medium border",
-                            margin === m
-                              ? "bg-brand-sky/50 border-brand-mid/30 text-brand-navy font-semibold"
-                              : "bg-card border-border text-muted-foreground hover:bg-muted/40"
-                          )}
-                        >
-                          {m === 0 ? "None" : m === 20 ? "Normal" : "Large"}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <Button
-                    onClick={processAll}
-                    disabled={processing}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold text-base"
-                  >
-                    {processing ? (
-                      <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
-                    ) : (
-                      <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
-                    )}
-                  </Button>
-                </CardContent>
-              </Card>
-
+            <ToolWorkspace variant="files-first" sidebarWidth="320px">
               {/* File List */}
-              <div className="space-y-5">
-                <div className="flex justify-between items-end border-b pb-4">
-                  <div>
-                    <h3 className="font-bold text-2xl text-foreground">Files</h3>
-                    <p className="text-muted-foreground text-sm mt-1">
-                      {files.length === 1 ? "1 image → 1 PDF" : `${files.length} images → 1 PDF`}. Review order and convert.
-                    </p>
-                  </div>
-                  {combinedPdfBlob && (
+              <ToolFilesPanel
+                title="Files"
+                total={files.length}
+                completed={combinedPdfBlob ? files.length : 0}
+                processing={processing ? files.length : 0}
+                headerExtra={
+                  <p className="text-muted-foreground text-xs">
+                    {files.length === 1 ? "1 image → 1 PDF" : `${files.length} images → 1 PDF`}. Review order and convert.
+                  </p>
+                }
+                actions={
+                  combinedPdfBlob ? (
                     <Button
                       onClick={downloadPdf}
-                      className="h-10 bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white shadow-lg"
+                      className="h-10 bg-primary hover:bg-primary-hover text-primary-foreground shadow-md shadow-primary/20"
                     >
                       <Download className="w-4 h-4 mr-2" /> Download PDF
                     </Button>
-                  )}
-                </div>
-
+                  ) : null
+                }
+              >
                 {processing && (
                   <div className="space-y-1">
-                    <div className="flex justify-between text-sm text-brand-navy font-medium">
+                    <div className="flex justify-between text-sm text-foreground font-medium">
                       <span>Combining {files.length} image{files.length === 1 ? "" : "s"} into 1 PDF...</span>
                       <span>{convertProgress}%</span>
                     </div>
-                    <div className="h-2 bg-brand-sky rounded-full overflow-hidden">
+                    <div className="h-2 bg-accent rounded-full overflow-hidden">
                       <div
-                        className="h-full bg-gradient-to-r from-primary to-brand-navy transition-all duration-300"
+                        className="h-full bg-primary transition-all duration-300"
                         style={{ width: `${convertProgress}%` }}
                       />
                     </div>
@@ -355,7 +274,7 @@ export default function ImageToPdf() {
                             <FileImage className="w-8 h-8 text-muted-foreground/50 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2" />
                           )}
                           {files.length > 1 && (
-                            <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center">
+                            <span className="absolute top-1 left-1 w-6 h-6 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center">
                               {idx + 1}
                             </span>
                           )}
@@ -379,7 +298,7 @@ export default function ImageToPdf() {
                               <span className="text-muted-foreground italic text-xs">Ready to convert</span>
                             )}
                             {combinedPdfBlob && (
-                              <Badge className="bg-brand-sky text-brand-navy border-brand-mid/30">
+                              <Badge className="bg-accent text-foreground border-primary/30">
                                 In PDF
                               </Badge>
                             )}
@@ -389,8 +308,92 @@ export default function ImageToPdf() {
                     </Card>
                   );
                 })}
-              </div>
-            </div>
+              </ToolFilesPanel>
+
+              {/* Settings Sidebar */}
+              <ToolSettingsPanel
+                title="PDF Settings"
+                icon={Settings2}
+                footer={
+                  <Button
+                    onClick={processAll}
+                    disabled={processing}
+                    className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 shadow-md shadow-primary/20 font-semibold"
+                  >
+                    {processing ? (
+                      <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Converting... </>
+                    ) : (
+                      <> <FileText className="w-5 h-5 mr-2" /> Convert All </>
+                    )}
+                  </Button>
+                }
+              >
+                  {/* Page Size */}
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Page Size</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {['A4', 'Letter', 'Fit'].map(size => (
+                        <button
+                          key={size}
+                          onClick={() => setPageSize(size)}
+                          className={cn(
+                            "py-2 text-sm rounded-lg transition-all font-medium border",
+                            pageSize === size
+                              ? "bg-accent border-primary/30 text-foreground font-semibold"
+                              : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                          )}
+                        >
+                          {size}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Orientation */}
+                  {pageSize !== 'Fit' && (
+                    <div className="space-y-3">
+                      <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Orientation</label>
+                      <div className="grid grid-cols-2 gap-2">
+                        {['Portrait', 'Landscape'].map(mode => (
+                          <button
+                            key={mode}
+                            onClick={() => setOrientation(mode)}
+                            className={cn(
+                              "py-2 text-sm rounded-lg transition-all font-medium border",
+                              orientation === mode
+                                ? "bg-accent border-primary/30 text-foreground font-semibold"
+                                : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                            )}
+                          >
+                            {mode}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Margins */}
+                  <div className="space-y-3">
+                    <label className="text-sm font-semibold text-foreground uppercase tracking-wider">Margins</label>
+                    <div className="grid grid-cols-3 gap-2">
+                      {[0, 20, 50].map(m => (
+                        <button
+                          key={m}
+                          onClick={() => setMargin(m)}
+                          className={cn(
+                            "py-2 text-sm rounded-lg transition-all font-medium border",
+                            margin === m
+                              ? "bg-accent border-primary/30 text-foreground font-semibold"
+                              : "bg-card border-border text-muted-foreground hover:bg-muted/40"
+                          )}
+                        >
+                          {m === 0 ? "None" : m === 20 ? "Normal" : "Large"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+              </ToolSettingsPanel>
+            </ToolWorkspace>
           )}
         </div>
     </ToolPageShell>

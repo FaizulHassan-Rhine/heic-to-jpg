@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolWorkspace from "../components/ToolWorkspace";
+import ToolSettingsPanel from "../components/ToolSettingsPanel";
 import Dropzone from "../components/Dropzone";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import {
@@ -264,8 +266,8 @@ export default function VideoTrim() {
   const currentPercent = duration > 0 ? (currentTime / duration) * 100 : 0;
 
   return (
-    <ToolPageShell containerClassName="max-w-6xl">
-        <ToolPageHeader
+    <ToolPageShell workbench containerClassName="max-w-6xl">
+        <ToolPageHeader align="start"
           title="Trim Video"
           description="Cut video clips with frame-level precision."
         />
@@ -286,10 +288,10 @@ export default function VideoTrim() {
             className="max-w-3xl mx-auto"
           />
         ) : (
-          <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
+          <ToolWorkspace sidebarWidth="320px" variant="files-first">
             {/* Main Player Area */}
             <div className="space-y-6">
-              <Card className="overflow-hidden border-brand-mid/30 shadow-md">
+              <Card className="overflow-hidden border-primary/30 shadow-md">
                 <div className="bg-black aspect-video relative flex items-center justify-center">
                   <video
                     ref={videoRef}
@@ -322,7 +324,7 @@ export default function VideoTrim() {
                   {/* Timeline Bar */}
                   <div
                     ref={timelineRef}
-                    className="relative h-12 bg-muted rounded-lg cursor-pointer select-none ring-1 ring-gray-200"
+                    className="relative h-12 bg-muted rounded-lg cursor-pointer select-none ring-1 ring-border"
                     onClick={(e) => {
                       if (isDragging) return;
                       const rect = timelineRef.current.getBoundingClientRect();
@@ -332,24 +334,24 @@ export default function VideoTrim() {
                   >
                     {/* Active Range */}
                     <div
-                      className="absolute top-0 bottom-0 bg-brand-sky/50 border-x border-brand-mid"
+                      className="absolute top-0 bottom-0 bg-accent border-x border-primary"
                       style={{ left: `${startPercent}%`, width: `${endPercent - startPercent}%` }}
                     >
-                      <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 pointer-events-none text-brand-navy text-xs font-bold">
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 hover:opacity-100 pointer-events-none text-foreground text-xs font-bold">
                         DRAG HANDLES
                       </div>
                     </div>
 
                     {/* Drag Handles */}
                     <div
-                      className="absolute top-0 bottom-0 w-4 -ml-2 bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy cursor-ew-resize rounded z-10 flex items-center justify-center shadow-sm"
+                      className="absolute top-0 bottom-0 w-4 -ml-2 bg-primary hover:bg-primary-hover text-primary-foreground cursor-ew-resize rounded z-10 flex items-center justify-center shadow-sm"
                       style={{ left: `${startPercent}%` }}
                       onMouseDown={(e) => handleTimelineMouseDown(e, "start")}
                     >
                       <div className="w-0.5 h-6 bg-white/50 rounded-full" />
                     </div>
                     <div
-                      className="absolute top-0 bottom-0 w-4 -ml-2 bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy cursor-ew-resize rounded z-10 flex items-center justify-center shadow-sm"
+                      className="absolute top-0 bottom-0 w-4 -ml-2 bg-primary hover:bg-primary-hover text-primary-foreground cursor-ew-resize rounded z-10 flex items-center justify-center shadow-sm"
                       style={{ left: `${endPercent}%` }}
                       onMouseDown={(e) => handleTimelineMouseDown(e, "end")}
                     >
@@ -368,7 +370,7 @@ export default function VideoTrim() {
                       {isPlaying ? <Pause className="w-5 h-5" /> : <Play className="w-5 h-5 ml-0.5" />}
                     </Button>
                     <Button size="icon" variant="outline" onClick={() => setIsMuted(!isMuted)}>
-                      {isMuted ? <VolumeX className="w-5 h-5 text-red-500" /> : <Volume2 className="w-5 h-5" />}
+                      {isMuted ? <VolumeX className="w-5 h-5 text-destructive" /> : <Volume2 className="w-5 h-5" />}
                     </Button>
                   </div>
                 </div>
@@ -376,21 +378,21 @@ export default function VideoTrim() {
 
               {/* Result Card */}
               {result && (
-                <Card className="border border-brand-mid/30 bg-brand-sky/50 shadow-sm">
+                <Card className="border border-primary/30 bg-accent shadow-sm">
                   <CardContent className="p-6 flex items-center gap-4">
-                    <div className="w-12 h-12 bg-brand-sky rounded-full flex items-center justify-center text-primary shrink-0">
+                    <div className="w-12 h-12 bg-accent rounded-full flex items-center justify-center text-primary shrink-0">
                       <CheckCircle className="w-6 h-6" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="font-bold text-brand-navy">Video Trimmed Successfully!</h4>
-                      <p className="text-sm text-brand-navy mt-1">{result.name} ({formatSize(result.size)})</p>
+                      <h4 className="font-bold text-foreground">Video Trimmed Successfully!</h4>
+                      <p className="text-sm text-foreground mt-1">{result.name} ({formatSize(result.size)})</p>
                     </div>
                     <Button onClick={() => {
                       const a = document.createElement("a");
                       a.href = result.url;
                       a.download = result.name;
                       a.click();
-                    }} className="bg-primary text-white hover:bg-primary-hover shadow-sm">
+                    }} className="bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm">
                       <Download className="w-4 h-4 mr-2" /> Download
                     </Button>
                   </CardContent>
@@ -399,44 +401,15 @@ export default function VideoTrim() {
             </div>
 
             {/* Sidebar Controls */}
-            <div className="space-y-4">
-              <Card className="border-0 shadow-lg ring-1 ring-gray-100 h-fit lg:sticky lg:top-24">
-                <CardContent className="p-6 space-y-6">
-                  <div className="flex items-center gap-2 font-bold text-xl text-foreground border-b pb-4">
-                    <Settings2 className="w-5 h-5 text-primary" /> Options
-                  </div>
-
-                  <div className="space-y-4">
-                    <div className="bg-muted/40 p-3 rounded-lg border border-border">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">Start Time</label>
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-mono text-lg font-medium text-foreground">
-                          {formatTimeDetailed(startTime)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="bg-muted/40 p-3 rounded-lg border border-border">
-                      <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">End Time</label>
-                      <div className="flex items-center gap-2">
-                        <Clock className="w-4 h-4 text-primary" />
-                        <span className="font-mono text-lg font-medium text-foreground">
-                          {formatTimeDetailed(endTime)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between text-sm px-1">
-                      <span className="text-muted-foreground">Duration:</span>
-                      <span className="font-bold text-foreground">{formatTimeDetailed(endTime - startTime)}</span>
-                    </div>
-                  </div>
-
+            <ToolSettingsPanel
+              title="Trim Options"
+              icon={Scissors}
+              footer={
+                <div className="space-y-2">
                   <Button
                     onClick={trimVideo}
                     disabled={processing || (ffmpegLoading && !ffmpegReady)}
-                    className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white h-12 shadow-lg hover:shadow-xl transition-all font-semibold"
+                    className="w-full bg-primary hover:bg-primary-hover text-primary-foreground h-11 font-semibold shadow-md shadow-primary/20"
                   >
                     {processing ? (
                       <> <Loader2 className="w-5 h-5 mr-2 animate-spin" /> Trimming... </>
@@ -447,25 +420,50 @@ export default function VideoTrim() {
                     )}
                   </Button>
 
-                  <Button onClick={() => setFile(null)} variant="ghost" className="w-full text-muted-foreground hover:text-red-500">
+                  <Button onClick={() => setFile(null)} variant="ghost" className="w-full text-muted-foreground hover:text-destructive">
                     <RotateCcw className="w-4 h-4 mr-2" /> Pick New Video
                   </Button>
-                </CardContent>
-              </Card>
+                </div>
+              }
+            >
+              <div className="space-y-4">
+                <div className="bg-muted/40 p-3 rounded-lg border border-border">
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">Start Time</label>
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span className="font-mono text-lg font-medium text-foreground">
+                      {formatTimeDetailed(startTime)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bg-muted/40 p-3 rounded-lg border border-border">
+                  <label className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-2 block">End Time</label>
+                  <div className="flex items-center gap-2">
+                    <Clock className="w-4 h-4 text-primary" />
+                    <span className="font-mono text-lg font-medium text-foreground">
+                      {formatTimeDetailed(endTime)}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between text-sm px-1">
+                  <span className="text-muted-foreground">Duration:</span>
+                  <span className="font-bold text-foreground">{formatTimeDetailed(endTime - startTime)}</span>
+                </div>
+              </div>
 
               {processing && (
-                <Card className="border-brand-mid/30 bg-brand-sky/50 animate-in fade-in slide-in-from-bottom-2">
-                  <CardContent className="p-4">
-                    <div className="flex justify-between text-xs font-semibold text-brand-navy mb-2">
-                      <span>Processing...</span>
-                      <span>{progress}%</span>
-                    </div>
-                    <Progress value={progress} className="h-2 bg-brand-sky" indicatorClassName="bg-gradient-to-r from-primary to-brand-navy" />
-                  </CardContent>
-                </Card>
+                <div className="rounded-lg border border-primary/30 bg-accent p-3 animate-in fade-in slide-in-from-bottom-2">
+                  <div className="flex justify-between text-xs font-semibold text-foreground mb-2">
+                    <span>Processing...</span>
+                    <span>{progress}%</span>
+                  </div>
+                  <Progress value={progress} className="h-2 bg-accent" indicatorClassName="bg-primary" />
+                </div>
               )}
-            </div>
-          </div>
+            </ToolSettingsPanel>
+          </ToolWorkspace>
         )}
     </ToolPageShell>
   );

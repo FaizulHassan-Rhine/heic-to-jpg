@@ -24,10 +24,10 @@ export default function ToolFileRow({
   return (
     <Card
       className={cn(
-        "overflow-hidden border-2 shadow-sm transition-all",
+        "overflow-hidden border shadow-sm transition-all rounded-xl",
         selected
-          ? "border-primary bg-brand-sky/30 shadow-md"
-          : "border-border hover:border-brand-mid hover:shadow-md",
+          ? "border-primary bg-accent/30 shadow-sm"
+          : "border-border/80 hover:border-primary",
         onSelect && "cursor-pointer",
         className
       )}
@@ -45,13 +45,13 @@ export default function ToolFileRow({
           : undefined
       }
     >
-      <div className="flex items-center p-3 gap-4">
-        <div className="w-16 h-16 bg-muted rounded-lg flex-shrink-0 overflow-hidden relative border border-border">
+      <div className="flex items-center p-2.5 gap-2.5">
+        <div className="w-12 h-12 bg-muted rounded-lg flex-shrink-0 overflow-hidden relative border border-border">
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={previewUrl} alt="" className="w-full h-full object-cover" />
           ) : (
-            <div className="flex items-center justify-center w-full h-full text-xs font-bold text-muted-foreground uppercase">
+            <div className="flex items-center justify-center w-full h-full text-[10px] font-bold text-muted-foreground uppercase">
               {ext || "FILE"}
             </div>
           )}
@@ -60,11 +60,11 @@ export default function ToolFileRow({
         <div className="flex-1 min-w-0">
           <div className="flex justify-between items-start gap-2">
             <div className="min-w-0">
-              <h4 className="font-medium truncate text-foreground">{name}</h4>
-              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+              <h4 className="font-medium truncate text-sm text-foreground">{name}</h4>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-muted-foreground">
                 {sizeLabel && <span>{sizeLabel}</span>}
                 {badge && (
-                  <span className="inline-flex items-center rounded-md bg-primary/10 text-primary px-2 py-0.5 font-semibold uppercase tracking-wide">
+                  <span className="inline-flex items-center rounded bg-primary/10 text-primary px-1.5 py-0.5 font-semibold uppercase tracking-wide text-[10px]">
                     {badge}
                   </span>
                 )}
@@ -72,7 +72,7 @@ export default function ToolFileRow({
             </div>
 
             <div
-              className="flex items-center gap-1 flex-shrink-0"
+              className="flex items-center gap-0.5 flex-shrink-0"
               onClick={(e) => e.stopPropagation()}
               onKeyDown={(e) => e.stopPropagation()}
             >
@@ -82,11 +82,11 @@ export default function ToolFileRow({
                   type="button"
                   size="icon"
                   variant="ghost"
-                  className="h-9 w-9 text-muted-foreground hover:text-red-600 hover:bg-red-50 focus-visible:ring-2 focus-visible:ring-primary/40"
+                  className="h-7 w-7 text-muted-foreground hover:text-red-600 hover:bg-red-50"
                   onClick={onRemove}
                   aria-label={`Remove ${name}`}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-3.5 h-3.5" />
                 </Button>
               )}
             </div>

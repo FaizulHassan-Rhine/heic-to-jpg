@@ -7,21 +7,19 @@ import { generateFileThumbnails } from "../lib/thumbnailUtils";
 import { blobToBase64, extractBase64 } from "../lib/fileUtils";
 import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import ToolSignupBanner from "../components/ToolSignupBanner";
 import ToolWorkspace from "../components/ToolWorkspace";
 import ToolSettingsPanel, { ToolSettingsNotice } from "../components/ToolSettingsPanel";
 import ToolFilesPanel from "../components/ToolFilesPanel";
-import ToolFileRow from "../components/ToolFileRow";
 import AuthModal from "../components/AuthModal";
 import JSZip from "jszip";
 import {
-  Loader2, CheckCircle, Download, AlertCircle, FileImage,
+  Loader2, CheckCircle, Download, FileImage,
   RefreshCw, Trash2, RotateCcw, Image as ImageIcon,
-  Settings2, ArrowRight, Eye, X, ChevronDown, ChevronUp, Lock
+  Settings2, ArrowRight, Eye, X, ChevronDown, ChevronUp, Lock,
+  SlidersHorizontal, Globe2, Printer, Smartphone, Layers,
+  Gauge
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent } from "../components/ui/card";
-import { Progress } from "../components/ui/progress";
 import { Badge } from "../components/ui/badge";
 import { cn } from "@/lib/utils";
 import toast from "react-hot-toast";
@@ -664,207 +662,485 @@ export default function ConvertImage() {
 
   return (
     <>
-    <ToolPageShell containerClassName="max-w-7xl">
+      <ToolPageShell workbench containerClassName="max-w-[1400px]">
         <ToolPageHeader
-          title="Convert Images"
-          description="Transform HEIC, JPG, PNG, WEBP files instantly. Mass conversion with high quality."
-        >
-          {!user && (
-            <ToolSignupBanner
-              onSignUp={() => {
-                setAuthModalMode("signup");
-                setAuthModalOpen(true);
-              }}
-            />
-          )}
-        </ToolPageHeader>
+          align="start"
+          icon={ImageIcon}
+          title="Image Converter"
+          description="HEIC, JPG, PNG, WebP, AVIF — convert in your browser."
+        />
 
-        {/* Main Workspace */}
-        <div className="grid gap-8">
+        <CollapsibleDropzone
+          files={files}
+          setFiles={handleFilesAdded}
+          disabled={false}
+          onDisabledClick={() => {
+            const maxFiles = settings.image.maxFiles;
+            toast.error(`Maximum ${maxFiles} files allowed. You have ${files.length} files.`);
+          }}
+          maxFiles={settings?.image?.maxFiles}
+          currentFileCount={files.length}
+          title="Drop images to convert"
+          formats={["JPG", "PNG", "WebP", "AVIF", "HEIC", "ICO"]}
+          limitsText={`Max ${formatMaxMb(settings.image.maxSize)}MB · ${settings.image.maxFiles} files`}
+          accept={{
+            "image/jpeg": [".jpg", ".jpeg", ".JPG", ".JPEG"],
+            "image/png": [".png", ".PNG"],
+            "image/webp": [".webp", ".WEBP"],
+            "image/avif": [".avif", ".AVIF"],
+            "image/x-icon": [".ico", ".ICO"],
+            "image/vnd.microsoft.icon": [".ico", ".ICO"],
+            "image/heic": [".heic", ".HEIC"],
+            "image/gif": [".gif", ".GIF"],
+            "image/bmp": [".bmp", ".BMP"],
+            "image/tiff": [".tiff", ".tif", ".TIFF", ".TIF"]
+          }}
+        />
 
-          {/* 1. Upload */}
-          <CollapsibleDropzone
-            files={files}
-            setFiles={handleFilesAdded}
-            disabled={false}
-            onDisabledClick={() => {
-              const maxFiles = settings.image.maxFiles;
-              toast.error(`Maximum ${maxFiles} files allowed. You have ${files.length} files.`);
-            }}
-            maxFiles={settings?.image?.maxFiles}
-            currentFileCount={files.length}
-            title="Upload Images to Convert"
-            description="JPG, PNG, WebP, AVIF, ICO, HEIC, TIFF"
-            limitsText={`Max ${formatMaxMb(settings.image.maxSize)}MB each • Up to ${settings.image.maxFiles} files`}
-            accept={{
-              "image/jpeg": [".jpg", ".jpeg", ".JPG", ".JPEG"],
-              "image/png": [".png", ".PNG"],
-              "image/webp": [".webp", ".WEBP"],
-              "image/avif": [".avif", ".AVIF"],
-              "image/x-icon": [".ico", ".ICO"],
-              "image/vnd.microsoft.icon": [".ico", ".ICO"],
-              "image/heic": [".heic", ".HEIC"],
-              "image/gif": [".gif", ".GIF"],
-              "image/bmp": [".bmp", ".BMP"],
-              "image/tiff": [".tiff", ".tif", ".TIFF", ".TIF"]
-            }}
-          />
+        {files.length > 0 && (
+          <>
+            <div className="sticky top-16 z-30 -mx-1 rounded-xl border border-border bg-background/95 backdrop-blur-md px-4 py-3 shadow-sm">
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0">
+                  <p className="text-sm font-semibold text-foreground">
+                    {files.length} image{files.length !== 1 ? "s" : ""}
+                    {selectedFile ? (
+                      <span className="font-normal text-muted-foreground"> · editing {selectedFile}</span>
+                    ) : (
+                      <span className="font-normal text-muted-foreground"> · global settings</span>
+                    )}
+                  </p>
+                  <p className="mt-0.5 text-xs text-muted-foreground">
+                    Choose output on the right, then convert.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                  <Button
+                    onClick={processAll}
+                    disabled={processing}
+                    className="h-10 rounded-lg bg-primary px-5 text-sm font-semibold text-primary-foreground shadow-sm shadow-primary/20 hover:bg-primary-hover disabled:opacity-60"
+                  >
+                    {processing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting…
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4" /> Convert All
+                      </>
+                    )}
+                  </Button>
+                  {Object.values(results).some((r) => r.status === "done") && (
+                    <Button
+                      variant="outline"
+                      onClick={downloadAll}
+                      className="h-10 rounded-lg border-border bg-card text-sm font-medium"
+                    >
+                      <Download className="mr-2 h-4 w-4" /> Download ZIP
+                    </Button>
+                  )}
+                  <Button
+                    variant="outline"
+                    onClick={clearAll}
+                    className="h-10 rounded-lg border-border bg-card text-sm font-medium text-destructive hover:bg-destructive/10"
+                  >
+                    <Trash2 className="mr-2 h-4 w-4" /> Clear
+                  </Button>
+                </div>
+              </div>
+              {Object.values(results).some((r) => r.status === "done") && (
+                <div className="mt-3 flex flex-col gap-1.5 border-t border-border pt-3 sm:flex-row sm:items-center">
+                  <label htmlFor="zip-file-name" className="shrink-0 text-xs font-medium text-muted-foreground">
+                    ZIP name
+                  </label>
+                  <input
+                    id="zip-file-name"
+                    type="text"
+                    value={zipFileName}
+                    onChange={(e) => setZipFileName(e.target.value)}
+                    placeholder="converted_images"
+                    autoComplete="off"
+                    className="h-9 w-full rounded-lg border border-border bg-background px-3 text-sm focus:border-primary focus:outline-none focus:ring-2 focus:ring-ring/20 sm:max-w-xs"
+                  />
+                </div>
+              )}
+            </div>
 
-          {/* 2. Controls & List */}
-          {files.length > 0 && (
-            <ToolWorkspace sidebarWidth="360px">
+            <ToolWorkspace sidebarWidth="320px" variant="files-first">
+              <ToolFilesPanel
+                layout="grid"
+                title="Queue"
+                icon={ImageIcon}
+                total={files.length}
+                completed={Object.values(results).filter((r) => r.status === "done").length}
+                processing={Object.values(results).filter((r) => r.status === "processing").length}
+              >
+                {files.map((file, idx) => {
+                  const res = results[file.name];
+                  const preview = previewUrls[file.name];
+                  const isSelected = selectedFile === file.name;
+                  const fileSettingsForThis = fileSettings[file.name] || { targetFormat };
 
-              {/* Sidebar: Settings */}
+                  return (
+                    <div
+                      key={file.name + idx}
+                      role="button"
+                      tabIndex={0}
+                      onClick={() => setSelectedFile(file.name)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          setSelectedFile(file.name);
+                        }
+                      }}
+                      className={cn(
+                        "group relative overflow-hidden rounded-xl border bg-card text-left transition-all",
+                        isSelected
+                          ? "border-primary ring-2 ring-primary shadow-sm"
+                          : "border-border hover:border-primary/40"
+                      )}
+                    >
+                      {isSelected && (
+                        <span className="absolute inset-y-0 left-0 z-10 w-1 bg-primary" aria-hidden />
+                      )}
+
+                      <div className="relative h-[140px] overflow-hidden bg-muted">
+                        {preview ? (
+                          <img
+                            src={preview}
+                            alt=""
+                            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-xs font-bold uppercase tracking-wide text-muted-foreground">
+                            {file.name.split(".").pop()}
+                          </div>
+                        )}
+
+                        {res?.status === "processing" && (
+                          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-background/80 backdrop-blur-[2px]">
+                            <Loader2 className="h-5 w-5 animate-spin text-primary" />
+                            <span className="text-xs font-semibold text-primary-text tabular-nums">
+                              {res.progress || 0}%
+                            </span>
+                            <div className="h-1.5 w-2/3 overflow-hidden rounded-full bg-muted">
+                              <div
+                                className="h-full bg-primary transition-all duration-300 ease-out"
+                                style={{ width: `${res.progress || 0}%` }}
+                              />
+                            </div>
+                          </div>
+                        )}
+
+                        {res?.status === "done" && (
+                          <Badge className="absolute right-2 top-2 border-border bg-accent text-accent-foreground uppercase">
+                            {res.ext}
+                          </Badge>
+                        )}
+                        {res?.status === "error" && (
+                          <Badge variant="destructive" className="absolute right-2 top-2">
+                            Error
+                          </Badge>
+                        )}
+                      </div>
+
+                      <div className="space-y-2 border-t border-border px-3 py-2.5">
+                        <div className="flex items-start justify-between gap-2">
+                          <h4 className="truncate text-sm font-medium text-foreground" title={file.name}>
+                            {file.name}
+                          </h4>
+                          <div className="flex shrink-0 items-center gap-0.5">
+                            {res?.status === "done" && (
+                              <>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-7 w-7 text-primary hover:text-primary-hover"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openViewModal(file, res);
+                                  }}
+                                  title="View before/after"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                </Button>
+                                <Button
+                                  size="icon"
+                                  variant="ghost"
+                                  className="h-7 w-7 text-primary"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    const url = URL.createObjectURL(res.blob);
+                                    const a = document.createElement("a");
+                                    a.href = url;
+                                    let downloadName;
+                                    if (batchRename && renamePattern) {
+                                      const originalName = file.name.substring(0, file.name.lastIndexOf("."));
+                                      const fileIndex = files.findIndex((f) => f.name === file.name);
+                                      downloadName =
+                                        renamePattern
+                                          .replace(/{original}/g, originalName)
+                                          .replace(/{index}/g, (fileIndex + 1).toString())
+                                          .replace(/{format}/g, res.ext) +
+                                        "." +
+                                        res.ext;
+                                    } else {
+                                      downloadName =
+                                        file.name.substring(0, file.name.lastIndexOf(".")) + "." + res.ext;
+                                    }
+                                    a.download = downloadName;
+                                    a.click();
+                                    URL.revokeObjectURL(url);
+                                  }}
+                                  title="Download"
+                                >
+                                  <Download className="h-3.5 w-3.5" />
+                                </Button>
+                              </>
+                            )}
+                            <Button
+                              size="icon"
+                              variant="ghost"
+                              className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                removeFile(file.name);
+                              }}
+                              title="Remove"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </Button>
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-1.5 text-xs">
+                          <Badge variant="secondary" className="bg-muted text-[10px] font-normal text-muted-foreground hover:bg-muted">
+                            {formatSize(file.size)}
+                          </Badge>
+                          <ArrowRight className="h-3 w-3 shrink-0 text-muted-foreground/50" />
+                          {res?.status === "done" ? (
+                            <>
+                              <Badge className="border-border bg-accent text-accent-foreground hover:bg-accent">
+                                {formatSize(res.size)}
+                              </Badge>
+                              {res.percent !== 0 && (
+                                <span
+                                  className={cn(
+                                    "ml-0.5 text-xs font-bold",
+                                    res.percent > 0 ? "text-primary-text" : "text-destructive"
+                                  )}
+                                >
+                                  ({res.percent > 0 ? "-" : "+"}
+                                  {Math.abs(res.percent)}%)
+                                </span>
+                              )}
+                            </>
+                          ) : (
+                            <Badge variant="outline" className="border-dashed border-border uppercase text-muted-foreground">
+                              To {fileSettingsForThis.targetFormat}
+                            </Badge>
+                          )}
+                          {isSelected && (
+                            <Badge className="bg-primary text-primary-foreground">Editing</Badge>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </ToolFilesPanel>
+
               <ToolSettingsPanel
-                title="Output Settings"
+                title="Output"
+                icon={SlidersHorizontal}
+                className="rounded-xl border-border shadow-sm"
                 headerExtra={
                   selectedFile ? (
                     <Button
                       size="sm"
                       variant="ghost"
                       onClick={() => setSelectedFile(null)}
-                      className="text-xs text-red-600 hover:text-red-700 hover:bg-red-50 whitespace-nowrap flex-shrink-0 h-7 px-2"
+                      className="h-7 flex-shrink-0 whitespace-nowrap px-2 text-xs text-muted-foreground hover:text-foreground"
                     >
-                      Clear Selection
+                      Use global
                     </Button>
                   ) : null
                 }
                 notice={
                   selectedFile ? (
-                    <ToolSettingsNotice title="Editing Settings For:" variant="sky">
+                    <ToolSettingsNotice title="Per-file settings" variant="sky">
                       {selectedFile}
                     </ToolSettingsNotice>
                   ) : (
-                    <ToolSettingsNotice title="Global Settings">
-                      Click a file to edit individual settings
+                    <ToolSettingsNotice title="Applies to all images">
+                      Click a file to customize one image only
                     </ToolSettingsNotice>
                   )
                 }
+                footer={
+                  <Button
+                    onClick={processAll}
+                    disabled={processing}
+                    className="h-11 w-full rounded-lg bg-primary font-semibold shadow-md shadow-primary/20 hover:bg-primary-hover"
+                  >
+                    {processing ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting…
+                      </>
+                    ) : (
+                      <>
+                        <RefreshCw className="mr-2 h-4 w-4" /> Convert All
+                      </>
+                    )}
+                  </Button>
+                }
               >
-
-                  {/* Format Presets */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-medium text-muted-foreground">Format Preset</label>
-                    <div className="grid w-full grid-cols-2 gap-2">
-                      {[
-                        { id: "custom", label: "Custom", icon: "⚙️" },
-                        { id: "web", label: "Web", icon: "🌐" },
-                        { id: "print", label: "Print", icon: "🖨️" },
-                        { id: "social", label: "Social", icon: "📱" },
-                      ].map(preset => {
-                        const current = getCurrentSettings();
-                        // Check database feature flag - if false, requires auth
-                        const isFree = preset.id === "social" 
-                          ? (settings?.features?.imageConverter?.socialPreset ?? false)
+                {/* Format Presets */}
+                <div className="space-y-3">
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <Layers className="h-4 w-4 text-primary-text" aria-hidden />
+                    Preset
+                  </label>
+                  <div className="grid w-full grid-cols-4 gap-1.5">
+                    {[
+                      { id: "custom", label: "Custom", Icon: SlidersHorizontal },
+                      { id: "web", label: "Web", Icon: Globe2 },
+                      { id: "print", label: "Print", Icon: Printer },
+                      { id: "social", label: "Social", Icon: Smartphone },
+                    ].map((preset) => {
+                      const current = getCurrentSettings();
+                      // Check database feature flag - if false, requires auth
+                      const isFree =
+                        preset.id === "social"
+                          ? settings?.features?.imageConverter?.socialPreset ?? false
                           : true; // Web and Print are always free
-                        const requiresAuth = preset.id === "social" && !isFree && !user;
-                        return (
-                          <button
-                            key={preset.id}
-                            onClick={() => {
-                              // Require authentication if feature is locked and user not logged in
-                              if (preset.id === "social" && !isFree && !user) {
-                                toast.error("Please sign in to use Social preset");
-                                setAuthModalMode("login");
-                                setAuthModalOpen(true);
-                                return;
-                              }
+                      const requiresAuth = preset.id === "social" && !isFree && !user;
+                      const PresetIcon = preset.Icon;
+                      return (
+                        <button
+                          key={preset.id}
+                          onClick={() => {
+                            // Require authentication if feature is locked and user not logged in
+                            if (preset.id === "social" && !isFree && !user) {
+                              toast.error("Please sign in to use Social preset");
+                              setAuthModalMode("login");
+                              setAuthModalOpen(true);
+                              return;
+                            }
 
-                              if (preset.id === "web") {
-                                updateCurrentSettings({
-                                  formatPreset: preset.id,
-                                  targetFormat: "webp",
-                                  quality: 80,
-                                  resizeEnabled: true,
-                                  resizeWidth: 1920,
-                                  resizeMode: "fit",
-                                });
-                              } else if (preset.id === "print") {
-                                updateCurrentSettings({
-                                  formatPreset: preset.id,
-                                  targetFormat: "jpg",
-                                  quality: 95,
-                                  resizeEnabled: false,
-                                });
-                              } else if (preset.id === "social") {
-                                updateCurrentSettings({
-                                  formatPreset: preset.id,
-                                  targetFormat: "jpg",
-                                  quality: 85,
-                                  resizeEnabled: true,
-                                  resizeWidth: 1080,
-                                  resizeMode: "fit",
-                                });
-                              } else {
-                                updateCurrentSettings({ formatPreset: preset.id });
-                              }
-                            }}
+                            if (preset.id === "web") {
+                              updateCurrentSettings({
+                                formatPreset: preset.id,
+                                targetFormat: "webp",
+                                quality: 80,
+                                resizeEnabled: true,
+                                resizeWidth: 1920,
+                                resizeMode: "fit",
+                              });
+                            } else if (preset.id === "print") {
+                              updateCurrentSettings({
+                                formatPreset: preset.id,
+                                targetFormat: "jpg",
+                                quality: 95,
+                                resizeEnabled: false,
+                              });
+                            } else if (preset.id === "social") {
+                              updateCurrentSettings({
+                                formatPreset: preset.id,
+                                targetFormat: "jpg",
+                                quality: 85,
+                                resizeEnabled: true,
+                                resizeWidth: 1080,
+                                resizeMode: "fit",
+                              });
+                            } else {
+                              updateCurrentSettings({ formatPreset: preset.id });
+                            }
+                          }}
+                          className={cn(
+                            "relative min-w-0 rounded-lg border px-1.5 py-2 text-center text-[10px] transition-all sm:text-xs",
+                            current.formatPreset === preset.id
+                              ? "border-primary bg-accent text-accent-foreground"
+                              : "border-border text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                            requiresAuth && "opacity-75"
+                          )}
+                          style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
+                        >
+                          <div
                             className={cn(
-                              "p-2 rounded-lg border-2 transition-all text-center text-xs relative min-w-0",
+                              "mx-auto mb-1 flex h-7 w-7 items-center justify-center rounded-md",
                               current.formatPreset === preset.id
-                                ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground shadow-sm"
-                                : "border-border hover:border-border text-muted-foreground",
-                              requiresAuth && "opacity-75"
-                            )}
-                            style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
-                          >
-                            <div className="text-lg mb-1">{preset.icon}</div>
-                            <div className="font-medium">{preset.label}</div>
-                            {requiresAuth && (
-                              <div className="absolute top-1 right-1 z-10">
-                                <Lock className="w-4 h-4 text-muted-foreground" />
-                              </div>
-                            )}
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Format Selection */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-medium text-muted-foreground">Target Format</label>
-                    <div className="grid w-full grid-cols-2 gap-2 sm:grid-cols-3">
-                      {['jpg', 'png', 'webp', 'avif', 'ico'].map(fmt => {
-                        const current = getCurrentSettings();
-                        return (
-                          <button
-                            key={fmt}
-                            type="button"
-                            onClick={() => {
-                              updateCurrentSettings({ targetFormat: fmt, formatPreset: "custom" });
-                            }}
-                            className={cn(
-                              "flex min-w-0 items-center justify-center gap-1.5 px-2 py-2.5 sm:px-3 sm:py-3 text-xs sm:text-sm rounded-lg border-2 transition-all uppercase font-medium",
-                              current.targetFormat === fmt
-                                ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground shadow-sm"
-                                : "border-border hover:border-border text-muted-foreground"
+                                ? "bg-primary text-primary-foreground"
+                                : "bg-muted text-primary-text"
                             )}
                           >
-                            {fmt}
-                            {current.targetFormat === fmt && <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 shrink-0" />}
-                          </button>
-                        );
-                      })}
-                    </div>
-                    {getCurrentSettings().targetFormat === "ico" && (
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        ICO exports standard favicon sizes (16, 32, 48px). Best for browser icons.
-                      </p>
-                    )}
-                    {getCurrentSettings().targetFormat === "avif" && (
-                      <p className="text-xs text-muted-foreground leading-relaxed">
-                        AVIF offers strong compression for modern browsers. Quality slider applies.
-                      </p>
-                    )}
+                            <PresetIcon className="h-3.5 w-3.5" aria-hidden />
+                          </div>
+                          <div className="truncate font-semibold">{preset.label}</div>
+                          {requiresAuth && (
+                            <div className="absolute right-1 top-1 z-10">
+                              <Lock className="h-3 w-3 text-muted-foreground" />
+                            </div>
+                          )}
+                        </button>
+                      );
+                    })}
                   </div>
+                </div>
 
-                  {/* Quality Slider */}
-                  {getCurrentSettings().targetFormat !== "ico" && (
+                {/* Format Selection */}
+                <div className="space-y-3">
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <FileImage className="h-4 w-4 text-primary-text" aria-hidden />
+                    Target Format
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {["jpg", "png", "webp", "avif", "ico"].map((fmt) => {
+                      const current = getCurrentSettings();
+                      const active = current.targetFormat === fmt;
+                      return (
+                        <button
+                          key={fmt}
+                          type="button"
+                          onClick={() => {
+                            updateCurrentSettings({ targetFormat: fmt, formatPreset: "custom" });
+                          }}
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-lg border px-3 py-1.5 text-xs font-semibold uppercase transition-all",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          )}
+                        >
+                          {fmt}
+                          {active && <CheckCircle className="h-3.5 w-3.5 shrink-0" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {getCurrentSettings().targetFormat === "ico" && (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      ICO exports standard favicon sizes (16, 32, 48px). Best for browser icons.
+                    </p>
+                  )}
+                  {getCurrentSettings().targetFormat === "avif" && (
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      AVIF offers strong compression for modern browsers. Quality slider applies.
+                    </p>
+                  )}
+                </div>
+
+                {/* Quality Slider */}
+                {getCurrentSettings().targetFormat !== "ico" && (
                   <div className="space-y-3">
-                    <div className="flex justify-between items-center">
-                      <label className="text-sm font-medium text-muted-foreground">Quality</label>
-                      <span className="text-sm font-bold text-primary">{getCurrentSettings().quality}%</span>
+                    <div className="flex items-center justify-between">
+                      <label className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                        <Gauge className="h-4 w-4 text-primary-text" aria-hidden />
+                        Quality
+                      </label>
+                      <span className="text-sm font-bold tabular-nums text-primary-text">
+                        {getCurrentSettings().quality}%
+                      </span>
                     </div>
                     <input
                       type="range"
@@ -872,110 +1148,121 @@ export default function ConvertImage() {
                       max="100"
                       value={getCurrentSettings().quality}
                       onChange={(e) => updateCurrentSettings({ quality: Number(e.target.value) })}
-                      className="w-full h-2 bg-muted rounded-lg appearance-none cursor-pointer accent-primary"
+                      className="h-2 w-full cursor-pointer appearance-none rounded-lg bg-muted accent-primary"
                     />
                     <div className="flex justify-between text-xs text-muted-foreground">
                       <span>Low</span>
                       <span>High</span>
                     </div>
-                    {getCurrentSettings().targetFormat === 'png' && (
-                      <p className="text-xs text-muted-foreground italic">PNG uses lossless compression</p>
+                    {getCurrentSettings().targetFormat === "png" && (
+                      <p className="text-xs italic text-muted-foreground">PNG uses lossless compression</p>
                     )}
                   </div>
-                  )}
+                )}
 
-                  {/* Format-Specific Options */}
-                  {getCurrentSettings().targetFormat === 'png' && (
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-3 p-2 border rounded-lg hover:bg-muted/40 cursor-pointer transition-all">
-                        <input
-                          type="checkbox"
-                          checked={getCurrentSettings().preserveTransparency}
-                          onChange={(e) => updateCurrentSettings({ preserveTransparency: e.target.checked })}
-                          className="w-4 h-4 accent-primary"
-                        />
-                        <span className="text-sm font-medium text-foreground">Preserve Transparency</span>
-                      </label>
-                    </div>
-                  )}
-
-                  {getCurrentSettings().targetFormat === 'jpg' && (
-                    <div className="space-y-2">
-                      <label className="flex items-center gap-3 p-2 border rounded-lg hover:bg-muted/40 cursor-pointer transition-all">
-                        <input
-                          type="checkbox"
-                          checked={getCurrentSettings().progressiveJpeg}
-                          onChange={(e) => updateCurrentSettings({ progressiveJpeg: e.target.checked })}
-                          className="w-4 h-4 accent-primary"
-                        />
-                        <span className="text-sm font-medium text-foreground">Progressive JPEG</span>
-                      </label>
-                    </div>
-                  )}
-
-                  {/* Rotation */}
-                  <div className="space-y-3">
-                    <label className="text-sm font-medium text-muted-foreground">Rotation</label>
-                    <div className="grid w-full grid-cols-4 gap-1.5 sm:gap-2">
-                      {[0, 90, 180, 270].map((angle) => {
-                        const current = getCurrentSettings();
-                        return (
-                          <button
-                            key={angle}
-                            type="button"
-                            onClick={() => updateCurrentSettings({ rotation: angle })}
-                            className={cn(
-                              "min-w-0 px-1 py-2 sm:px-3 text-xs sm:text-sm rounded-lg border-2 transition-all font-medium tabular-nums",
-                              current.rotation === angle
-                                ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
-                                : "border-border hover:border-border text-muted-foreground"
-                            )}
-                          >
-                            {angle}°
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Advanced Options Dropdown */}
+                {/* Format-Specific Options */}
+                {getCurrentSettings().targetFormat === "png" && (
                   <div className="space-y-2">
-                    <button
-                      onClick={() => setAdvancedOptionsOpen(!advancedOptionsOpen)}
-                      className="w-full flex items-center justify-between p-3 border-2 rounded-lg hover:bg-muted/40 transition-all"
-                    >
-                      <span className="text-sm font-semibold text-foreground flex items-center gap-2">
-                        <Settings2 className="h-4 w-4" />
-                        Advanced Options
-                      </span>
-                      {advancedOptionsOpen ? (
-                        <ChevronUp className="h-4 w-4 text-muted-foreground" />
-                      ) : (
-                        <ChevronDown className="h-4 w-4 text-muted-foreground" />
-                      )}
-                    </button>
+                    <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-2.5 transition-all hover:bg-muted/40">
+                      <input
+                        type="checkbox"
+                        checked={getCurrentSettings().preserveTransparency}
+                        onChange={(e) => updateCurrentSettings({ preserveTransparency: e.target.checked })}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <span className="text-sm font-medium text-foreground">Preserve Transparency</span>
+                    </label>
+                  </div>
+                )}
 
-                    {advancedOptionsOpen && (() => {
+                {getCurrentSettings().targetFormat === "jpg" && (
+                  <div className="space-y-2">
+                    <label className="flex cursor-pointer items-center gap-3 rounded-lg border border-border p-2.5 transition-all hover:bg-muted/40">
+                      <input
+                        type="checkbox"
+                        checked={getCurrentSettings().progressiveJpeg}
+                        onChange={(e) => updateCurrentSettings({ progressiveJpeg: e.target.checked })}
+                        className="h-4 w-4 accent-primary"
+                      />
+                      <span className="text-sm font-medium text-foreground">Progressive JPEG</span>
+                    </label>
+                  </div>
+                )}
+
+                {/* Rotation */}
+                <div className="space-y-3">
+                  <label className="inline-flex items-center gap-2 text-sm font-semibold text-foreground">
+                    <RotateCcw className="h-4 w-4 text-primary-text" aria-hidden />
+                    Rotation
+                  </label>
+                  <div className="flex flex-wrap gap-1.5">
+                    {[0, 90, 180, 270].map((angle) => {
+                      const current = getCurrentSettings();
+                      const active = current.rotation === angle;
+                      return (
+                        <button
+                          key={angle}
+                          type="button"
+                          onClick={() => updateCurrentSettings({ rotation: angle })}
+                          className={cn(
+                            "min-w-[3.25rem] rounded-lg border px-3 py-1.5 text-xs font-semibold tabular-nums transition-all",
+                            active
+                              ? "border-primary bg-primary text-primary-foreground"
+                              : "border-border bg-card text-muted-foreground hover:border-primary/40 hover:text-foreground"
+                          )}
+                        >
+                          {angle}°
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Advanced Options Dropdown */}
+                <div className="space-y-2">
+                  <button
+                    onClick={() => setAdvancedOptionsOpen(!advancedOptionsOpen)}
+                    className="flex w-full items-center justify-between rounded-lg border border-border p-3 transition-all hover:border-primary/30 hover:bg-muted/40"
+                  >
+                    <span className="flex items-center gap-2 text-sm font-semibold text-foreground">
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-muted text-primary-text">
+                        <Settings2 className="h-4 w-4" />
+                      </span>
+                      Advanced Options
+                    </span>
+                    {advancedOptionsOpen ? (
+                      <ChevronUp className="h-4 w-4 text-muted-foreground" />
+                    ) : (
+                      <ChevronDown className="h-4 w-4 text-muted-foreground" />
+                    )}
+                  </button>
+
+                  {advancedOptionsOpen &&
+                    (() => {
                       // Check each sub-feature individually
                       const resizeFree = settings?.features?.imageConverter?.advancedOptions?.resize ?? false;
-                      const preserveMetadataFree = settings?.features?.imageConverter?.advancedOptions?.preserveMetadata ?? false;
-                      const watermarkFree = settings?.features?.imageConverter?.advancedOptions?.watermark ?? false;
-                      const customFileNamesFree = settings?.features?.imageConverter?.advancedOptions?.customFileNames ?? false;
-                      const showPreviewFree = settings?.features?.imageConverter?.advancedOptions?.showPreview ?? false;
-                      
+                      const preserveMetadataFree =
+                        settings?.features?.imageConverter?.advancedOptions?.preserveMetadata ?? false;
+                      const watermarkFree =
+                        settings?.features?.imageConverter?.advancedOptions?.watermark ?? false;
+                      const customFileNamesFree =
+                        settings?.features?.imageConverter?.advancedOptions?.customFileNames ?? false;
+                      const showPreviewFree =
+                        settings?.features?.imageConverter?.advancedOptions?.showPreview ?? false;
+
                       return (
-                        <div className="space-y-3 border-2 rounded-lg p-4 bg-muted/40">
+                        <div className="space-y-3 rounded-lg border border-border bg-muted/40 p-4">
                           {/* Resize Option */}
                           <div className="space-y-3">
                             {(() => {
                               const requiresAuth = !resizeFree && !user;
                               return (
-                                <label 
+                                <label
                                   className={cn(
-                                    "flex items-center gap-3 p-2 border rounded-lg hover:bg-card cursor-pointer transition-all bg-card relative",
+                                    "relative flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-all hover:bg-card",
                                     requiresAuth && "opacity-75"
                                   )}
-                                  style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
+                                  style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
                                   onClick={(e) => {
                                     if (requiresAuth) {
                                       e.preventDefault();
@@ -999,66 +1286,80 @@ export default function ConvertImage() {
                                       }
                                       updateCurrentSettings({ resizeEnabled: e.target.checked });
                                     }}
-                                    className="w-4 h-4 accent-primary"
+                                    className="h-4 w-4 accent-primary"
                                   />
-                                  <span className="text-sm font-medium text-foreground">Resize During Conversion</span>
+                                  <span className="text-sm font-medium text-foreground">
+                                    Resize During Conversion
+                                  </span>
                                   {requiresAuth && (
-                                    <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                                    <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
                                   )}
                                 </label>
                               );
                             })()}
-                          {getCurrentSettings().resizeEnabled && (
-                            <div className="bg-card rounded-lg p-3 space-y-3 border border-border">
-                              <div className="grid grid-cols-2 gap-2">
-                                <div>
-                                  <label className="text-xs text-muted-foreground mb-1 block">Width (px)</label>
-                                  <input
-                                    type="number"
-                                    value={getCurrentSettings().resizeWidth}
-                                    onChange={(e) => updateCurrentSettings({ resizeWidth: Number(e.target.value) })}
-                                    className="input-theme"
-                                    min="1"
-                                  />
+                            {getCurrentSettings().resizeEnabled && (
+                              <div className="space-y-3 rounded-lg border border-border bg-card p-3">
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div>
+                                    <label className="mb-1 block text-xs text-muted-foreground">
+                                      Width (px)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      value={getCurrentSettings().resizeWidth}
+                                      onChange={(e) =>
+                                        updateCurrentSettings({ resizeWidth: Number(e.target.value) })
+                                      }
+                                      className="input-theme"
+                                      min="1"
+                                    />
+                                  </div>
+                                  <div>
+                                    <label className="mb-1 block text-xs text-muted-foreground">
+                                      Height (px)
+                                    </label>
+                                    <input
+                                      type="number"
+                                      value={getCurrentSettings().resizeHeight}
+                                      onChange={(e) =>
+                                        updateCurrentSettings({ resizeHeight: Number(e.target.value) })
+                                      }
+                                      className="input-theme"
+                                      min="1"
+                                    />
+                                  </div>
                                 </div>
                                 <div>
-                                  <label className="text-xs text-muted-foreground mb-1 block">Height (px)</label>
-                                  <input
-                                    type="number"
-                                    value={getCurrentSettings().resizeHeight}
-                                    onChange={(e) => updateCurrentSettings({ resizeHeight: Number(e.target.value) })}
+                                  <label className="mb-1 block text-xs text-muted-foreground">
+                                    Resize Mode
+                                  </label>
+                                  <select
+                                    value={getCurrentSettings().resizeMode}
+                                    onChange={(e) =>
+                                      updateCurrentSettings({ resizeMode: e.target.value })
+                                    }
                                     className="input-theme"
-                                    min="1"
-                                  />
+                                  >
+                                    <option value="fit">Fit (maintain aspect)</option>
+                                    <option value="fill">Fill (crop to fit)</option>
+                                    <option value="exact">Exact (may distort)</option>
+                                  </select>
                                 </div>
                               </div>
-                              <div>
-                                <label className="text-xs text-muted-foreground mb-1 block">Resize Mode</label>
-                                <select
-                                  value={getCurrentSettings().resizeMode}
-                                  onChange={(e) => updateCurrentSettings({ resizeMode: e.target.value })}
-                                  className="input-theme"
-                                >
-                                  <option value="fit">Fit (maintain aspect)</option>
-                                  <option value="fill">Fill (crop to fit)</option>
-                                  <option value="exact">Exact (may distort)</option>
-                                </select>
-                              </div>
-                            </div>
-                          )}
-                        </div>
+                            )}
+                          </div>
 
                           {/* Metadata Option */}
                           <div className="space-y-2">
                             {(() => {
                               const requiresAuth = !preserveMetadataFree && !user;
                               return (
-                                <label 
+                                <label
                                   className={cn(
-                                    "flex items-center gap-3 p-2 border rounded-lg hover:bg-card cursor-pointer transition-all bg-card relative",
+                                    "relative flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-all hover:bg-card",
                                     requiresAuth && "opacity-75"
                                   )}
-                                  style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
+                                  style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
                                   onClick={(e) => {
                                     if (requiresAuth) {
                                       e.preventDefault();
@@ -1082,11 +1383,13 @@ export default function ConvertImage() {
                                       }
                                       updateCurrentSettings({ preserveMetadata: e.target.checked });
                                     }}
-                                    className="w-4 h-4 accent-primary"
+                                    className="h-4 w-4 accent-primary"
                                   />
-                                  <span className="text-sm font-medium text-foreground">Preserve EXIF Metadata</span>
+                                  <span className="text-sm font-medium text-foreground">
+                                    Preserve EXIF Metadata
+                                  </span>
                                   {requiresAuth && (
-                                    <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                                    <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
                                   )}
                                 </label>
                               );
@@ -1098,12 +1401,12 @@ export default function ConvertImage() {
                             {(() => {
                               const requiresAuth = !watermarkFree && !user;
                               return (
-                                <label 
+                                <label
                                   className={cn(
-                                    "flex items-center gap-3 p-2 border rounded-lg hover:bg-card cursor-pointer transition-all bg-card relative",
+                                    "relative flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-all hover:bg-card",
                                     requiresAuth && "opacity-75"
                                   )}
-                                  style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
+                                  style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
                                   onClick={(e) => {
                                     if (requiresAuth) {
                                       e.preventDefault();
@@ -1127,50 +1430,54 @@ export default function ConvertImage() {
                                       }
                                       updateCurrentSettings({ watermarkEnabled: e.target.checked });
                                     }}
-                                    className="w-4 h-4 accent-primary"
+                                    className="h-4 w-4 accent-primary"
                                   />
                                   <span className="text-sm font-medium text-foreground">Add Watermark</span>
                                   {requiresAuth && (
-                                    <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                                    <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
                                   )}
                                 </label>
                               );
                             })()}
-                          {getCurrentSettings().watermarkEnabled && (
-                            <div className="bg-card rounded-lg p-3 space-y-2 border border-border">
-                              <input
-                                type="text"
-                                placeholder="Watermark text"
-                                value={getCurrentSettings().watermarkText}
-                                onChange={(e) => updateCurrentSettings({ watermarkText: e.target.value })}
-                                className="input-theme"
-                              />
-                              <select
-                                value={getCurrentSettings().watermarkPosition}
-                                onChange={(e) => updateCurrentSettings({ watermarkPosition: e.target.value })}
-                                className="input-theme"
-                              >
-                                <option value="top-left">Top Left</option>
-                                <option value="top-right">Top Right</option>
-                                <option value="bottom-left">Bottom Left</option>
-                                <option value="bottom-right">Bottom Right</option>
-                                <option value="center">Center</option>
-                              </select>
-                            </div>
-                          )}
-                        </div>
+                            {getCurrentSettings().watermarkEnabled && (
+                              <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+                                <input
+                                  type="text"
+                                  placeholder="Watermark text"
+                                  value={getCurrentSettings().watermarkText}
+                                  onChange={(e) =>
+                                    updateCurrentSettings({ watermarkText: e.target.value })
+                                  }
+                                  className="input-theme"
+                                />
+                                <select
+                                  value={getCurrentSettings().watermarkPosition}
+                                  onChange={(e) =>
+                                    updateCurrentSettings({ watermarkPosition: e.target.value })
+                                  }
+                                  className="input-theme"
+                                >
+                                  <option value="top-left">Top Left</option>
+                                  <option value="top-right">Top Right</option>
+                                  <option value="bottom-left">Bottom Left</option>
+                                  <option value="bottom-right">Bottom Right</option>
+                                  <option value="center">Center</option>
+                                </select>
+                              </div>
+                            )}
+                          </div>
 
                           {/* Batch Rename */}
                           <div className="space-y-2">
                             {(() => {
                               const requiresAuth = !customFileNamesFree && !user;
                               return (
-                                <label 
+                                <label
                                   className={cn(
-                                    "flex items-center gap-3 p-2 border rounded-lg hover:bg-card cursor-pointer transition-all bg-card relative",
+                                    "relative flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-all hover:bg-card",
                                     requiresAuth && "opacity-75"
                                   )}
-                                  style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
+                                  style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
                                   onClick={(e) => {
                                     if (requiresAuth) {
                                       e.preventDefault();
@@ -1194,42 +1501,44 @@ export default function ConvertImage() {
                                       }
                                       setBatchRename(e.target.checked);
                                     }}
-                                    className="w-4 h-4 accent-primary"
+                                    className="h-4 w-4 accent-primary"
                                   />
-                                  <span className="text-sm font-medium text-foreground">Custom File Names</span>
+                                  <span className="text-sm font-medium text-foreground">
+                                    Custom File Names
+                                  </span>
                                   {requiresAuth && (
-                                    <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                                    <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
                                   )}
                                 </label>
                               );
                             })()}
-                          {batchRename && (
-                            <div className="bg-card rounded-lg p-3 space-y-2 border border-border">
-                              <input
-                                type="text"
-                                placeholder="{original} or image_{index}"
-                                value={renamePattern}
-                                onChange={(e) => setRenamePattern(e.target.value)}
-                                className="w-full px-2 py-1 text-sm border rounded-md font-mono text-xs"
-                              />
-                              <p className="text-xs text-muted-foreground">
-                                Use {"{original}"} for original name, {"{index}"} for number
-                              </p>
-                            </div>
-                          )}
-                        </div>
+                            {batchRename && (
+                              <div className="space-y-2 rounded-lg border border-border bg-card p-3">
+                                <input
+                                  type="text"
+                                  placeholder="{original} or image_{index}"
+                                  value={renamePattern}
+                                  onChange={(e) => setRenamePattern(e.target.value)}
+                                  className="w-full rounded-md border px-2 py-1 font-mono text-xs"
+                                />
+                                <p className="text-xs text-muted-foreground">
+                                  Use {"{original}"} for original name, {"{index}"} for number
+                                </p>
+                              </div>
+                            )}
+                          </div>
 
                           {/* Preview Toggle */}
                           <div className="space-y-2">
                             {(() => {
                               const requiresAuth = !showPreviewFree && !user;
                               return (
-                                <label 
+                                <label
                                   className={cn(
-                                    "flex items-center gap-3 p-2 border rounded-lg hover:bg-card cursor-pointer transition-all bg-card relative",
+                                    "relative flex cursor-pointer items-center gap-3 rounded-lg border border-border bg-card p-2.5 transition-all hover:bg-card",
                                     requiresAuth && "opacity-75"
                                   )}
-                                  style={requiresAuth ? { filter: 'blur(0.5px)' } : {}}
+                                  style={requiresAuth ? { filter: "blur(0.5px)" } : {}}
                                   onClick={(e) => {
                                     if (requiresAuth) {
                                       e.preventDefault();
@@ -1253,11 +1562,13 @@ export default function ConvertImage() {
                                       }
                                       setShowPreview(e.target.checked);
                                     }}
-                                    className="w-4 h-4 accent-primary"
+                                    className="h-4 w-4 accent-primary"
                                   />
-                                  <span className="text-sm font-medium text-foreground">Show Preview Before Conversion</span>
+                                  <span className="text-sm font-medium text-foreground">
+                                    Show Preview Before Conversion
+                                  </span>
                                   {requiresAuth && (
-                                    <Lock className="w-4 h-4 text-muted-foreground ml-auto" />
+                                    <Lock className="ml-auto h-4 w-4 text-muted-foreground" />
                                   )}
                                 </label>
                               );
@@ -1266,235 +1577,14 @@ export default function ConvertImage() {
                         </div>
                       );
                     })()}
-                  </div>
-
+                </div>
               </ToolSettingsPanel>
-
-              {/* Main: File List */}
-              <ToolFilesPanel
-                title="Files"
-                total={files.length}
-                completed={Object.values(results).filter((r) => r.status === "done").length}
-                processing={Object.values(results).filter((r) => r.status === "processing").length}
-                actions={
-                  <>
-                    {Object.values(results).some((r) => r.status === "done") && (
-                      <div className="w-full rounded-xl border border-border bg-muted/40 p-3.5">
-                        <label
-                          htmlFor="zip-file-name"
-                          className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wide text-muted-foreground"
-                        >
-                          ZIP file name
-                        </label>
-                        <input
-                          id="zip-file-name"
-                          type="text"
-                          value={zipFileName}
-                          onChange={(e) => setZipFileName(e.target.value)}
-                          placeholder="converted_images"
-                          autoComplete="off"
-                          className="h-9 w-full rounded-lg border border-border bg-card px-3 text-sm text-foreground shadow-sm placeholder:text-muted-foreground focus:border-brand-mid focus:outline-none focus:ring-2 focus:ring-brand-mid/20"
-                        />
-                        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-                          Saved as <span className="rounded bg-card px-1 font-mono text-[0.8rem] text-muted-foreground ring-1 ring-border">.zip</span>
-                          {" — "}edit before Download All
-                        </p>
-                      </div>
-                    )}
-                    <div className="flex w-full flex-wrap items-center gap-2 sm:justify-end">
-                      <Button
-                        size="sm"
-                        onClick={processAll}
-                        disabled={processing}
-                        className="h-9 rounded-lg bg-primary px-4 font-semibold text-primary-foreground shadow-sm hover:bg-primary-hover disabled:opacity-60 focus-visible:ring-2 focus-visible:ring-primary/40"
-                      >
-                        {processing ? (
-                          <>
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Converting...
-                          </>
-                        ) : (
-                          <>
-                            <RefreshCw className="mr-2 h-4 w-4" /> Convert All
-                          </>
-                        )}
-                      </Button>
-                      {Object.values(results).some((r) => r.status === "done") && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={downloadAll}
-                          className="h-9 rounded-lg border-border bg-card font-medium text-foreground shadow-sm hover:bg-muted/40"
-                        >
-                          <Download className="mr-2 h-4 w-4" /> Download All
-                        </Button>
-                      )}
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={clearAll}
-                        className="h-9 rounded-lg border-red-200 bg-card font-medium text-red-600 shadow-sm hover:bg-red-50 hover:text-red-700"
-                      >
-                        <Trash2 className="mr-2 h-4 w-4" /> Clear All
-                      </Button>
-                    </div>
-                  </>
-                }
-              >
-                {files.map((file, idx) => {
-                  const res = results[file.name];
-                  const preview = previewUrls[file.name];
-                  const isSelected = selectedFile === file.name;
-                  const fileSettingsForThis = fileSettings[file.name] || { targetFormat };
-
-                  return (
-                    <Card 
-                      key={file.name + idx} 
-                      className={cn(
-                        "overflow-hidden border-2 shadow-sm hover:shadow-md transition-all cursor-pointer",
-                        isSelected 
-                          ? "border-primary bg-brand-sky/30 shadow-md" 
-                          : "border-border hover:border-brand-mid"
-                      )}
-                      onClick={() => setSelectedFile(file.name)}
-                    >
-                      <div className="flex items-center p-3 gap-4">
-                        {/* Preview */}
-                        <div className="w-16 h-16 bg-muted rounded-lg flex-shrink-0 overflow-hidden relative border">
-                          {preview ? (
-                            <img src={preview} className="w-full h-full object-cover" />
-                          ) : (
-                            <div className="flex items-center justify-center w-full h-full text-xs font-bold text-muted-foreground uppercase">
-                              {file.name.split('.').pop()}
-                            </div>
-                          )}
-                        </div>
-
-                        {/* Info */}
-                        <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-start">
-                            <h4 className="font-medium truncate pr-4 text-foreground">{file.name}</h4>
-
-                            {/* Actions */}
-                            <div className="flex items-center gap-1">
-                              {res?.status === "done" && (
-                                <>
-                                  <Button 
-                                    size="icon" 
-                                    variant="ghost" 
-                                    className="h-8 w-8 text-primary hover:text-brand-navy" 
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      openViewModal(file, res);
-                                    }}
-                                    title="View before/after"
-                                  >
-                                    <Eye className="w-4 h-4" />
-                                  </Button>
-                                  <Button 
-                                    size="icon" 
-                                    variant="ghost" 
-                                    className="h-8 w-8 text-primary" 
-                                    onClick={(e) => {
-                                      e.stopPropagation();
-                                      const url = URL.createObjectURL(res.blob);
-                                      const a = document.createElement("a");
-                                      a.href = url;
-                                      let downloadName;
-                                      if (batchRename && renamePattern) {
-                                        const originalName = file.name.substring(0, file.name.lastIndexOf("."));
-                                        const fileIndex = files.findIndex(f => f.name === file.name);
-                                        downloadName = renamePattern
-                                          .replace(/{original}/g, originalName)
-                                          .replace(/{index}/g, (fileIndex + 1).toString())
-                                          .replace(/{format}/g, res.ext) + "." + res.ext;
-                                      } else {
-                                        downloadName = file.name.substring(0, file.name.lastIndexOf(".")) + "." + res.ext;
-                                      }
-                                      a.download = downloadName;
-                                      a.click();
-                                      URL.revokeObjectURL(url);
-                                    }}
-                                    title="Download"
-                                  >
-                                    <Download className="w-4 h-4" />
-                                  </Button>
-                                </>
-                              )}
-                              <Button 
-                                size="icon" 
-                                variant="ghost" 
-                                className="h-8 w-8 text-muted-foreground hover:text-red-500" 
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeFile(file.name);
-                                }} 
-                                title="Remove"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </div>
-                          </div>
-
-                          <div className="flex flex-wrap items-center gap-2 text-sm mt-1">
-                            <Badge variant="secondary" className="font-normal text-muted-foreground bg-muted hover:bg-muted">
-                              {formatSize(file.size)}
-                            </Badge>
-
-                            <ArrowRight className="w-3 h-3 text-muted-foreground/50 shrink-0" />
-
-                            {res?.status === "done" ? (
-                              <>
-                                <Badge className="bg-brand-sky text-brand-navy hover:bg-brand-sky border-brand-mid/30 dark:bg-accent dark:text-foreground">
-                                  {formatSize(res.size)}
-                                </Badge>
-                                {res.percent !== 0 && (
-                                  <span className={cn(
-                                    "text-xs font-bold ml-1",
-                                    res.percent > 0 ? "text-primary" : "text-red-600"
-                                  )}>
-                                    ({res.percent > 0 ? '-' : '+'}{Math.abs(res.percent)}%)
-                                  </span>
-                                )}
-                                <Badge variant="outline" className="border-brand-mid/30 text-brand-navy dark:text-foreground uppercase">
-                                  {res.ext}
-                                </Badge>
-                              </>
-                            ) : (
-                              <Badge variant="outline" className="text-muted-foreground border-dashed border-border uppercase">
-                                To {fileSettingsForThis.targetFormat}
-                              </Badge>
-                            )}
-
-                            {res?.status === "error" && (
-                              <Badge variant="destructive">Error</Badge>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      {res?.status === "processing" && (
-                        <div className="px-3 pb-3 space-y-1">
-                          <div className="flex justify-between items-center text-xs">
-                            <span className="text-primary font-medium">Processing...</span>
-                            <span className="text-primary font-bold">{res.progress || 0}%</span>
-                          </div>
-                          <div className="h-2 bg-brand-sky rounded-full overflow-hidden">
-                            <div 
-                              className="h-full bg-gradient-to-r from-primary to-brand-navy transition-all duration-300 ease-out"
-                              style={{ width: `${res.progress || 0}%` }}
-                            />
-                          </div>
-                        </div>
-                      )}
-                    </Card>
-                  )
-                })}
-              </ToolFilesPanel>
             </ToolWorkspace>
-          )}
-        </div>
-    </ToolPageShell>
+          </>
+        )}
+      </ToolPageShell>
 
-    {/* Auth Modal */}
+      {/* Auth Modal */}
       <AuthModal
         isOpen={authModalOpen}
         onClose={() => setAuthModalOpen(false)}
@@ -1503,64 +1593,54 @@ export default function ConvertImage() {
 
       {/* View Modal - Before/After Comparison */}
       {viewingFile && (
-        <div 
-          className="fixed inset-0 bg-black/70 z-50 flex items-center justify-center p-4"
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-3 sm:p-4 backdrop-blur-[2px]"
           onClick={closeViewModal}
         >
-          <div 
-            className="bg-card rounded-lg shadow-2xl max-w-7xl w-full max-h-[95vh] overflow-auto"
+          <div
+            className="flex max-h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-xl border border-border bg-card shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header */}
-            <div className="sticky top-0 bg-card border-b border-border px-6 py-4 flex justify-between items-center z-10">
-              <div>
-                <h3 className="text-xl font-bold text-foreground">{viewingFile.file.name}</h3>
-                <p className="text-sm text-muted-foreground mt-1">Before & After Comparison</p>
+            <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-5 py-3.5">
+              <div className="min-w-0">
+                <h3 className="truncate text-lg font-bold text-foreground">{viewingFile.file.name}</h3>
+                <p className="text-sm text-muted-foreground">Before & After Comparison</p>
               </div>
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={closeViewModal}
-                className="h-8 w-8"
-              >
-                <X className="w-5 h-5" />
+              <Button size="icon" variant="ghost" onClick={closeViewModal} className="h-8 w-8 shrink-0">
+                <X className="h-5 w-5" />
               </Button>
             </div>
 
-            {/* Content */}
-            <div className="p-6">
-              <div className="grid md:grid-cols-2 gap-6 mb-6">
-                {/* Before Image */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold text-foreground flex items-center gap-2">
-                      <Badge variant="secondary" className="bg-muted">BEFORE</Badge>
-                    </h4>
-                  </div>
-                  <div className="border-2 border-border rounded-lg overflow-hidden bg-muted/40 flex items-center justify-center min-h-[400px]">
-                    <img 
-                      src={viewingFile.beforeUrl} 
-                      alt="Before" 
-                      className="max-w-full max-h-[80vh] w-auto h-auto object-contain"
+            <div className="overflow-y-auto p-4 sm:p-5">
+              <div className="mb-4 grid gap-4 sm:grid-cols-2 sm:gap-5">
+                <div className="space-y-2.5">
+                  <Badge variant="secondary" className="bg-muted text-xs">
+                    BEFORE
+                  </Badge>
+                  <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/40 sm:min-h-[360px]">
+                    <img
+                      src={viewingFile.beforeUrl}
+                      alt="Before"
+                      className="max-h-[70vh] max-w-full object-contain"
                       loading="eager"
                       decoding="async"
                     />
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Format:</span>
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Format</span>
                       <Badge variant="outline" className="uppercase">
                         {getFileType(viewingFile.file.name)}
                       </Badge>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Size:</span>
-                      <span className="font-medium">{formatSize(viewingFile.file.size)}</span>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Size</span>
+                      <span className="font-medium tabular-nums">{formatSize(viewingFile.file.size)}</span>
                     </div>
                     {viewingFile.beforeDimensions && (
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Dimensions:</span>
-                        <span className="font-medium">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">Dimensions</span>
+                        <span className="font-medium tabular-nums">
                           {viewingFile.beforeDimensions.width} × {viewingFile.beforeDimensions.height}px
                         </span>
                       </div>
@@ -1568,50 +1648,49 @@ export default function ConvertImage() {
                   </div>
                 </div>
 
-                {/* After Image */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold text-foreground flex items-center gap-2">
-                      <Badge className="bg-brand-sky text-brand-navy border-brand-mid/30">AFTER</Badge>
-                    </h4>
-                  </div>
-                  <div className="border-2 border-brand-mid/30 rounded-lg overflow-hidden bg-muted/40 flex items-center justify-center min-h-[400px]">
-                    <img 
-                      src={viewingFile.afterUrl} 
-                      alt="After" 
-                      className="max-w-full max-h-[80vh] w-auto h-auto object-contain"
+                <div className="space-y-2.5">
+                  <Badge className="border-border bg-accent text-xs text-accent-foreground">AFTER</Badge>
+                  <div className="flex min-h-[280px] items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/40 sm:min-h-[360px]">
+                    <img
+                      src={viewingFile.afterUrl}
+                      alt="After"
+                      className="max-h-[70vh] max-w-full object-contain"
                       loading="eager"
                       decoding="async"
                     />
                   </div>
-                  <div className="space-y-2 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Format:</span>
-                      <Badge className="bg-brand-sky text-brand-navy border-brand-mid/30 uppercase">
+                  <div className="space-y-1.5 text-sm">
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Format</span>
+                      <Badge className="border-border bg-accent uppercase text-accent-foreground">
                         {viewingFile.result.ext}
                       </Badge>
                     </div>
-                    <div className="flex justify-between">
-                      <span className="text-muted-foreground">Size:</span>
-                      <span className={cn(
-                        "font-medium",
-                        viewingFile.result.percent > 0 ? "text-primary" : viewingFile.result.percent < 0 ? "text-red-600" : "text-muted-foreground"
-                      )}>
+                    <div className="flex justify-between gap-2">
+                      <span className="text-muted-foreground">Size</span>
+                      <span
+                        className={cn(
+                          "font-medium tabular-nums",
+                          viewingFile.result.percent > 0
+                            ? "text-primary-text"
+                            : viewingFile.result.percent < 0
+                              ? "text-destructive"
+                              : "text-muted-foreground"
+                        )}
+                      >
                         {formatSize(viewingFile.result.size)}
                         {viewingFile.result.percent !== 0 && (
-                          <span className={cn(
-                            "ml-2",
-                            viewingFile.result.percent > 0 ? "text-primary" : "text-red-600"
-                          )}>
-                            ({viewingFile.result.percent > 0 ? '-' : '+'}{Math.abs(viewingFile.result.percent)}%)
+                          <span className="ml-1.5">
+                            ({viewingFile.result.percent > 0 ? "-" : "+"}
+                            {Math.abs(viewingFile.result.percent)}%)
                           </span>
                         )}
                       </span>
                     </div>
                     {viewingFile.afterDimensions && (
-                      <div className="flex justify-between">
-                        <span className="text-muted-foreground">Dimensions:</span>
-                        <span className="font-medium">
+                      <div className="flex justify-between gap-2">
+                        <span className="text-muted-foreground">Dimensions</span>
+                        <span className="font-medium tabular-nums">
                           {viewingFile.afterDimensions.width} × {viewingFile.afterDimensions.height}px
                         </span>
                       </div>
@@ -1620,32 +1699,33 @@ export default function ConvertImage() {
                 </div>
               </div>
 
-              {/* Summary Stats */}
-              <div className="border-t border-border pt-4 mt-4">
-                <div className="grid grid-cols-3 gap-4 text-center">
-                  <div className="p-3 bg-muted/40 rounded-lg">
-                    <div className="text-xs text-muted-foreground mb-1">Size Change</div>
-                    <div className={cn(
-                      "text-lg font-bold",
-                      viewingFile.result.percent > 0 ? "text-primary" : viewingFile.result.percent < 0 ? "text-red-600" : "text-muted-foreground"
-                    )}>
-                      {viewingFile.result.percent !== 0 
-                        ? `${viewingFile.result.percent > 0 ? '-' : '+'}${Math.abs(viewingFile.result.percent)}%` 
-                        : '0%'}
-                    </div>
+              <div className="grid grid-cols-3 gap-3 border-t border-border pt-4 text-center">
+                <div className="rounded-lg bg-muted/40 px-2 py-2.5">
+                  <div className="mb-0.5 text-xs text-muted-foreground">Size Change</div>
+                  <div
+                    className={cn(
+                      "text-base font-bold",
+                      viewingFile.result.percent > 0
+                        ? "text-primary-text"
+                        : viewingFile.result.percent < 0
+                          ? "text-destructive"
+                          : "text-muted-foreground"
+                    )}
+                  >
+                    {viewingFile.result.percent !== 0
+                      ? `${viewingFile.result.percent > 0 ? "-" : "+"}${Math.abs(viewingFile.result.percent)}%`
+                      : "0%"}
                   </div>
-                  <div className="p-3 bg-muted/40 rounded-lg">
-                    <div className="text-xs text-muted-foreground mb-1">Saved</div>
-                    <div className="text-lg font-bold text-primary">
-                      {formatSize(viewingFile.result.saved)}
-                    </div>
+                </div>
+                <div className="rounded-lg bg-muted/40 px-2 py-2.5">
+                  <div className="mb-0.5 text-xs text-muted-foreground">Saved</div>
+                  <div className="text-base font-bold text-primary-text">
+                    {formatSize(viewingFile.result.saved)}
                   </div>
-                  <div className="p-3 bg-muted/40 rounded-lg">
-                    <div className="text-xs text-muted-foreground mb-1">Quality</div>
-                    <div className="text-lg font-bold text-primary capitalize">
-                      {quality}
-                    </div>
-                  </div>
+                </div>
+                <div className="rounded-lg bg-muted/40 px-2 py-2.5">
+                  <div className="mb-0.5 text-xs text-muted-foreground">Quality</div>
+                  <div className="truncate text-base font-bold capitalize text-primary-text">{quality}</div>
                 </div>
               </div>
             </div>

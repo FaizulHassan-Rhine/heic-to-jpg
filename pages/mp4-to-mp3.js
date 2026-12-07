@@ -1,8 +1,9 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Music, Download, Loader2, Upload, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Music, Download, Loader2 } from "lucide-react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { Progress } from "../components/ui/progress";
@@ -38,7 +39,7 @@ async function getFFmpeg(onProgress) {
 }
 
 export default function Mp4ToMp3Page() {
-  const inputRef = useRef(null);
+  const [files, setFiles] = useState([]);
   const [file, setFile] = useState(null);
   const [busy, setBusy] = useState(false);
   const [progress, setProgress] = useState(0);
@@ -58,7 +59,12 @@ export default function Mp4ToMp3Page() {
     if (outputUrl) URL.revokeObjectURL(outputUrl);
     setOutputUrl("");
     setFile(f);
+    setFiles([f]);
     setProgress(0);
+  };
+
+  const handleFilesAdded = (newFiles) => {
+    if (newFiles?.[0]) onFile(newFiles[0]);
   };
 
   const convert = async () => {
@@ -104,86 +110,71 @@ export default function Mp4ToMp3Page() {
   };
 
   return (
-    <ToolPageShell containerClassName="max-w-4xl">
+    <ToolPageShell workbench containerClassName="max-w-4xl">
       <div className="space-y-8">
-        <ToolPageHeader
+        <ToolPageHeader align="start"
           title="MP4 to MP3 Converter"
           description="Extract audio from MP4 and other video files to high-quality MP3. Conversion runs in your browser with FFmpeg WASM."
-          badge="Audio • MP4 → MP3"
         />
 
-        <ToolFormCard title="Upload video or audio" icon={Music}>
-          <input
-            ref={inputRef}
-            type="file"
-            accept="video/*,audio/*,.mp4,.mov,.webm,.mkv,.avi,.m4a,.wav"
-            className="hidden"
-            onChange={(e) => onFile(e.target.files?.[0])}
-          />
-          <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={() => inputRef.current?.click()} className="bg-primary hover:bg-primary-hover">
-              <Upload className="w-4 h-4 mr-2" />
-              Choose file
-            </Button>
-            {file && (
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setFile(null);
-                  if (outputUrl) URL.revokeObjectURL(outputUrl);
-                  setOutputUrl("");
-                  setProgress(0);
-                }}
-              >
-                <Trash2 className="w-4 h-4 mr-2" />
-                Clear
-              </Button>
-            )}
-          </div>
-          {file && (
+        <CollapsibleDropzone
+          files={files}
+          setFiles={handleFilesAdded}
+          accept={{
+            "video/*": [".mp4", ".mov", ".webm", ".mkv", ".avi"],
+            "audio/*": [".m4a", ".wav", ".mp3"],
+          }}
+          title="Upload Video or Audio"
+          description="MP4, MOV, WebM, MKV, WAV"
+          limitsText="Max 1 file"
+          maxFiles={1}
+          currentFileCount={files.length}
+        />
+
+        {file && (
+          <ToolFormCard title="Convert to MP3" icon={Music}>
             <p className="text-sm text-muted-foreground">
               Selected: <span className="font-medium text-foreground">{file.name}</span>{" "}
               ({(file.size / (1024 * 1024)).toFixed(1)} MB)
             </p>
-          )}
 
-          <label className="block text-sm space-y-1 max-w-xs">
-            <span className="font-medium">MP3 bitrate</span>
-            <select
-              value={bitrate}
-              onChange={(e) => setBitrate(e.target.value)}
-              className="w-full rounded-lg border border-border bg-card px-3 py-2"
-            >
-              <option value="128">128 kbps</option>
-              <option value="192">192 kbps</option>
-              <option value="256">256 kbps</option>
-              <option value="320">320 kbps</option>
-            </select>
-          </label>
+            <label className="block text-sm space-y-1 max-w-xs">
+              <span className="font-medium text-foreground">MP3 bitrate</span>
+              <select
+                value={bitrate}
+                onChange={(e) => setBitrate(e.target.value)}
+                className="input-theme"
+              >
+                <option value="128">128 kbps</option>
+                <option value="192">192 kbps</option>
+                <option value="256">256 kbps</option>
+                <option value="320">320 kbps</option>
+              </select>
+            </label>
 
-          <Button onClick={convert} disabled={busy || !file} className="bg-primary hover:bg-primary-hover">
-            {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Music className="w-4 h-4 mr-2" />}
-            {busy ? "Converting…" : "Convert to MP3"}
-          </Button>
+            <Button onClick={convert} disabled={busy || !file}>
+              {busy ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Music className="w-4 h-4 mr-2" />}
+              {busy ? "Converting…" : "Convert to MP3"}
+            </Button>
 
-          {(busy || progress > 0) && (
-            <div className="space-y-2">
-              <Progress value={progress} />
-              <p className="text-xs text-muted-foreground">{progress}%</p>
-            </div>
-          )}
+            {(busy || progress > 0) && (
+              <div className="space-y-2">
+                <Progress value={progress} />
+                <p className="text-xs text-muted-foreground">{progress}%</p>
+              </div>
+            )}
 
-          {outputUrl && (
-            <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
-              <audio controls src={outputUrl} className="w-full" />
-              <Button onClick={download} variant="outline">
-                <Download className="w-4 h-4 mr-2" />
-                Download MP3
-              </Button>
-            </div>
-          )}
-        </ToolFormCard>
+            {outputUrl && (
+              <div className="space-y-3 rounded-lg border border-border bg-muted/30 p-4">
+                <audio controls src={outputUrl} className="w-full" />
+                <Button onClick={download} variant="outline">
+                  <Download className="w-4 h-4 mr-2" />
+                  Download MP3
+                </Button>
+              </div>
+            )}
+          </ToolFormCard>
+        )}
       </div>
     </ToolPageShell>
   );

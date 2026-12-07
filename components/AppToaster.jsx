@@ -6,28 +6,28 @@ import { cn } from "@/lib/utils";
 const TONES = {
   success: {
     icon: Check,
-    rail: "bg-gradient-to-b from-primary via-brand-mid to-primary",
-    iconBg: "bg-gradient-to-br from-primary to-primary-hover text-white",
+    rail: "bg-primary",
+    iconBg: "bg-primary text-primary-foreground",
   },
   error: {
     icon: X,
-    rail: "bg-gradient-to-b from-destructive via-primary to-destructive",
-    iconBg: "bg-gradient-to-br from-destructive to-primary-hover text-white",
+    rail: "bg-destructive",
+    iconBg: "bg-destructive text-destructive-foreground",
   },
   warning: {
     icon: AlertTriangle,
-    rail: "bg-gradient-to-b from-brand-mid via-primary to-brand-mid",
-    iconBg: "bg-gradient-to-br from-brand-mid to-primary-hover text-white",
+    rail: "bg-warning",
+    iconBg: "bg-warning text-warning-foreground",
   },
   info: {
     icon: Info,
-    rail: "bg-gradient-to-b from-primary via-brand-mid to-primary",
-    iconBg: "bg-gradient-to-br from-primary to-primary-hover text-white",
+    rail: "bg-primary",
+    iconBg: "bg-primary text-primary-foreground",
   },
   loading: {
     icon: Loader2,
-    rail: "bg-gradient-to-b from-primary via-brand-mid to-primary",
-    iconBg: "bg-gradient-to-br from-primary to-primary-hover text-white",
+    rail: "bg-primary",
+    iconBg: "bg-primary text-primary-foreground",
   },
 };
 
@@ -39,18 +39,13 @@ function ToastCard({ t, type = "info", title, message }) {
     <div
       className={cn(
         "pointer-events-auto relative w-[min(100vw-1.5rem,20rem)] overflow-hidden rounded-xl",
-        "border border-border bg-card text-card-foreground backdrop-blur-xl",
-        "shadow-lg shadow-brand-navy/20 dark:shadow-black/50",
+        "border border-border bg-card text-card-foreground shadow-md",
         t.visible ? "cm-toast-enter" : "cm-toast-leave"
       )}
       role="status"
       aria-live="polite"
     >
-      <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-br from-brand-sky/40 via-transparent to-transparent dark:from-primary/10"
-        aria-hidden
-      />
-      <div className={cn("absolute inset-y-0 left-0 w-1", tone.rail)} aria-hidden />
+      <div className={cn("absolute inset-y-0 left-0 w-0.5", tone.rail)} aria-hidden />
 
       <div className="relative flex items-start gap-2.5 py-3 pl-3.5 pr-2.5">
         <div
@@ -89,7 +84,16 @@ function ToastCard({ t, type = "info", title, message }) {
 
       {type !== "loading" && t.visible && (
         <div className="relative h-0.5 w-full bg-muted">
-          <div className="cm-toast-progress absolute inset-y-0 left-0 bg-gradient-to-r from-primary via-brand-mid to-primary" />
+          <div
+            className={cn(
+              "cm-toast-progress absolute inset-y-0 left-0",
+              type === "error"
+                ? "bg-destructive"
+                : type === "warning"
+                  ? "bg-warning"
+                  : "bg-primary"
+            )}
+          />
         </div>
       )}
     </div>

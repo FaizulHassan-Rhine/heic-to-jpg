@@ -2,6 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import ToolFormCard from "../components/ToolFormCard";
 import { useAuth } from "@/lib/authContext";
 import AuthModal from "../components/AuthModal";
 import {
@@ -9,7 +10,7 @@ import {
   Clock, User, FileText, AlertCircle
 } from "lucide-react";
 import { Button } from "../components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "../components/ui/card";
+import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { Separator } from "../components/ui/separator";
 import toast from "react-hot-toast";
@@ -340,31 +341,24 @@ export default function FakeEmailGenerator() {
           <ToolPageHeader
             title="Fake Email Generator"
             description="Generate real temporary email addresses with inbox support. Receive emails instantly — perfect for sign-ups, testing, and privacy protection."
-            badge="Temporary Email • Real Inbox"
+            icon={Mail}
           />
 
           {/* Email Display */}
-          <Card className="border border-border shadow-sm">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Mail className="w-5 h-5 text-primary" />
-                Your Temporary Email
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
+          <ToolFormCard title="Your Temporary Email" icon={Mail}>
               <div className="flex items-center gap-2">
                 <input
                   type="text"
                   value={email}
                   readOnly
                   placeholder="Click 'Generate' to create a temporary email"
-                  className="flex-1 px-4 py-3 bg-muted/40 dark:bg-muted border border-border dark:border-border rounded-lg font-mono text-lg focus:outline-none focus:ring-2 focus:ring-primary"
+                  className="flex-1 px-4 py-3 bg-muted/40 border border-border rounded-lg font-mono text-lg focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
                 <Button
                   onClick={() => copyToClipboard(email)}
                   disabled={!email}
                   className={cn(
-                    "bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy",
+                    "bg-primary hover:bg-primary-hover text-primary-foreground",
                     copied && "bg-primary"
                   )}
                 >
@@ -377,7 +371,7 @@ export default function FakeEmailGenerator() {
               </div>
 
               {email && (
-                <div className="flex items-center gap-2 p-3 bg-brand-sky/50 dark:bg-primary/10 rounded-lg">
+                <div className="flex items-center gap-2 p-3 bg-accent dark:bg-primary/10 rounded-lg">
                   <CheckCircle className="w-4 h-4 text-primary flex-shrink-0" />
                   <p className="text-sm text-foreground dark:text-muted-foreground">
                     <span className="font-medium">
@@ -387,20 +381,15 @@ export default function FakeEmailGenerator() {
                   </p>
                 </div>
               )}
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Domain Selection & Generate */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Select Domain & Generate</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-5">
+          <ToolFormCard title="Select Domain & Generate" icon={RefreshCw} contentClassName="space-y-5">
               {/* Domain selector */}
               <div className="space-y-3">
                 <label className="text-sm font-medium flex items-center gap-2">
                   Select Domain
-                  <Badge className="bg-brand-sky text-brand-navy text-[10px]">
+                  <Badge className="bg-accent text-foreground text-[10px]">
                     All domains support inbox
                   </Badge>
                 </label>
@@ -423,8 +412,8 @@ export default function FakeEmailGenerator() {
                         className={cn(
                           "px-3 py-2.5 text-sm rounded-lg border transition-colors",
                           selectedDomain === domain
-                            ? "bg-primary text-white border-primary"
-                            : "bg-card dark:bg-muted border-border dark:border-border hover:border-primary"
+                            ? "bg-primary text-primary-foreground border-primary"
+                            : "bg-card border-border hover:border-primary"
                         )}
                       >
                         @{domain}
@@ -438,7 +427,7 @@ export default function FakeEmailGenerator() {
               <Button
                 onClick={generateEmail}
                 disabled={loadingEmail || loadingDomains || availableDomains.length === 0}
-                className="w-full bg-gradient-to-r from-primary to-brand-navy hover:from-brand-navy hover:to-brand-navy text-white font-semibold py-6 text-lg"
+                className="w-full bg-primary hover:bg-primary-hover text-primary-foreground font-semibold py-6 text-lg"
               >
                 {loadingEmail ? (
                   <>
@@ -452,19 +441,17 @@ export default function FakeEmailGenerator() {
                   </>
                 )}
               </Button>
-            </CardContent>
-          </Card>
+          </ToolFormCard>
 
           {/* Inbox Section */}
           {email && (
-            <Card className="border border-border shadow-sm">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
+            <ToolFormCard
+              title={
+                <div className="flex w-full flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Inbox className="w-5 h-5 text-primary" />
                     Inbox
                     {inboxEmails.length > 0 && (
-                      <Badge className="bg-primary text-white">
+                      <Badge className="bg-primary text-primary-foreground">
                         {inboxEmails.length}
                       </Badge>
                     )}
@@ -484,7 +471,7 @@ export default function FakeEmailGenerator() {
                     {autoRefresh && (
                       <Badge
                         variant="outline"
-                        className="text-primary border-brand-mid/40 text-[10px]"
+                        className="text-primary border-primary/40 text-[10px]"
                       >
                         <Loader2 className="w-3 h-3 mr-1 animate-spin" />
                         Live
@@ -495,7 +482,7 @@ export default function FakeEmailGenerator() {
                       disabled={loadingInbox}
                       variant="outline"
                       size="sm"
-                      className="border-brand-mid/40 dark:border-brand-mid text-brand-navy dark:text-brand-mid hover:bg-brand-sky/50 dark:hover:bg-brand-sky/20"
+                      className="border-primary/40 dark:border-primary text-foreground dark:text-primary-text hover:bg-accent dark:hover:bg-accent/40"
                     >
                       {loadingInbox ? (
                         <Loader2 className="w-4 h-4 animate-spin" />
@@ -504,9 +491,10 @@ export default function FakeEmailGenerator() {
                       )}
                     </Button>
                   </div>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+                </div>
+              }
+              icon={Inbox}
+            >
                 {inboxEmails.length === 0 ? (
                   <div className="text-center py-10 text-muted-foreground dark:text-muted-foreground">
                     <div className="relative inline-block">
@@ -546,8 +534,8 @@ export default function FakeEmailGenerator() {
                         className={cn(
                           "p-4 border rounded-lg cursor-pointer transition-all",
                           selectedEmailMsg?.id === msg.id
-                            ? "border-primary bg-brand-sky/50 dark:bg-primary/10 shadow-sm"
-                            : "border-border dark:border-border hover:border-brand-mid dark:hover:border-brand-mid hover:shadow-sm"
+                            ? "border-primary bg-accent dark:bg-primary/10 shadow-sm"
+                            : "border-border dark:border-border hover:border-primary dark:hover:border-primary hover:shadow-sm"
                         )}
                         onClick={() => readFullEmail(msg)}
                       >
@@ -579,7 +567,7 @@ export default function FakeEmailGenerator() {
                           </div>
                           <Badge
                             variant="outline"
-                            className="text-[10px] flex-shrink-0 border-brand-mid/40 text-primary"
+                            className="text-[10px] flex-shrink-0 border-primary/40 text-primary"
                           >
                             {loadingFullMsg &&
                             selectedEmailMsg?.id !== msg.id ? (
@@ -654,20 +642,12 @@ export default function FakeEmailGenerator() {
                     ))}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Email History */}
           {emailHistory.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Clock className="w-5 h-5" />
-                  Recent Generated Emails
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
+            <ToolFormCard title="Recent Generated Emails" icon={Clock}>
                 <div className="space-y-2">
                   {emailHistory.map((item, idx) => (
                     <div
@@ -675,13 +655,13 @@ export default function FakeEmailGenerator() {
                       className={cn(
                         "flex items-center justify-between p-3 rounded-lg transition-colors",
                         item.email === email
-                          ? "bg-brand-sky/50 dark:bg-primary/10 border border-brand-mid/30 dark:border-primary/30"
+                          ? "bg-accent dark:bg-primary/10 border border-primary/30 dark:border-primary/30"
                           : "bg-muted/40 dark:bg-muted"
                       )}
                     >
                       <div className="flex items-center gap-2 flex-1 min-w-0">
                         {item.email === email && (
-                          <Badge className="bg-primary text-white text-[9px] px-1.5">
+                          <Badge className="bg-primary text-primary-foreground text-[9px] px-1.5">
                             Active
                           </Badge>
                         )}
@@ -695,7 +675,7 @@ export default function FakeEmailGenerator() {
                             variant="ghost"
                             size="sm"
                             onClick={() => switchToEmail(item)}
-                            className="text-primary hover:text-brand-navy hover:bg-brand-sky/50"
+                            className="text-primary hover:text-foreground hover:bg-accent"
                           >
                             <Inbox className="w-4 h-4" />
                           </Button>
@@ -714,12 +694,11 @@ export default function FakeEmailGenerator() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+            </ToolFormCard>
           )}
 
           {/* Info */}
-          <Card className="bg-brand-sky/50 dark:bg-primary/10 border-brand-mid/30 dark:border-primary/30">
+          <Card className="bg-accent dark:bg-primary/10 border-primary/30 dark:border-primary/30">
             <CardContent className="pt-6">
               <div className="space-y-4">
                 <div className="flex items-start gap-3">

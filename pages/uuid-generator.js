@@ -55,9 +55,9 @@ export default function UuidGeneratorPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Fingerprint}
           title="UUID Generator"
           description="Generate RFC 4122 UUID v4 identifiers in bulk. Cryptographically random, client-side, and free."
-          badge="Developer • UUID v4"
         />
 
         <ToolFormCard title="Options" icon={Fingerprint}>
@@ -94,7 +94,7 @@ export default function UuidGeneratorPage() {
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" onClick={generate} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={generate} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               <RefreshCw className="w-4 h-4 mr-2" />
               Generate
             </Button>

@@ -1,6 +1,7 @@
 import { useState, useRef, useCallback, useEffect } from "react";
 import { useAuth } from "../lib/authContext";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
+import CollapsibleDropzone from "../components/CollapsibleDropzone";
 import { Button } from "../components/ui/button";
 import { cn } from "../lib/utils";
 import {
@@ -21,11 +22,9 @@ import {
 	ArrowUp,
 	ArrowDown,
 	Check,
-	Camera,
 	Crop,
 	Wand2,
 	ScanLine,
-	FilePlus,
 	GripVertical,
 	ZoomIn,
 	ZoomOut,
@@ -36,6 +35,8 @@ import {
 	PenLine,
 	Hash,
 } from "lucide-react";
+
+const SCANNER_MAX_FILES = 50;
 
 // ─────────────────────────── HELPERS ───────────────────────────
 
@@ -900,7 +901,6 @@ export default function Scanner() {
 	const [overlayApplyTo, setOverlayApplyTo] = useState("all");
 
 	const cropContainerRef = useRef(null);
-	const fileInputRef = useRef(null);
 	const signatureInputRef = useRef(null);
 
 	// Measure preview image rect on Enhance step for overlay positioning
@@ -1012,23 +1012,9 @@ export default function Scanner() {
 		setProcessing(false);
 	}, []);
 
-	const handleDrop = useCallback(
-		(e) => {
-			e.preventDefault();
-			e.stopPropagation();
-			const files = Array.from(e.dataTransfer.files).filter((f) =>
-				f.type.match(/image\/(jpeg|png|heic)|\.heic/i) || f.name.match(/\.(jpg|jpeg|png|heic)$/i)
-			);
-			if (files.length) handleFiles(files);
-		},
-		[handleFiles]
-	);
-
-	const handleFileInput = useCallback(
-		(e) => {
-			const files = Array.from(e.target.files);
-			if (files.length) handleFiles(files);
-			e.target.value = "";
+	const handleFilesAdded = useCallback(
+		(newFiles) => {
+			if (newFiles?.length) handleFiles(newFiles);
 		},
 		[handleFiles]
 	);
@@ -1308,66 +1294,27 @@ export default function Scanner() {
 	const renderUploadStep = () => (
 		<div className="space-y-6 animate-in fade-in duration-500">
 			{/* Upload Area */}
-			<div
-				onDrop={handleDrop}
-				onDragOver={(e) => e.preventDefault()}
-				onClick={() => fileInputRef.current?.click()}
-				className={cn(
-					"w-full border-2 border-dashed rounded-2xl transition-all duration-300 cursor-pointer",
-					"flex flex-col items-center justify-center py-16 px-8",
-					"bg-gradient-to-br from-background to-muted/20",
-					"hover:border-primary/50 hover:bg-gradient-to-br hover:from-primary/5 hover:to-primary/10",
-					"hover:shadow-xl hover:shadow-primary/10 hover:scale-[1.01]",
-					"group"
-				)}
-			>
-				<input
-					ref={fileInputRef}
-					type="file"
-					accept=".jpg,.jpeg,.png,.heic,image/jpeg,image/png,image/heic"
-					multiple
-					onChange={handleFileInput}
-					className="hidden"
-				/>
-				<div className="mb-5 p-5 rounded-full bg-gradient-to-br from-primary/10 to-primary/20 group-hover:from-primary/20 group-hover:to-primary/30 transition-all duration-300 group-hover:scale-110">
-					<Camera className="h-10 w-10 text-primary" />
-				</div>
-				<p className="text-lg font-semibold mb-1 group-hover:text-primary transition-colors">
-					Drop document photos here
-				</p>
-				<p className="text-sm text-muted-foreground mb-4">
-					or click to browse • JPG, PNG, HEIC
-				</p>
-				<div className="flex gap-3">
-					<span className="text-xs px-3 py-1 rounded-full bg-muted text-muted-foreground font-medium">
-						Single
-					</span>
-					<span className="text-xs px-3 py-1 rounded-full bg-muted text-muted-foreground font-medium">
-						Multiple
-					</span>
-					<span className="text-xs px-3 py-1 rounded-full bg-muted text-muted-foreground font-medium">
-						Batch
-					</span>
-				</div>
-			</div>
+			<CollapsibleDropzone
+				files={pages.map((p) => p.file).filter(Boolean)}
+				setFiles={handleFilesAdded}
+				accept={{
+					"image/jpeg": [".jpg", ".jpeg", ".JPG", ".JPEG"],
+					"image/png": [".png", ".PNG"],
+					"image/heic": [".heic", ".HEIC"],
+				}}
+				title="Upload document photos"
+				description="JPG, PNG, HEIC"
+				limitsText={`Max ${SCANNER_MAX_FILES} photos • Single or batch`}
+				maxFiles={SCANNER_MAX_FILES}
+				currentFileCount={pages.length}
+			/>
 
 			{/* Uploaded Pages Grid */}
 			{pages.length > 0 && (
 				<div className="space-y-4">
-					<div className="flex items-center justify-between">
-						<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
-							{pages.length} {pages.length === 1 ? "Page" : "Pages"} Added
-						</h3>
-						<Button
-							variant="outline"
-							size="sm"
-							onClick={() => fileInputRef.current?.click()}
-							className="gap-1.5"
-						>
-							<FilePlus className="w-3.5 h-3.5" />
-							Add More
-						</Button>
-					</div>
+					<h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">
+						{pages.length} {pages.length === 1 ? "Page" : "Pages"} Added
+					</h3>
 					<div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3">
 						{pages.map((page, idx) => (
 							<div
@@ -2129,13 +2076,13 @@ export default function Scanner() {
 
 	return (
 		<>
-<ToolPageShell containerClassName="max-w-7xl">
+<ToolPageShell workbench containerClassName="max-w-7xl">
 					<div className="container mx-auto px-4 py-8 max-w-4xl">
 						{/* Header */}
 						<ToolPageHeader
+							align="start"
 							title="Document Scanner"
 							description="Turn photos of documents into clean, professional scanned files. Auto-detect edges, apply scan filters, and export as PDF."
-							badge="Client-side processing • 100% Private"
 						/>
 
 						{/* Steps */}

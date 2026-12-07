@@ -244,9 +244,9 @@ export default function ColorPickerPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={Pipette}
           title="Color Picker"
           description="Pick a color and convert between HEX, RGB, and HSL. Copy CSS-ready values instantly."
-          badge="Designers • Students • Free"
         />
 
         <div className="grid md:grid-cols-[240px_1fr] gap-6">

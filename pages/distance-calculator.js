@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import ToolPageShell, { ToolPageHeader } from "../components/ToolPageShell";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card";
+import ToolFormCard from "../components/ToolFormCard";
 import { Button } from "../components/ui/button";
 import { loadGoogleMaps, geocodeAddress, getDirections, haversineKm, kmToMiles, getCurrentPosition, reverseGeocode } from "../lib/googleMaps";
 import PlaceAutocompleteInput from "../components/PlaceAutocompleteInput";
@@ -137,28 +137,28 @@ export default function DistanceCalculatorPage() {
           description="Enter two addresses to get driving or walking distance and duration. Straight-line distance is also shown."
         />
 
-        <Card className="mb-6">
-          <CardHeader>
-            <CardTitle>From & To</CardTitle>
-            <CardDescription>Addresses or place names</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <ToolFormCard
+          title="From & To"
+          description="Addresses or place names"
+          icon={Navigation}
+          className="mb-6"
+        >
             <div>
-              <label className="block text-sm font-medium mb-1">Origin</label>
+              <label className="block text-sm font-medium text-foreground mb-1">Origin</label>
               <PlaceAutocompleteInput
                 value={origin}
                 onChange={setOrigin}
                 placeholder="Address or place (e.g. Dhaka)"
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="w-full input-theme"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium mb-1">Destination</label>
+              <label className="block text-sm font-medium text-foreground mb-1">Destination</label>
               <PlaceAutocompleteInput
                 value={dest}
                 onChange={setDest}
                 placeholder="Address or place"
-                className="w-full px-3 py-2 border border-border dark:border-border rounded-lg bg-card dark:bg-card"
+                className="w-full input-theme"
               />
             </div>
             <div className="flex flex-wrap gap-2">
@@ -168,62 +168,56 @@ export default function DistanceCalculatorPage() {
                   key={m}
                   type="button"
                   onClick={() => setMode(m)}
-                  className={`px-3 py-1.5 rounded-lg text-sm font-medium border ${mode === m ? "bg-primary text-primary-foreground border-primary" : "border-border dark:border-border"}`}
+                  className={`px-3 py-1.5 rounded-md text-sm font-medium border transition-colors ${mode === m ? "bg-primary text-primary-foreground border-primary" : "border-border-strong bg-card text-foreground hover:bg-accent"}`}
                 >
                   {m === "DRIVING" ? "Driving" : "Walking"}
                 </button>
               ))}
             </div>
-            {error && <p className="text-sm text-red-600 dark:text-red-400">{error}</p>}
+            {error && <p className="text-sm text-destructive">{error}</p>}
             <Button onClick={handleCalculate} disabled={loading} className="w-full sm:w-auto gap-2">
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Navigation className="h-4 w-4" />}
               Calculate Distance
             </Button>
-          </CardContent>
-        </Card>
+        </ToolFormCard>
 
         {result && (
-          <Card className="mb-6">
-            <CardHeader>
-              <CardTitle>Result</CardTitle>
-              <CardDescription>{result.originFormatted} → {result.destFormatted}</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <p className="text-lg font-semibold text-primary">
+          <ToolFormCard
+            title="Result"
+            description={`${result.originFormatted} → ${result.destFormatted}`}
+            className="mb-6"
+            contentClassName="space-y-2"
+          >
+              <p className="text-lg font-semibold text-primary-text">
                 {mode === "DRIVING" ? "Driving" : "Walking"}: {result.distanceText} · {result.durationText}
               </p>
               {straightLine && (
-                <p className="text-sm text-muted-foreground dark:text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Straight line: {straightLine.km.toFixed(2)} km ({straightLine.miles.toFixed(2)} miles)
                 </p>
               )}
-            </CardContent>
-          </Card>
+          </ToolFormCard>
         )}
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Map</CardTitle>
-            <CardDescription>
-              {result ? "Origin and destination are marked. Enter addresses above and click Calculate to see the route." : "Enter origin and destination above, then click Calculate to see locations on the map."}
-            </CardDescription>
-            <div className="flex flex-wrap gap-2 mt-2">
-              <Button type="button" variant="outline" size="sm" onClick={goToMyLocation} className="gap-1.5">
-                <Locate className="h-4 w-4" />
-                My location
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={setOriginToMyLocation} className="gap-1.5">
-                Set as origin
-              </Button>
-              <Button type="button" variant="outline" size="sm" onClick={setDestToMyLocation} className="gap-1.5">
-                Set as destination
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            <div ref={mapRef} className="w-full h-[400px] rounded-b-lg" />
-          </CardContent>
-        </Card>
+        <ToolFormCard
+          title="Map"
+          description={result ? "Origin and destination are marked. Enter addresses above and click Calculate to see the route." : "Enter origin and destination above, then click Calculate to see locations on the map."}
+          contentClassName="space-y-0 p-0"
+        >
+          <div className="flex flex-wrap gap-2 px-5 pt-4 pb-3">
+            <Button type="button" variant="outline" size="sm" onClick={goToMyLocation} className="gap-1.5">
+              <Locate className="h-4 w-4" />
+              My location
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={setOriginToMyLocation} className="gap-1.5">
+              Set as origin
+            </Button>
+            <Button type="button" variant="outline" size="sm" onClick={setDestToMyLocation} className="gap-1.5">
+              Set as destination
+            </Button>
+          </div>
+          <div ref={mapRef} className="w-full h-[400px] rounded-b-xl" />
+        </ToolFormCard>
     </ToolPageShell>
   );
 }

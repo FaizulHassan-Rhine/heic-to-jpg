@@ -4,7 +4,7 @@ module.exports = {
   reactStrictMode: true,
   // Use standalone output for better server deployment (cPanel, VPS, etc.)
   output: 'standalone',
-  transpilePackages: ['upscaler', '@upscalerjs/esrgan-slim'],
+  transpilePackages: ['geist', 'upscaler', '@upscalerjs/esrgan-slim'],
   async redirects() {
     return [
       {

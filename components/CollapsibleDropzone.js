@@ -10,14 +10,16 @@ export default function CollapsibleDropzone({
   accept,
   title,
   description,
+  formats,
   limitsText,
   disabled,
   onDisabledClick,
   className,
-  borderColor = "border-border/80",
-  hoverColor = "hover:border-primary/50",
+  borderColor = "border-border",
+  hoverColor = "hover:border-primary/40",
   maxFiles,
   currentFileCount,
+  hero = true,
 }) {
   const [isExpanded, setIsExpanded] = useState(files.length === 0);
   const [userManuallyExpanded, setUserManuallyExpanded] = useState(false);
@@ -34,7 +36,7 @@ export default function CollapsibleDropzone({
       prevFileCountRef.current = 0;
     } else if (count > prev) {
       if (!userManuallyExpanded) {
-        const timer = setTimeout(() => setIsExpanded(false), 800);
+        const timer = setTimeout(() => setIsExpanded(false), 500);
         prevFileCountRef.current = count;
         return () => clearTimeout(timer);
       }
@@ -56,20 +58,42 @@ export default function CollapsibleDropzone({
 
   const collapsed = hasFiles && !isExpanded;
 
+  // Empty state — full hero dropzone, no wrapper chrome
+  if (!hasFiles) {
+    return (
+      <div className={cn(className)}>
+        <Dropzone
+          setFiles={setFiles}
+          resetResults={resetResults}
+          accept={accept}
+          title={title}
+          description={description}
+          formats={formats}
+          limitsText={limitsText}
+          disabled={disabled}
+          onDisabledClick={onDisabledClick}
+          hero={hero}
+          browseLabel="Browse files"
+          maxFiles={maxFiles}
+          currentFileCount={currentFileCount}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
-        "rounded-xl border-2 border-dashed bg-card overflow-hidden transition-all duration-300",
-        hasFiles ? borderColor : "border-brand-mid/40 bg-brand-sky/10",
+        "overflow-hidden rounded-xl border bg-card transition-all duration-200",
+        borderColor,
         collapsed && hoverColor,
         className
       )}
     >
-      {/* Collapsed bar */}
       <div
         className={cn(
-          "transition-all duration-300 ease-in-out overflow-hidden",
-          collapsed ? "max-h-24 opacity-100" : "max-h-0 opacity-0"
+          "transition-all duration-200 ease-in-out overflow-hidden",
+          collapsed ? "max-h-16 opacity-100" : "max-h-0 opacity-0"
         )}
         aria-hidden={!collapsed}
       >
@@ -85,85 +109,74 @@ export default function CollapsibleDropzone({
               handleManualExpand();
             }
           }}
-          className="flex items-center justify-between cursor-pointer p-3 sm:p-3.5 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40"
+          className="flex items-center justify-between cursor-pointer px-4 py-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         >
           <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-lg bg-primary flex items-center justify-center text-primary-foreground shadow-sm flex-shrink-0">
-              <Upload className="w-5 h-5" aria-hidden />
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground shrink-0">
+              <Upload className="h-4 w-4" aria-hidden />
             </div>
             <div className="text-left min-w-0">
-              <div className="text-sm font-semibold text-foreground group-hover:text-primary transition-colors truncate">
+              <div className="text-sm font-semibold text-foreground group-hover:text-primary-text transition-colors truncate">
                 {title || "Upload Files"}
               </div>
-              <div className="text-xs text-muted-foreground">
-                {files.length} file{files.length !== 1 ? "s" : ""} uploaded • Click to add more
+              <div className="font-mono text-xs text-muted-foreground">
+                {files.length} file{files.length !== 1 ? "s" : ""} · click to add more
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex items-center gap-2 flex-shrink-0">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 handleManualExpand();
               }}
-              className="p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border bg-background px-3 text-xs font-semibold text-foreground hover:border-primary/40 hover:bg-accent"
               aria-label="Add more files"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="h-3.5 w-3.5" />
+              Add
             </button>
-            <ChevronDown
-              className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors"
-              aria-hidden
-            />
+            <ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden />
           </div>
         </div>
       </div>
 
-      {/* Expanded dropzone */}
       <div
         className={cn(
-          "transition-all duration-300 ease-in-out overflow-hidden",
-          !hasFiles || isExpanded ? "max-h-[800px] opacity-100" : "max-h-0 opacity-0"
+          "transition-all duration-200 ease-in-out overflow-hidden",
+          isExpanded ? "max-h-[700px] opacity-100" : "max-h-0 opacity-0"
         )}
         aria-hidden={collapsed}
       >
-        {hasFiles && (
-          <div className="flex items-center justify-between px-4 pt-3 pb-1">
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <span className="w-2 h-2 rounded-full bg-primary" aria-hidden />
-              <span className="font-medium">
-                {files.length} file{files.length !== 1 ? "s" : ""} ready
-              </span>
-            </div>
-            <button
-              type="button"
-              onClick={handleManualCollapse}
-              className="p-2 rounded-md hover:bg-muted transition-colors text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-              aria-label="Minimize upload area"
-              aria-expanded={isExpanded}
-            >
-              <ChevronUp className="w-4 h-4" />
-            </button>
+        <div className="flex items-center justify-between px-4 pt-3 pb-1">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" aria-hidden />
+            <span className="font-medium text-foreground">{files.length} ready</span>
           </div>
-        )}
-        <div className={hasFiles ? "px-3 pb-3" : "p-0"}>
+          <button
+            type="button"
+            onClick={handleManualCollapse}
+            className="rounded-md p-1.5 text-muted-foreground hover:bg-muted"
+            aria-label="Minimize upload area"
+          >
+            <ChevronUp className="h-4 w-4" />
+          </button>
+        </div>
+        <div className="px-3 pb-3">
           <Dropzone
             setFiles={setFiles}
             resetResults={resetResults}
             accept={accept}
             title={title}
             description={description}
+            formats={formats}
             limitsText={limitsText}
             disabled={disabled}
             onDisabledClick={onDisabledClick}
-            compact={hasFiles}
-            browseLabel={hasFiles ? "Add more files" : "Browse files"}
-            className={
-              hasFiles
-                ? "border-0 bg-transparent hover:bg-brand-sky/15 min-h-[120px]"
-                : "border-0 rounded-none bg-transparent hover:bg-brand-sky/25"
-            }
+            compact
+            browseLabel="Add more files"
+            className="border-0 bg-transparent shadow-none min-h-[100px]"
             maxFiles={maxFiles}
             currentFileCount={currentFileCount}
           />

@@ -74,9 +74,9 @@ export default function LoremIpsumGeneratorPage() {
     <ToolPageShell containerClassName="max-w-4xl">
       <div className="space-y-8">
         <ToolPageHeader
+          icon={FileText}
           title="Lorem Ipsum Generator"
           description="Generate placeholder paragraphs, sentences, or words for mockups, wireframes, and design drafts. Free and private."
-          badge="Design • Placeholder Text"
         />
 
         <ToolFormCard title="Options" icon={FileText}>
@@ -93,7 +93,7 @@ export default function LoremIpsumGeneratorPage() {
                 className={cn(
                   "px-3 py-2 rounded-lg border-2 text-sm font-semibold transition-colors",
                   unit === u.id
-                    ? "border-primary bg-brand-sky/50 text-brand-navy dark:bg-accent dark:text-foreground"
+                    ? "border-primary bg-accent text-foreground dark:bg-accent dark:text-foreground"
                     : "border-border text-muted-foreground"
                 )}
               >
@@ -130,7 +130,7 @@ export default function LoremIpsumGeneratorPage() {
               <RefreshCw className="w-4 h-4 mr-2" />
               Regenerate
             </Button>
-            <Button type="button" onClick={copy} className="bg-primary hover:bg-primary-hover">
+            <Button type="button" onClick={copy} className="bg-primary hover:bg-primary-hover text-primary-foreground">
               {copied ? <CheckCircle className="w-4 h-4 mr-2" /> : <Copy className="w-4 h-4 mr-2" />}
               Copy text
             </Button>

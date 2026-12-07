@@ -18,18 +18,18 @@ export default function ToolSettingsPanel({
   return (
     <Card
       className={cn(
-        // Mobile: full height in page flow (no nested scroll under FAB).
-        // Desktop: sticky card with internal scroll.
-        "flex h-fit w-full min-w-0 max-w-full flex-col overflow-x-hidden border border-border shadow-sm",
-        "md:sticky md:top-24 md:max-h-[min(92vh,calc(100vh-5.5rem))] md:overflow-hidden",
+        "flex h-fit w-full min-w-0 max-w-full flex-col overflow-x-hidden rounded-xl border border-border-strong shadow-sm",
+        "md:sticky md:top-20 md:max-h-[min(90vh,calc(100vh-5.5rem))] md:overflow-hidden",
         className
       )}
     >
       <CardContent className="flex min-h-0 flex-1 flex-col gap-0 p-0">
-        <div className="shrink-0 space-y-3 border-b border-border px-4 pb-4 pt-4 sm:px-5 sm:pt-5">
+        <div className="shrink-0 space-y-2 border-b border-border bg-muted/30 px-4 pb-3 pt-4">
           <div className="flex items-center gap-2 w-full">
-            <div className="flex items-center gap-2 font-semibold text-lg text-foreground flex-1 min-w-0">
-              <Icon className="w-5 h-5 flex-shrink-0 text-primary" aria-hidden />
+            <div className="flex items-center gap-2.5 font-semibold text-sm text-foreground flex-1 min-w-0">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+                <Icon className="w-4 h-4" aria-hidden />
+              </span>
               <span className="truncate">{title}</span>
             </div>
             {headerExtra}
@@ -39,9 +39,8 @@ export default function ToolSettingsPanel({
 
         <div
           className={cn(
-            "w-full min-w-0 space-y-6 px-4 py-4 pb-24 sm:px-5 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:pb-4",
+            "w-full min-w-0 space-y-4 px-4 py-4 pb-24 md:min-h-0 md:flex-1 md:overflow-y-auto md:overscroll-contain md:pb-4",
             "[scrollbar-width:thin] [scrollbar-color:hsl(var(--muted-foreground)/0.35)_transparent]",
-            "[&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:bg-muted-foreground/30 [&::-webkit-scrollbar-track]:bg-transparent",
             bodyClassName
           )}
         >
@@ -49,7 +48,7 @@ export default function ToolSettingsPanel({
         </div>
 
         {footer && (
-          <div className="shrink-0 border-t border-border bg-card px-4 py-4 pb-20 sm:px-5 md:pb-4">
+          <div className="shrink-0 border-t border-border bg-card px-4 py-3 pb-20 md:pb-3">
             {footer}
           </div>
         )}
@@ -62,17 +61,19 @@ export function ToolSettingsNotice({ title, children, variant = "muted" }) {
   return (
     <div
       className={cn(
-        "rounded-lg p-3 border",
-        variant === "sky"
-          ? "bg-brand-sky/50 border-brand-mid/30"
-          : "bg-muted/40 border-border"
+        "rounded-md px-3 py-2 border",
+        variant === "sky" || variant === "accent"
+          ? "bg-accent border-border"
+          : "bg-muted/60 border-border"
       )}
     >
       {title && (
         <div
           className={cn(
-            "text-xs font-medium mb-1",
-            variant === "sky" ? "text-primary" : "text-muted-foreground"
+            "text-xs font-medium mb-0.5",
+            variant === "sky" || variant === "accent"
+              ? "text-primary-text"
+              : "text-muted-foreground"
           )}
         >
           {title}
@@ -81,7 +82,9 @@ export function ToolSettingsNotice({ title, children, variant = "muted" }) {
       <div
         className={cn(
           "text-sm",
-          variant === "sky" ? "font-semibold text-brand-navy truncate" : "text-muted-foreground"
+          variant === "sky" || variant === "accent"
+            ? "font-semibold text-foreground truncate"
+            : "text-muted-foreground"
         )}
       >
         {children}

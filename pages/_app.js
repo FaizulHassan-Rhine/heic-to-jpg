@@ -1,5 +1,6 @@
 import "../styles/globals.css";
 import Head from "next/head";
+import { GeistSans } from "geist/font/sans";
 import { Analytics } from "@vercel/analytics/next";
 import GoogleAnalytics from "../components/GoogleAnalytics";
 import { AuthContextProvider } from "../lib/authContext";
@@ -16,15 +17,12 @@ if (typeof window !== "undefined") {
   patchGlobalToasts();
 }
 
-// Create a client instance
 function makeQueryClient() {
   return new QueryClient({
     defaultOptions: {
       queries: {
-        // With SSR, we usually want to set some default staleTime
-        // above 0 to avoid refetching immediately on the client
-        staleTime: 60 * 1000, // 1 minute default
-        cacheTime: 5 * 60 * 1000, // 5 minutes default
+        staleTime: 60 * 1000,
+        cacheTime: 5 * 60 * 1000,
         refetchOnWindowFocus: false,
         retry: 1,
       },
@@ -34,36 +32,23 @@ function makeQueryClient() {
 
 let browserQueryClient = undefined;
 
-function getQueryClient() {
-  if (typeof window === "undefined") {
-    // Server: always make a new query client
-    return makeQueryClient();
-  } else {
-    // Browser: use singleton pattern to keep the same query client
-    if (!browserQueryClient) browserQueryClient = makeQueryClient();
-    return browserQueryClient;
-  }
-}
-
 export default function App({ Component, pageProps }) {
-  // Create queryClient on mount and reuse it
   const [queryClient] = useState(() => {
     if (typeof window === "undefined") {
-      // Server: always make a new query client
       return makeQueryClient();
-    } else {
-      // Browser: use singleton pattern to keep the same query client
-      if (!browserQueryClient) browserQueryClient = makeQueryClient();
-      return browserQueryClient;
     }
+    if (!browserQueryClient) browserQueryClient = makeQueryClient();
+    return browserQueryClient;
   });
 
-  // Prefetch settings as soon as the app mounts so they're cached before any tool page renders
   useEffect(() => {
     queryClient.prefetchQuery({
       queryKey: settingsQueryKey,
       queryFn: async () => {
-        const response = await fetch("/api/settings", { cache: "no-store", headers: { "Cache-Control": "no-cache" } });
+        const response = await fetch("/api/settings", {
+          cache: "no-store",
+          headers: { "Cache-Control": "no-cache" },
+        });
         const data = await response.json();
         if (!data.success) throw new Error("Failed to load settings");
         return data.settings;
@@ -78,15 +63,17 @@ export default function App({ Component, pageProps }) {
         <link rel="icon" href="/logo.png" />
         <link rel="apple-touch-icon" href="/logo.png" />
       </Head>
-      <AuthContextProvider>
-        <GlobalSeo />
-        <Component {...pageProps} />
-        <FloatingHermesButton />
-        <ScrollToTop />
-        <GoogleAnalytics />
-        <Analytics />
-        <AppToaster />
-      </AuthContextProvider>
+      <div className={`${GeistSans.variable} font-sans`}>
+        <AuthContextProvider>
+          <GlobalSeo />
+          <Component {...pageProps} />
+          <FloatingHermesButton />
+          <ScrollToTop />
+          <GoogleAnalytics />
+          <Analytics />
+          <AppToaster />
+        </AuthContextProvider>
+      </div>
     </QueryClientProvider>
   );
 }
