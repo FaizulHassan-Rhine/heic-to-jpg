@@ -72,11 +72,14 @@ module.exports = {
           __dirname,
           'node_modules/onnxruntime-web/dist/ort.min.mjs'
         ),
+        // Node ORT is unused in browser; avoid bundling native bindings
+        'onnxruntime-node': false,
       };
     } else {
       config.resolve.alias = {
         ...config.resolve.alias,
         'onnxruntime-web': false,
+        'onnxruntime-node': false,
       };
     }
 
